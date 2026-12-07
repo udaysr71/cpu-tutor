@@ -71,12 +71,7 @@ Then open http://localhost:5173.
 
 ## Deploy to GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` checks the content, builds the game and publishes it
-on every push to `main`. To turn it on once: in the repository, open **Settings → Pages** and set
-**Source** to **GitHub Actions**. The site then appears at `https://<user>.github.io/<repository>/`.
-
-The build uses relative paths by default. The workflow sets `BASE_PATH` to the site path, so the
-assets, the web manifest and the offline cache all work under it.
+The game is published at **https://cpu.kadali.uk/**.
 
 ## How it is built
 
