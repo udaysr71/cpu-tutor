@@ -180,7 +180,7 @@ sections:
     title: 4-to-2 priority encoder
     brief: >-
       A **priority encoder** gives the number of the highest input that is 1. More than one
-      input can be 1. D3 has the highest priority. V = 1 when any input is 1.
+      input can be 1. D3 has the highest priority. V = 1 when any input is 1. Build the priority encoder.
     allowed_parts: [NAND, NOT, AND, OR]
     pins:
       inputs:

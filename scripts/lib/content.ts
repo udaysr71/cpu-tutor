@@ -498,6 +498,48 @@ function loadGuide(root: string, problems: Problem[]): { file: string; chapter: 
 }
 
 /** Checks the Guide: unique ids, known levels, and every [[term]] and {{puzzle}} link. */
+/** Verbs that start an instruction in a brief (STE-80: instructions are verb first). */
+const INSTRUCTION_VERB =
+  /^(Add|Answer|Build|Choose|Compare|Compile|Compute|Connect|Copy|Count|Divide|Do|Encode|Estimate|Fill|Find|Fix|Follow|Give|Go|Keep|Load|Make|Mark|Multiply|Name|Pass|Practise|Put|Quantize|Read|Reverse|Run|Set|Show|Sort|Split|Step|Stop|Store|Sum|Trace|Translate|Try|Turn|Use|Wire|Write)\b/;
+
+/** Whether a brief tells the player what to do: a question, or a sentence that starts with a verb. */
+export function briefHasTask(brief: string): boolean {
+  const text = brief.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  if (text.includes('?')) return true;
+  return text.split(/(?<=[.!:;])\s+/).some((s) => INSTRUCTION_VERB.test(s.replace(/^["'(]/, '')));
+}
+
+/**
+ * Wording a beginner can act on: every brief holds a task (a question or an instruction), and
+ * every worksheet label is a question. Runs on the real content (the test fixtures have no Codex).
+ */
+function checkWording(content: LoadedContent, problems: Problem[]): void {
+  if (!content.codex) return;
+  for (const { file, puzzle: p } of content.puzzles) {
+    const units = [
+      { label: p.id, brief: p.brief, worksheet: p.worksheet },
+      ...(p.sections ?? []).map((s) => ({
+        label: `${p.id}#${s.id}`,
+        brief: s.brief,
+        worksheet: s.worksheet,
+      })),
+    ];
+    for (const u of units) {
+      if (!briefHasTask(u.brief))
+        problems.push({
+          file,
+          message: `${u.label}: the brief does not say what to do. Add a question or a sentence that starts with a verb.`,
+        });
+      for (const f of u.worksheet?.fields ?? [])
+        if (!f.label.includes('?'))
+          problems.push({
+            file,
+            message: `${u.label}: the label of field "${f.id}" is not a question: "${f.label}".`,
+          });
+    }
+  }
+}
+
 function checkGuide(content: LoadedContent, problems: Problem[]): void {
   const ids = new Set<string>();
   const levels = new Set(content.puzzles.map((e) => e.puzzle.level));
@@ -1120,6 +1162,7 @@ export function checkContent(content: LoadedContent): Problem[] {
   checkAchievements(content, problems);
   checkReview(content, problems);
   checkGuide(content, problems);
+  checkWording(content, problems);
   for (const { file, puzzle: p } of content.puzzles) {
     const add = (message: string) => problems.push({ file, message });
     const base = file.split('/').pop()!;

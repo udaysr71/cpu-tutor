@@ -112,7 +112,12 @@ sections:
             answer: 'R0',
           }
         - { id: portb, label: 'Which register does read port B give?', kind: text, answer: 'R1' }
-        - { id: op, label: 'ALU op code (decimal)', kind: number, answer: 4 }
+        - {
+            id: op,
+            label: 'Which ALU op code does this instruction use? (decimal)',
+            kind: number,
+            answer: 4,
+          }
         - {
             id: we,
             label: 'Which signal lets R0 take the sum at the clock edge?',
@@ -168,7 +173,7 @@ sections:
           }
         - {
             id: ls,
-            label: 'Name a 32-bit load-store ISA in the table.',
+            label: 'Which ISA in the table is 32-bit and load-store?',
             kind: text,
             answer: 'RISC-V',
             accept: ['RISC-V RV32I', 'RV32I', 'RISCV'],

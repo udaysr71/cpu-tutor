@@ -89,11 +89,23 @@ sections:
         JNC done
         PUSH R2
       fields:
-        - { id: ldi, label: 'LDI R3, 0x90', kind: text, answer: '9C 90', accept: ['9C90'] }
-        - { id: st, label: 'ST [R3], R0', kind: text, answer: 'DC' }
-        - { id: cmp, label: 'CMP R2, R1', kind: text, answer: 'A9' }
-        - { id: jnc, label: 'JNC done', kind: text, answer: 'B4 0F', accept: ['B40F'] }
-        - { id: push, label: 'PUSH R2', kind: text, answer: 'E8' }
+        - {
+            id: ldi,
+            label: 'What are the bytes of LDI R3, 0x90? (hex)',
+            kind: text,
+            answer: '9C 90',
+            accept: ['9C90'],
+          }
+        - { id: st, label: 'What are the bytes of ST [R3], R0? (hex)', kind: text, answer: 'DC' }
+        - { id: cmp, label: 'What are the bytes of CMP R2, R1? (hex)', kind: text, answer: 'A9' }
+        - {
+            id: jnc,
+            label: 'What are the bytes of JNC done? (hex)',
+            kind: text,
+            answer: 'B4 0F',
+            accept: ['B40F'],
+          }
+        - { id: push, label: 'What are the bytes of PUSH R2? (hex)', kind: text, answer: 'E8' }
     hints:
       - {
           cost: 0,

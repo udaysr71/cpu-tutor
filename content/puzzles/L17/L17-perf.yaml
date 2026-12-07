@@ -16,9 +16,19 @@ worksheet:
     MUL program (two CALLs):  101 instructions, 204 clock cycles
     Clock rate: 1 MHz (one cycle = 1 microsecond)
   fields:
-    - { id: cpi, label: 'CPI of the sum program', kind: number, answer: 2 }
-    - { id: time, label: 'Time of the sum program, in microseconds', kind: number, answer: 154 }
-    - { id: call, label: 'Clock cycles of one CALL (the others take 2)', kind: number, answer: 3 }
+    - { id: cpi, label: 'What is the CPI of the sum program?', kind: number, answer: 2 }
+    - {
+        id: time,
+        label: 'How long does the sum program take, in microseconds?',
+        kind: number,
+        answer: 154,
+      }
+    - {
+        id: call,
+        label: 'How many clock cycles does one CALL take? (The other instructions take 2.)',
+        kind: number,
+        answer: 3,
+      }
     - {
         id: fast,
         label: 'A new CPU runs the same 77 instructions with CPI = 1 at 4 MHz. Time in microseconds?',

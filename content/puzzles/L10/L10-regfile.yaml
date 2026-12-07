@@ -7,7 +7,7 @@ title: Register file
 brief: >-
   A **register file** holds the CPU registers R0 to R3. It has one **write port** (WD, WA, WE)
   and two **read ports**: A shows the register RA, and B shows the register RB, at the same time.
-  The ALU needs both inputs in one cycle.
+  The ALU needs both inputs in one cycle. Build the register file.
 concepts: [register-file, memory, decoder]
 terms: [register file, read port, write port]
 requires: [L10-ram4]

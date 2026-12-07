@@ -8,7 +8,7 @@ brief: >-
   A **process** is a running program; a **thread** is one path of execution in it. **SMT**
   (simultaneous multithreading) lets one core run 2 **hardware threads** at once: each has its own
   PC and registers, and they share the execution units and caches. Each hardware thread is a
-  **logical processor** for the operating system.
+  **logical processor** for the operating system. Count the cores and the logical processors of the laptop below.
 concepts: [parallelism]
 terms:
   [
@@ -33,8 +33,13 @@ worksheet:
       6 P-cores (fast), each with SMT: 2 threads per core
       8 E-cores (small, power-saving), 1 thread per core
   fields:
-    - { id: cores, label: 'Physical cores', kind: number, answer: 14 }
-    - { id: logical, label: 'Logical processors', kind: number, answer: 20 }
+    - { id: cores, label: 'How many physical cores does this CPU have?', kind: number, answer: 14 }
+    - {
+        id: logical,
+        label: 'How many logical processors does this CPU have?',
+        kind: number,
+        answer: 20,
+      }
     - {
         id: pc,
         label: 'Does each SMT thread have its own PC? (yes or no)',

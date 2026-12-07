@@ -19,7 +19,7 @@ sections:
   - id: inc
     title: Counting PC
     brief: >-
-      At each rising edge: RST = 1 makes PC = 0. Else INC = 1 makes PC = PC + 1. Else PC stays.
+      At each rising edge: RST = 1 makes PC = 0. Else INC = 1 makes PC = PC + 1. Else PC stays. Build the counting PC.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, INC, ADD8, DFF, DFFE, REG8]
     pins:
       inputs: [{ name: INC, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]

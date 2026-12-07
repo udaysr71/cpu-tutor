@@ -8,7 +8,7 @@ brief: >-
   **Out-of-order execution** runs instructions when their inputs are ready, not in program order.
   Only RAW (read after write) is a true dependency. WAR and WAW come from reusing a register name;
   **register renaming** gives each new value its own hidden register and removes them. Each
-  instruction reads both of its registers and writes the first.
+  instruction reads both of its registers and writes the first. Answer the questions about the four instructions below.
 concepts: [parallelism]
 terms: [out-of-order execution, register renaming, reorder buffer]
 requires: [L20-dual]
@@ -46,7 +46,7 @@ worksheet:
       }
     - {
         id: cycles,
-        label: 'Cycles for all four on a 4-wide core with renaming (1 cycle each)',
+        label: 'How many cycles do all four take on a 4-wide core with renaming (1 cycle each)?',
         kind: number,
         answer: 2,
       }

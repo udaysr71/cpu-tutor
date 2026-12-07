@@ -7,7 +7,7 @@ title: Gray code counter
 brief: >-
   A **finite state machine** (FSM) is a state register plus **next-state logic**. This one has 4
   states. Its **state table**: 00 → 01 → 11 → 10 → 00, one **transition** per clock edge. RST = 1
-  goes to the **reset state** 00. The outputs S1 and S0 are the state.
+  goes to the **reset state** 00. The outputs S1 and S0 are the state. Build the Gray code counter.
 concepts: [fsm, state, flip-flop]
 terms: [finite state machine (FSM), state table, transition, next-state logic, reset state]
 requires: [L08-boss]

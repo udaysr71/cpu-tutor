@@ -22,24 +22,29 @@ worksheet:
 
     Accesses, in order:  0x3A  0x64  0x12  0x68  0x25
   fields:
-    - { id: p64, label: 'Physical address of 0x64', kind: number, base: 16, answer: 196 }
+    - {
+        id: p64,
+        label: 'What is the physical address of 0x64?',
+        kind: number,
+        base: 16,
+        answer: 196,
+      }
     - {
         id: walk,
-        label: 'Address of the page table byte that the walk for 0x64 reads',
+        label: 'Which page table byte does the walk for 0x64 read?',
         kind: number,
         base: 16,
         answer: 230,
       }
     - { id: hit12, label: 'Is 0x12 a TLB hit? (yes or no)', kind: text, answer: 'no' }
-    - { id: misses, label: 'TLB misses in the five accesses', kind: number, answer: 3 }
-    - { id: cycles, label: 'Cycles spent on walks', kind: number, answer: 60 }
     - {
-        id: fault,
-        label: 'The access that causes a page fault',
+        id: misses,
+        label: 'How many TLB misses are there in the five accesses?',
         kind: number,
-        base: 16,
-        answer: 37,
+        answer: 3,
       }
+    - { id: cycles, label: 'How many cycles do the walks take in total?', kind: number, answer: 60 }
+    - { id: fault, label: 'Which access causes a page fault?', kind: number, base: 16, answer: 37 }
 hints:
   - { cost: 0, text: 'After each access, write the TLB again: the page just used goes first.' }
   - {

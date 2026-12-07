@@ -16,7 +16,7 @@ import { Balance } from './Balance.tsx';
 import { BossScreen } from './BossScreen.tsx';
 import { HelpPanel } from './HelpPanel.tsx';
 import { RichText } from './RichText.tsx';
-import { EarnedLine, useOpenedOnce } from './common.tsx';
+import { EarnedLine, hasStars, starRule, starTargets, starText, useOpenedOnce } from './common.tsx';
 import { useGame } from './store.ts';
 import { circuitSlip, PassMoment } from './PassMoment.tsx';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
@@ -68,6 +68,7 @@ export function ResultPanel({ unit, next }: { unit: Unit; next: PublicPuzzle | n
   const { puzzle, section } = unit;
   const pp = puzzleProgress(progress, puzzle.id, section);
   if (!pp.passed) return null;
+  const targets = starTargets(puzzle, section);
   const packable = section === undefined && canPack(puzzle, progress);
   const name = section === undefined ? puzzle.unlocks_part : undefined;
   // The author's reference result shows after a pass.
@@ -78,11 +79,18 @@ export function ResultPanel({ unit, next }: { unit: Unit; next: PublicPuzzle | n
   return (
     <section className="result">
       <h2 className="stamp-head">Passed</h2>
-      <p>
-        Best: {'★'.repeat(pp.bestStars)}
-        {'☆'.repeat(3 - pp.bestStars)}
-        {pp.bestGates !== null && pp.bestGates !== undefined && ` · ${pp.bestGates} NAND`}
-      </p>
+      {targets ? (
+        <>
+          <p>
+            Best: {starText(pp.bestStars)}
+            {pp.bestGates !== null && pp.bestGates !== undefined && ` · ${pp.bestGates} NAND`}
+          </p>
+          <p className="note">{starRule(targets)}</p>
+        </>
+      ) : (
+        pp.bestGates !== null &&
+        pp.bestGates !== undefined && <p>Your circuit: {pp.bestGates} NAND</p>
+      )}
       {reference && pp.bestGates !== null && (
         <p className="note">
           Reference circuit: {reference.gates} NAND, depth {reference.depth}.
@@ -90,7 +98,11 @@ export function ResultPanel({ unit, next }: { unit: Unit; next: PublicPuzzle | n
         </p>
       )}
       <EarnedLine cause={pp.last?.status === 'pass' ? pp.last.seq : undefined} />
-      {pp.assisted && <p className="note">Assisted: 1 star at most, no points.</p>}
+      {pp.assisted && (
+        <p className="note">
+          {targets ? 'Assisted: 1 star at most, no points.' : 'Assisted: no points.'}
+        </p>
+      )}
       {unit.why_it_works && (
         <p className="why">
           <RichText text={unit.why_it_works} />
@@ -308,7 +320,7 @@ function UnitBody({
       </header>
       {moment && report && (
         <PassMoment
-          stars={report.stars}
+          stars={hasStars(puzzle, section) ? report.stars : 0}
           slip={circuitSlip(report)}
           title={
             section === undefined && puzzle.unlocks_part

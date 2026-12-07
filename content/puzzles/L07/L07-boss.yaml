@@ -61,7 +61,7 @@ sections:
     start_from: toggle
     brief: >-
       Q0 and Q1 count 0, 1, 2, 3, 0 in binary, one count per clock cycle. Q0 is your toggle
-      flip-flop. RST = 1 makes both 0.
+      flip-flop. RST = 1 makes both 0. Build the 2-bit counter.
     allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DLATCH, DFF, DFFE]
     pins:
       inputs: [{ name: RST, width: 1 }, { name: CLK, width: 1 }]

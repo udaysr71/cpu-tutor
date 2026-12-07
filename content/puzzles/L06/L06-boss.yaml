@@ -29,7 +29,7 @@ sections:
     title: Logic unit
     brief: >-
       The **op code** OP picks the operation: 0 = AND, 1 = OR, 2 = XOR, 3 = NOT A, on all 8 bits.
-      OP works like the select lines of your 4:1 MUX, but it picks a whole bus.
+      OP works like the select lines of your 4:1 MUX, but it picks a whole bus. Build the logic unit.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8]
     pins:
       inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 2 }]
@@ -78,7 +78,7 @@ sections:
     start_from: logic
     brief: >-
       OP is now 3 bits wide, so connect it again. 0 to 3 stay the logic operations. 4 = ADD, 5 = SUB,
-      6 = shift left, 7 = shift right (logical). Bit 2 of OP picks logic or arithmetic.
+      6 = shift left, 7 = shift right (logical). Bit 2 of OP picks logic or arithmetic. Build the ALU with all eight operations.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8, ADD8, SHL, SHR]
     pins:
       inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 3 }]

@@ -7,7 +7,7 @@ title: Forwarding unit
 brief: >-
   **Forwarding** (also called **bypassing**) skips the wait. When the instruction in EX writes
   register EXRD (EXWE = 1) and the instruction in ID reads that same register RS, take its result
-  EXVAL in place of the old register value REG.
+  EXVAL in place of the old register value REG. Build the forwarding unit.
 concepts: [pipeline]
 terms: [forwarding, bypassing]
 requires: [L18-hazard]

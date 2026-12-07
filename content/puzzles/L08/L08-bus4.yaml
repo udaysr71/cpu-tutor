@@ -7,7 +7,7 @@ title: 'Bus of four sources'
 brief: >-
   Four registers share one **bus**. SEL picks which one drives it: 0 = A, 1 = B, 2 = C, 3 = D.
   Real chips often use **tri-state buffers** for this. Here a MUX tree picks one source, so two
-  sources can never drive the bus at the same time.
+  sources can never drive the bus at the same time. Build the bus.
 concepts: [bus, mux]
 terms: [tri-state buffer, high impedance (Z), bus contention]
 requires: [L08-reg8]

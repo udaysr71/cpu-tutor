@@ -40,6 +40,7 @@ export function PassMoment({
   assisted,
   onClose,
 }: {
+  /** Stars of this run, or 0 for a unit without stars (no star row). */
   stars: number;
   /** Rows of the test-report slip, and its foot line. */
   slip: { rows: string[]; foot: string };
@@ -82,17 +83,19 @@ export function PassMoment({
           <Decode text="It works." />
         </h2>
         <p className="pm-sub">You built {title}.</p>
-        <p className="pm-stars" aria-label={`${stars} of 3 stars`}>
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className={i < stars ? 'lit' : ''}
-              style={{ animationDelay: `${900 + i * 140}ms` }}
-            >
-              ★
-            </span>
-          ))}
-        </p>
+        {stars > 0 && (
+          <p className="pm-stars" aria-label={`${stars} of 3 stars`}>
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className={i < stars ? 'lit' : ''}
+                style={{ animationDelay: `${900 + i * 140}ms` }}
+              >
+                ★
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       <div className="pm-slip">
         <div className="slip-head">Test report · {lockId}</div>

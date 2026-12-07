@@ -101,15 +101,32 @@ sections:
       fields:
         - {
             id: ret,
-            label: 'Return address that the CPU pushes',
+            label: 'Which return address does the CPU push?',
             kind: number,
             base: 16,
             answer: 0x43,
           }
-        - { id: jump, label: 'Address where the ISR starts', kind: number, base: 16, answer: 0x60 }
-        - { id: saved, label: 'Register that the ISR saves first', kind: text, answer: 'R0' }
-        - { id: next, label: 'Address that runs after RETI', kind: number, base: 16, answer: 0x43 }
-        - { id: r0, label: 'R0 in the main program after RETI (decimal)', kind: number, answer: 1 }
+        - {
+            id: jump,
+            label: 'At which address does the ISR start?',
+            kind: number,
+            base: 16,
+            answer: 0x60,
+          }
+        - { id: saved, label: 'Which register does the ISR save first?', kind: text, answer: 'R0' }
+        - {
+            id: next,
+            label: 'Which address runs after RETI?',
+            kind: number,
+            base: 16,
+            answer: 0x43,
+          }
+        - {
+            id: r0,
+            label: 'What is R0 in the main program after RETI? (decimal)',
+            kind: number,
+            answer: 1,
+          }
     hints:
       - { cost: 0, text: 'The CPU finishes ADD. Which instruction is next in the main program?' }
       - {

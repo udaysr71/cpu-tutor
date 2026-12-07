@@ -3,49 +3,69 @@ content_version: 16
 world: 5
 level: L15
 type: trace
-title: Be the disassembler
+title: Turn bytes back into assembly
 brief: >-
-  A **disassembler** turns bytes back into assembly. Read these bytes from address 00 and write
-  each instruction, for example "LDI R0, 5". Then give R0 at HALT.
+  A **disassembler** turns bytes back into assembly. Do its job by hand: split each byte into its
+  fields, find the instruction, and write it as text. The example at the top shows how.
 concepts: [assembly, isa]
 terms: [disassembler, emulator, pseudo-instruction]
 requires: [L15-symtab]
 worksheet:
   figure: |-
-    00: 90 00 94 03 98 01 41 56
-    08: B2 06 F0
+    Example: the bytes 90 05 are LDI R0, 5
+      90 = 1001 00 00: opcode 1001 is LDI, and bits 3–2 (00) are R0.
+      LDI is 2 bytes long, so the next byte, 05, is the value.
+
+    The bytes to read, from address 00:
+      00: 90 00 94 03 98 01 41 56
+      08: B2 06 F0
   fields:
     - {
         id: i00,
-        label: 'Instruction at 00',
+        label: 'Which instruction starts at address 00?',
         kind: text,
         answer: 'LDI R0, 0',
         accept: ['LDI R0, 0x00', 'LDI R0, 0x0'],
       }
     - {
         id: i02,
-        label: 'Instruction at 02',
+        label: 'Which instruction starts at address 02?',
         kind: text,
         answer: 'LDI R1, 3',
         accept: ['LDI R1, 0x03', 'LDI R1, 0x3'],
       }
     - {
         id: i04,
-        label: 'Instruction at 04',
+        label: 'Which instruction starts at address 04?',
         kind: text,
         answer: 'LDI R2, 1',
         accept: ['LDI R2, 0x01', 'LDI R2, 0x1'],
       }
-    - { id: i06, label: 'Instruction at 06', kind: text, answer: 'ADD R0, R1' }
-    - { id: i07, label: 'Instruction at 07', kind: text, answer: 'SUB R1, R2' }
+    - {
+        id: i06,
+        label: 'Which instruction starts at address 06?',
+        kind: text,
+        answer: 'ADD R0, R1',
+      }
+    - {
+        id: i07,
+        label: 'Which instruction starts at address 07?',
+        kind: text,
+        answer: 'SUB R1, R2',
+      }
     - {
         id: i08,
-        label: 'Instruction at 08',
+        label: 'Which instruction starts at address 08?',
         kind: text,
         answer: 'JNZ 0x06',
         accept: ['JNZ 6', 'JNZ 06'],
       }
-    - { id: r0, label: 'R0 at HALT (decimal)', kind: number, answer: 6 }
+    - {
+        id: r0,
+        label: 'What is in R0 when the program reaches HALT? (decimal)',
+        kind: number,
+        answer: 6,
+      }
 hints:
   - {
       cost: 0,

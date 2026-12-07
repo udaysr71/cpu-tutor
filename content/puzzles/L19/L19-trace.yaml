@@ -26,21 +26,69 @@ worksheet:
     Access:  1    2    3    4    5    6    7    8
     Address: 10   14   11   20   10   30   12   15
   fields:
-    - { id: a1, label: 'Access 1 (10)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a2, label: 'Access 2 (14)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a3, label: 'Access 3 (11)', kind: text, answer: 'H', accept: ['hit'] }
-    - { id: a4, label: 'Access 4 (20)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a5, label: 'Access 5 (10)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a6, label: 'Access 6 (30)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a7, label: 'Access 7 (12)', kind: text, answer: 'M', accept: ['miss'] }
-    - { id: a8, label: 'Access 8 (15)', kind: text, answer: 'H', accept: ['hit'] }
+    - {
+        id: a1,
+        label: 'Access 1 (address 10): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a2,
+        label: 'Access 2 (address 14): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a3,
+        label: 'Access 3 (address 11): hit or miss? (H or M)',
+        kind: text,
+        answer: 'H',
+        accept: ['hit'],
+      }
+    - {
+        id: a4,
+        label: 'Access 4 (address 20): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a5,
+        label: 'Access 5 (address 10): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a6,
+        label: 'Access 6 (address 30): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a7,
+        label: 'Access 7 (address 12): hit or miss? (H or M)',
+        kind: text,
+        answer: 'M',
+        accept: ['miss'],
+      }
+    - {
+        id: a8,
+        label: 'Access 8 (address 15): hit or miss? (H or M)',
+        kind: text,
+        answer: 'H',
+        accept: ['hit'],
+      }
     - {
         id: kind5,
         label: 'What kind of miss is access 5: compulsory, capacity or conflict?',
         kind: text,
         answer: 'conflict',
       }
-    - { id: rate, label: 'Hit rate in percent', kind: number, answer: 25 }
+    - { id: rate, label: 'What is the hit rate, in percent?', kind: number, answer: 25 }
 hints:
   - { cost: 0, text: 'Write the index and the tag of each address. Keep a table of the 4 lines.' }
   - {

@@ -6,8 +6,8 @@ type: trace
 side_quest: true
 title: Tests that catch bugs
 brief: >-
-  A test is useful only if it can fail. Four adder chips have bugs. For each chip, find the test
-  rows that catch it. **Test coverage** is the part of the behavior that the tests check. A
+  A test is useful only if it can fail. Four adder chips have bugs. Find the test rows that catch
+  each chip. **Test coverage** is the part of the behavior that the tests check. A
   **corner case** is an input at the edge of the range.
 concepts: [verification]
 terms: [test coverage, corner case]
@@ -28,21 +28,26 @@ worksheet:
   fields:
     - {
         id: x,
-        label: 'Rows that catch chip X (for example: a, d)',
+        label: 'Which rows catch chip X? (for example: a, d)',
         kind: text,
         answer: 'b,c',
         accept: ['c,b'],
       }
-    - { id: y, label: 'Rows that catch chip Y', kind: text, answer: 'c' }
-    - { id: z, label: 'Rows that catch chip Z', kind: text, answer: 'd' }
+    - { id: y, label: 'Which rows catch chip Y?', kind: text, answer: 'c' }
+    - { id: z, label: 'Which rows catch chip Z?', kind: text, answer: 'd' }
     - {
         id: w,
-        label: 'Rows that catch chip W (write none if no row does)',
+        label: 'Which rows catch chip W? (Write none if no row does.)',
         kind: text,
         answer: 'none',
       }
-    - { id: idle, label: 'The row that catches no chip', kind: text, answer: 'a' }
-    - { id: all, label: 'Rows in a test of every A and every B', kind: number, answer: 256 }
+    - { id: idle, label: 'Which row catches no chip?', kind: text, answer: 'a' }
+    - {
+        id: all,
+        label: 'How many rows does a test of every A and every B have?',
+        kind: number,
+        answer: 256,
+      }
 hints:
   - { cost: 0, text: 'For each row, compute the right answer, then the answer of each chip.' }
   - {

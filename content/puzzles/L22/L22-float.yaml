@@ -8,7 +8,7 @@ title: 'Module B: add two floats by hand'
 brief: >-
   A toy 8-bit float: 1 sign bit, 3 exponent bits with an **exponent bias** of 3, and 4 mantissa
   bits after a hidden 1. Value = 1.mmmm (binary) × 2^(e − 3). To add, align the smaller number,
-  add the mantissas, then **normalize**.
+  add the mantissas, then **normalize**. Add A and B by hand.
 concepts: [numbers]
 terms: [exponent bias, normalize]
 requires: [L21-boss]
@@ -18,16 +18,16 @@ worksheet:
     A = 0 100 1000   (sign, exponent, mantissa) = 0x48
     B = 0 010 0000                              = 0x20
   fields:
-    - { id: a, label: 'Value of A (decimal)', kind: number, answer: 3 }
-    - { id: b, label: 'Value of B (decimal)', kind: number, answer: 0.5 }
+    - { id: a, label: 'What is the value of A? (decimal)', kind: number, answer: 3 }
+    - { id: b, label: 'What is the value of B? (decimal)', kind: number, answer: 0.5 }
     - {
         id: shift,
-        label: "Places to shift B's mantissa right to align it",
+        label: "How many places must B's mantissa shift right to line up with A?",
         kind: number,
         answer: 2,
       }
-    - { id: sum, label: 'A + B as a toy float (hex)', kind: number, base: 16, answer: 0x4C }
-    - { id: value, label: 'Value of A + B (decimal)', kind: number, answer: 3.5 }
+    - { id: sum, label: 'What is A + B as a toy float?', kind: number, base: 16, answer: 0x4C }
+    - { id: value, label: 'What is the value of A + B? (decimal)', kind: number, answer: 3.5 }
 hints:
   - { cost: 0, text: 'A: e = 100 = 4, so 2^(4 − 3) = 2. The mantissa 1.1000 is 1.5.' }
   - { cost: 5, text: 'B: e = 2, so 2^−1; 1.0000 × 0.5 = 0.5. The exponents differ by 2.' }

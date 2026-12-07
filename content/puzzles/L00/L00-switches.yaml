@@ -21,14 +21,54 @@ worksheet:
     1  0      ?         ?
     1  1      ?         ?
   fields:
-    - { id: s00, label: 'Series, A = 0, B = 0', kind: number, answer: 0 }
-    - { id: s01, label: 'Series, A = 0, B = 1', kind: number, answer: 0 }
-    - { id: s10, label: 'Series, A = 1, B = 0', kind: number, answer: 0 }
-    - { id: s11, label: 'Series, A = 1, B = 1', kind: number, answer: 1 }
-    - { id: p00, label: 'Parallel, A = 0, B = 0', kind: number, answer: 0 }
-    - { id: p01, label: 'Parallel, A = 0, B = 1', kind: number, answer: 1 }
-    - { id: p10, label: 'Parallel, A = 1, B = 0', kind: number, answer: 1 }
-    - { id: p11, label: 'Parallel, A = 1, B = 1', kind: number, answer: 1 }
+    - {
+        id: s00,
+        label: 'Series, A = 0 and B = 0: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 0,
+      }
+    - {
+        id: s01,
+        label: 'Series, A = 0 and B = 1: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 0,
+      }
+    - {
+        id: s10,
+        label: 'Series, A = 1 and B = 0: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 0,
+      }
+    - {
+        id: s11,
+        label: 'Series, A = 1 and B = 1: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 1,
+      }
+    - {
+        id: p00,
+        label: 'Parallel, A = 0 and B = 0: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 0,
+      }
+    - {
+        id: p01,
+        label: 'Parallel, A = 0 and B = 1: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 1,
+      }
+    - {
+        id: p10,
+        label: 'Parallel, A = 1 and B = 0: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 1,
+      }
+    - {
+        id: p11,
+        label: 'Parallel, A = 1 and B = 1: does the lamp light? (1 or 0)',
+        kind: number,
+        answer: 1,
+      }
 hints:
   - {
       cost: 0,

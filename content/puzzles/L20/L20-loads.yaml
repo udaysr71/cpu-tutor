@@ -28,11 +28,11 @@ worksheet:
         kind: text,
         answer: 'store queue',
       }
-    - { id: r1a, label: 'R1 if store 2 writes 0x50', kind: number, answer: 5 }
-    - { id: r1b, label: 'R1 if store 2 writes 0x40', kind: number, answer: 7 }
+    - { id: r1a, label: 'What is R1 if store 2 writes 0x50?', kind: number, answer: 5 }
+    - { id: r1b, label: 'What is R1 if store 2 writes 0x40?', kind: number, answer: 7 }
     - {
         id: r2,
-        label: 'Load 4 ran early and read memory. Store 2 then writes 0x50. The right value of R2',
+        label: 'Load 4 ran early and read memory. Then store 2 writes 0x50. What is the right value of R2?',
         kind: number,
         answer: 7,
       }

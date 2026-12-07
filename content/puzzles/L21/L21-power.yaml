@@ -23,11 +23,11 @@ worksheet:
     Clock gating: stop the clock of a unit that has no work.
     DVFS: change the voltage and the frequency with the load.
   fields:
-    - { id: dyn, label: 'Dynamic power (W)', kind: number, answer: 6 }
-    - { id: total, label: 'Total power (W)', kind: number, answer: 8 }
+    - { id: dyn, label: 'What is the dynamic power, in W?', kind: number, answer: 6 }
+    - { id: total, label: 'What is the total power, in W?', kind: number, answer: 8 }
     - {
         id: dvfs,
-        label: 'DVFS halves V and halves f. Dynamic power is divided by',
+        label: 'DVFS halves V and halves f. By how much is the dynamic power divided?',
         kind: number,
         answer: 8,
       }

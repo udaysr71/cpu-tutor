@@ -1,6 +1,6 @@
 /** Pieces shared by the puzzle screen and the boss screen. */
 import { useEffect } from 'react';
-import type { PublicPuzzle } from '../../engine/index.ts';
+import type { PublicPuzzle, StarTargets } from '../../engine/index.ts';
 import { useGame } from './store.ts';
 
 /** Words for the points line after a pass. */
@@ -43,4 +43,41 @@ export function useOpenedOnce(puzzle: PublicPuzzle | undefined) {
       void record({ type: 'puzzle_opened', puzzle: puzzle.id });
     }
   }, [puzzle]);
+}
+
+const nonEmpty = (t: StarTargets | undefined) =>
+  t && Object.values(t).some((v) => v !== undefined) ? t : undefined;
+
+/**
+ * The star targets of a puzzle or a boss section, or undefined. A unit without targets (most
+ * worksheets, many build puzzles) has no stars: a pass is all it can earn, so the UI shows
+ * "Passed" in place of stars.
+ */
+export function starTargets(p: PublicPuzzle, section?: string): StarTargets | undefined {
+  if (section !== undefined) return nonEmpty(p.sections?.find((s) => s.id === section)?.stars);
+  return nonEmpty(p.stars);
+}
+
+/** True if the unit can earn more than one star. A boss has stars only if every section has. */
+export function hasStars(p: PublicPuzzle, section?: string): boolean {
+  if (p.sections && section === undefined)
+    return p.sections.every((s) => starTargets(p, s.id) !== undefined);
+  return starTargets(p, section) !== undefined;
+}
+
+/** "★★☆" for 2 of 3 stars. */
+export const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+const METRIC: Record<keyof StarTargets, string> = {
+  gates: 'NAND gates',
+  depth: 'depth',
+  bytes: 'bytes',
+  cycles: 'cycles',
+};
+
+/** What each star needs, for example "1 star for a pass, 2 for depth ≤ 14, 3 for depth ≤ 11." */
+export function starRule(t: StarTargets): string {
+  const keys = (Object.keys(METRIC) as (keyof StarTargets)[]).filter((k) => t[k]);
+  const at = (i: number) => keys.map((k) => `${METRIC[k]} ≤ ${t[k]![i]}`).join(' and ');
+  return `1 star for a pass, 2 for ${at(1)}, 3 for ${at(2)}. Stars count size, not time.`;
 }

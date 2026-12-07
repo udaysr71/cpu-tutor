@@ -26,7 +26,7 @@ sections:
     brief: >-
       A **Moore machine**: the outputs come from the state only. States RED, GREEN, YELLOW. When
       the timer input T = 1, go to the next state: RED → GREEN → YELLOW → RED. When T = 0, stay.
-      RST = 1 goes to RED. Exactly one of R, Y, G is 1.
+      RST = 1 goes to RED. Exactly one of R, Y, G is 1. Build the traffic light.
     allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
     pins:
       inputs: [{ name: T, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
@@ -75,7 +75,7 @@ sections:
     title: '"101" detector'
     brief: >-
       Z = 1 when the last three bits of X, with the newest last, are 1, 0, 1. Overlaps count: 10101
-      gives Z = 1 twice. RST = 1 clears the history. Here the state is the last three bits.
+      gives Z = 1 twice. RST = 1 clears the history. Here the state is the last three bits. Build the detector.
     allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
     pins:
       inputs: [{ name: X, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]

@@ -7,7 +7,7 @@ title: How big is a model?
 brief: >-
   Model size = **parameters** × bytes per parameter. To write one token, a language model reads
   all its weights from memory once, so **memory bandwidth** limits the **tokens per second**.
-  1 GB here is 10⁹ bytes.
+  1 GB here is 10⁹ bytes. Compute the model sizes and the top speeds.
 concepts: [ai, memory]
 terms: [parameter, model size, memory bandwidth, tokens per second, HBM, unified memory]
 requires: [L21-quant]
@@ -17,18 +17,18 @@ worksheet:
     FP16: 2 bytes per parameter   4-bit: half a byte per parameter
     Memory bandwidth: 100 GB/s
   fields:
-    - { id: fp16, label: 'Model size in FP16 (GB)', kind: number, answer: 14 }
-    - { id: fp32, label: 'Model size in FP32 (GB)', kind: number, answer: 28 }
-    - { id: bit4, label: 'Model size in 4-bit form (GB)', kind: number, answer: 3.5 }
+    - { id: fp16, label: 'How big is the model in FP16, in GB?', kind: number, answer: 14 }
+    - { id: fp32, label: 'How big is the model in FP32, in GB?', kind: number, answer: 28 }
+    - { id: bit4, label: 'How big is the model in 4-bit form, in GB?', kind: number, answer: 3.5 }
     - {
         id: tps16,
-        label: 'Tokens per second in FP16, at most (nearest whole number)',
+        label: 'How many tokens per second can FP16 give at most? (nearest whole number)',
         kind: number,
         answer: 7,
       }
     - {
         id: tps4,
-        label: 'Tokens per second in 4-bit form, at most (nearest whole number)',
+        label: 'How many tokens per second can the 4-bit form give at most? (nearest whole number)',
         kind: number,
         answer: 29,
       }

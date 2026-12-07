@@ -7,7 +7,7 @@ title: Virtual memory
 brief: >-
   With **virtual memory**, each program uses **virtual addresses**. The **MMU** turns them into
   **physical addresses** with a **page table**. Here a **page** is 16 bytes: the high 4 bits of an
-  8-bit address are the page number and the low 4 bits are the offset.
+  8-bit address are the page number and the low 4 bits are the offset. Translate the addresses below with the page table.
 concepts: [memory, cache]
 terms: [virtual address, physical address, page, page table, TLB, page fault, MMU]
 requires: [L19-trace]
@@ -19,9 +19,27 @@ worksheet:
                   3              7
                   (pages 2 and 4 to F are not in memory)
   fields:
-    - { id: page, label: 'Virtual page of address 0x3A', kind: number, base: 16, answer: 3 }
-    - { id: phys, label: 'Physical address of 0x3A', kind: number, base: 16, answer: 0x7A }
-    - { id: phys2, label: 'Physical address of 0x05', kind: number, base: 16, answer: 0x55 }
+    - {
+        id: page,
+        label: 'Which virtual page holds address 0x3A?',
+        kind: number,
+        base: 16,
+        answer: 3,
+      }
+    - {
+        id: phys,
+        label: 'What is the physical address of 0x3A?',
+        kind: number,
+        base: 16,
+        answer: 0x7A,
+      }
+    - {
+        id: phys2,
+        label: 'What is the physical address of 0x05?',
+        kind: number,
+        base: 16,
+        answer: 0x55,
+      }
     - {
         id: fault,
         label: 'Which of 0x12, 0x25 and 0x31 causes a page fault?',

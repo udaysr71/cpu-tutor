@@ -24,9 +24,9 @@ worksheet:
     a = 8'h0F; b = 8'h03; op = 1; #10;   // y2
     a = 8'hFF; b = 8'h01; op = 1; #10;   // y3
   fields:
-    - { id: y1, label: 'y1', kind: number, base: 16, answer: 0x03 }
-    - { id: y2, label: 'y2', kind: number, base: 16, answer: 0x12 }
-    - { id: y3, label: 'y3', kind: number, base: 16, answer: 0x00 }
+    - { id: y1, label: 'What is y1? (the first test)', kind: number, base: 16, answer: 0x03 }
+    - { id: y2, label: 'What is y2? (the second test)', kind: number, base: 16, answer: 0x12 }
+    - { id: y3, label: 'What is y3? (the third test)', kind: number, base: 16, answer: 0x00 }
     - {
         id: kind,
         label: 'Does assign describe combinational logic or a clocked register?',

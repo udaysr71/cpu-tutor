@@ -8,7 +8,7 @@ brief: >-
   The CPU is much faster than RAM: the **memory wall**. A **cache** keeps recent bytes close to
   the CPU, in **cache lines** of several bytes. This cache has 4 lines of 4 bytes. An 8-bit address
   splits into a **tag** (bits 7–4), an **index** (bits 3–2, the line) and an **offset** (bits 1–0,
-  the byte in the line).
+  the byte in the line). Split the addresses below into their fields.
 concepts: [cache]
 terms: [memory wall, memory hierarchy, cache, cache line, tag, index, line offset]
 requires: [L18-boss]
@@ -17,17 +17,17 @@ worksheet:
     Address 0x6B = 0110 10 11
                    tag  index offset
   fields:
-    - { id: tag, label: 'Tag of 0x6B', kind: number, base: 16, answer: 6 }
-    - { id: index, label: 'Index of 0x6B (decimal)', kind: number, answer: 2 }
-    - { id: offset, label: 'Offset of 0x6B (decimal)', kind: number, answer: 3 }
-    - { id: line2, label: 'Index of 0x24 (decimal)', kind: number, answer: 1 }
+    - { id: tag, label: 'What is the tag of 0x6B?', kind: number, base: 16, answer: 6 }
+    - { id: index, label: 'What is the index of 0x6B? (decimal)', kind: number, answer: 2 }
+    - { id: offset, label: 'What is the offset of 0x6B? (decimal)', kind: number, answer: 3 }
+    - { id: line2, label: 'What is the index of 0x24? (decimal)', kind: number, answer: 1 }
     - {
         id: same,
         label: 'Do 0x24 and 0x64 go into the same line? (yes or no)',
         kind: text,
         answer: 'yes',
       }
-    - { id: size, label: 'Bytes that this cache holds', kind: number, answer: 16 }
+    - { id: size, label: 'How many bytes does this cache hold?', kind: number, answer: 16 }
 hints:
   - { cost: 0, text: 'Write the address in binary, then cut it into 4, 2 and 2 bits.' }
   - { cost: 5, text: '0x24 = 0010 01 00. 0x64 = 0110 01 00.' }

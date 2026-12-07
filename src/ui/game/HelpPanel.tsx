@@ -18,6 +18,7 @@ import { SolutionView } from './SolutionView.tsx';
 import { Notebook } from './Notebook.tsx';
 import { errorReport } from '../errorLog.ts';
 import { GuideLink } from './GuideScreen.tsx';
+import { hasStars } from './common.tsx';
 import { useGame } from './store.ts';
 import type { Unit } from './unit.ts';
 
@@ -30,7 +31,14 @@ function EarnTips({ current }: { current: string }) {
   const open = useGame((s) => s.open);
   const improvable = bundle.puzzles.filter((p) => {
     const pp = puzzleProgress(progress, p.id);
-    return p.id !== current && pp.passed && !pp.assisted && pp.bestStars < 3 && isOpen(p, progress);
+    return (
+      p.id !== current &&
+      hasStars(p) &&
+      pp.passed &&
+      !pp.assisted &&
+      pp.bestStars < 3 &&
+      isOpen(p, progress)
+    );
   });
   const due = dueCards(progress.cards, new Date().toISOString()).length;
   return (

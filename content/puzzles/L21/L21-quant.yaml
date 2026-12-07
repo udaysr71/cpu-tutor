@@ -7,7 +7,7 @@ title: Quantize to INT8
 brief: >-
   **Quantization** stores each weight as a small integer: q = round(w ÷ scale), with
   scale = (largest |w|) ÷ 127, so every q fits in **INT8** (−127 to 127). To use a weight, multiply
-  back: w ≈ q × scale. The difference is the error.
+  back: w ≈ q × scale. The difference is the error. Quantize the weights below.
 concepts: [ai, numbers]
 terms: [quantization, INT8, FP32, FP16, BF16]
 requires: [L21-neuron]
@@ -15,13 +15,18 @@ worksheet:
   figure: |-
     Weights (FP32): 0.5  -1.27  0.034  1.0  -0.5  0.64  -0.01  1.27
   fields:
-    - { id: scale, label: 'scale', kind: number, answer: 0.01 }
-    - { id: q1, label: 'q of 0.5', kind: number, answer: 50 }
-    - { id: q2, label: 'q of -1.27', kind: number, answer: -127 }
-    - { id: q3, label: 'q of 0.034', kind: number, answer: 3 }
-    - { id: err, label: 'Error of 0.034 after you multiply back', kind: number, answer: 0.004 }
-    - { id: int8, label: 'Bytes for the 8 weights in INT8', kind: number, answer: 8 }
-    - { id: fp32, label: 'Bytes for the 8 weights in FP32', kind: number, answer: 32 }
+    - { id: scale, label: 'What is the scale?', kind: number, answer: 0.01 }
+    - { id: q1, label: 'What is q for the weight 0.5?', kind: number, answer: 50 }
+    - { id: q2, label: 'What is q for the weight -1.27?', kind: number, answer: -127 }
+    - { id: q3, label: 'What is q for the weight 0.034?', kind: number, answer: 3 }
+    - {
+        id: err,
+        label: 'What is the error of 0.034 after you multiply back?',
+        kind: number,
+        answer: 0.004,
+      }
+    - { id: int8, label: 'How many bytes do the 8 weights take in INT8?', kind: number, answer: 8 }
+    - { id: fp32, label: 'How many bytes do the 8 weights take in FP32?', kind: number, answer: 32 }
 hints:
   - { cost: 0, text: 'The largest |w| is 1.27. Which scale makes it 127?' }
   - { cost: 5, text: 'scale = 0.01. Then q = w × 100, rounded.' }

@@ -28,12 +28,47 @@ worksheet:
             .org 0x80
     table:  .byte 1, 2, 3
   fields:
-    - { id: start, label: 'Address of the label start', kind: number, base: 16, answer: 0x04 }
-    - { id: show, label: 'Address of the label show', kind: number, base: 16, answer: 0x0D }
-    - { id: table, label: 'Address of the label table', kind: number, base: 16, answer: 0x80 }
-    - { id: jnz, label: 'Bytes of JNZ start (hex)', kind: text, answer: 'B2 04', accept: ['B204'] }
-    - { id: call, label: 'Bytes of CALL show (hex)', kind: text, answer: 'E2 0D', accept: ['E20D'] }
-    - { id: size, label: 'Bytes of code before .org (decimal)', kind: number, answer: 17 }
+    - {
+        id: start,
+        label: 'What is the address of the label start?',
+        kind: number,
+        base: 16,
+        answer: 0x04,
+      }
+    - {
+        id: show,
+        label: 'What is the address of the label show?',
+        kind: number,
+        base: 16,
+        answer: 0x0D,
+      }
+    - {
+        id: table,
+        label: 'What is the address of the label table?',
+        kind: number,
+        base: 16,
+        answer: 0x80,
+      }
+    - {
+        id: jnz,
+        label: 'What are the bytes of JNZ start? (hex)',
+        kind: text,
+        answer: 'B2 04',
+        accept: ['B204'],
+      }
+    - {
+        id: call,
+        label: 'What are the bytes of CALL show? (hex)',
+        kind: text,
+        answer: 'E2 0D',
+        accept: ['E20D'],
+      }
+    - {
+        id: size,
+        label: 'How many bytes of code come before .org? (decimal)',
+        kind: number,
+        answer: 17,
+      }
 hints:
   - {
       cost: 0,

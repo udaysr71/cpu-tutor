@@ -40,7 +40,7 @@ sections:
     title: Sum an array
     brief: >-
       R0 = the sum of N bytes from address 81 (wrap at 256), and store it at address 90. N is at
-      80.
+      80. Write the program.
     program_tests:
       format: hex
       cpu: references/cpu.json

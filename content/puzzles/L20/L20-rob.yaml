@@ -8,7 +8,7 @@ title: Retire in order
 brief: >-
   Instructions finish out of order, but they **retire** in order: a result reaches the register
   file only when every older instruction has retired. That gives a **precise exception**: the
-  operating system sees every instruction before the fault done, and none after it.
+  operating system sees every instruction before the fault done, and none after it. Trace the reorder buffer below.
 concepts: [out-of-order]
 terms: [retire, precise exception]
 requires: [L20-boss]
@@ -25,7 +25,7 @@ worksheet:
     An entry with a fault does not retire: the core throws it and every younger
     entry away, then runs the handler.
   fields:
-    - { id: now, label: 'Entries that retire this cycle', kind: text, answer: '1' }
+    - { id: now, label: 'Which entries retire this cycle?', kind: text, answer: '1' }
     - {
         id: r2,
         label: 'Has R2 in the register file changed yet? (yes or no)',
@@ -34,15 +34,21 @@ worksheet:
       }
     - {
         id: next,
-        label: 'Entry 2 finishes. Entries that retire before the fault is taken (for example: 1, 4)',
+        label: 'Entry 2 finishes. Which entries retire before the fault is taken? (for example: 1, 4)',
         kind: text,
         answer: '2,3',
         accept: ['3,2'],
       }
-    - { id: flush, label: 'Entries thrown away', kind: text, answer: '4,5', accept: ['5,4'] }
+    - {
+        id: flush,
+        label: 'Which entries are thrown away?',
+        kind: text,
+        answer: '4,5',
+        accept: ['5,4'],
+      }
     - {
         id: fault,
-        label: 'Entry at which the handler later restarts the program',
+        label: 'At which entry does the program restart after the handler?',
         kind: number,
         answer: 4,
       }

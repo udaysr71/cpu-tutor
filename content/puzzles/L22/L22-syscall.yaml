@@ -20,11 +20,11 @@ worksheet:
     D  The kernel returns; the CPU switches back to user mode.
     E  The program reads the result from a register.
   fields:
-    - { id: s1, label: 'Step 1', kind: text, answer: 'B' }
-    - { id: s2, label: 'Step 2', kind: text, answer: 'C' }
-    - { id: s3, label: 'Step 3', kind: text, answer: 'A' }
-    - { id: s4, label: 'Step 4', kind: text, answer: 'D' }
-    - { id: s5, label: 'Step 5', kind: text, answer: 'E' }
+    - { id: s1, label: 'Which step comes first? (letter)', kind: text, answer: 'B' }
+    - { id: s2, label: 'Which step comes second? (letter)', kind: text, answer: 'C' }
+    - { id: s3, label: 'Which step comes third? (letter)', kind: text, answer: 'A' }
+    - { id: s4, label: 'Which step comes fourth? (letter)', kind: text, answer: 'D' }
+    - { id: s5, label: 'Which step comes fifth? (letter)', kind: text, answer: 'E' }
     - {
         id: div,
         label: 'A divide by 0 stops the program. Is that an exception or an interrupt?',

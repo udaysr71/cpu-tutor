@@ -7,7 +7,7 @@ title: Data hazards
 brief: >-
   A **data hazard** comes when an instruction needs a result that an earlier instruction has not
   written yet: a **RAW dependency** (read after write). Here the register file writes in the first
-  half of WB and reads in the second half of ID. With no forwarding, the pipeline must **stall**.
+  half of WB and reads in the second half of ID. With no forwarding, the pipeline must **stall**. Count the stall cycles of the program below.
 concepts: [pipeline]
 terms: [hazard, data hazard, RAW dependency, stall, bubble]
 requires: [L18-stages]
@@ -28,13 +28,13 @@ worksheet:
       }
     - {
         id: stalls,
-        label: 'Stall cycles that I2 needs with no forwarding',
+        label: 'How many stall cycles does I2 need with no forwarding?',
         kind: number,
         answer: 2,
       }
     - {
         id: fwd,
-        label: 'Stall cycles that I2 needs with forwarding from EX',
+        label: 'How many stall cycles does I2 need with forwarding from EX?',
         kind: number,
         answer: 0,
       }

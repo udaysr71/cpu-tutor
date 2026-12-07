@@ -26,7 +26,7 @@ sections:
     brief: >-
       The pipeline forwards from the EX/MEM and MEM/WB pipeline registers into EX. A load gives
       its data at the end of MEM, so the instruction after it waits one cycle. The branch
-      predictor guesses "not taken"; the branch is decided in EX, and it is taken.
+      predictor guesses "not taken"; the branch is decided in EX, and it is taken. Fill the pipeline diagram, then answer the questions.
     worksheet:
       figure: |-
         I1: LD  R1, [R0]
@@ -59,7 +59,7 @@ sections:
         - { id: total, label: 'In which cycle does I5 finish WB?', kind: number, answer: 12 }
         - {
             id: nopipe,
-            label: 'Cycles for the 5 instructions with no pipeline (5 cycles each)',
+            label: 'How many cycles do the 5 instructions take with no pipeline (5 cycles each)?',
             kind: number,
             answer: 25,
           }

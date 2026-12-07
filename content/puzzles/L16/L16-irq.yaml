@@ -24,9 +24,21 @@ worksheet:
       0x21  LDI R2, 9      (2 bytes)
     The IRQ arrives while ADD R0, R1 runs.
   fields:
-    - { id: ret, label: 'Return address that the CPU pushes', kind: number, base: 16, answer: 33 }
-    - { id: sp, label: 'SP while the ISR runs', kind: number, base: 16, answer: 239 }
-    - { id: pc, label: 'First address of the ISR', kind: number, base: 16, answer: 192 }
+    - {
+        id: ret,
+        label: 'Which return address does the CPU push?',
+        kind: number,
+        base: 16,
+        answer: 33,
+      }
+    - { id: sp, label: 'What is SP while the ISR runs?', kind: number, base: 16, answer: 239 }
+    - {
+        id: pc,
+        label: 'What is the first address of the ISR?',
+        kind: number,
+        base: 16,
+        answer: 192,
+      }
     - {
         id: nest,
         label: 'A second IRQ arrives during the ISR. Does a new ISR start at once? (yes or no)',
@@ -39,7 +51,7 @@ worksheet:
         kind: text,
         answer: 'yes',
       }
-    - { id: end, label: 'Instruction that ends the ISR', kind: text, answer: 'RETI' }
+    - { id: end, label: 'Which instruction ends the ISR?', kind: text, answer: 'RETI' }
 hints:
   - { cost: 0, text: 'The ADD ends first. Which address comes after a 1-byte instruction at 0x20?' }
   - { cost: 5, text: 'The push takes SP from 0xF0 to 0xEF. The vector holds 0xC0.' }

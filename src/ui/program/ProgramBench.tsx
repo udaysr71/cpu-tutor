@@ -21,7 +21,7 @@ import { PassMoment } from '../game/PassMoment.tsx';
 import { ResultPanel } from '../game/PuzzleScreen.tsx';
 import { RichText } from '../game/RichText.tsx';
 import { useGame } from '../game/store.ts';
-import { useOpenedOnce } from '../game/common.tsx';
+import { hasStars, useOpenedOnce } from '../game/common.tsx';
 import type { Unit } from '../game/unit.ts';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
 import { useSettings } from '../theme/settings.ts';
@@ -433,7 +433,7 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
           />
           {moment && report && (
             <PassMoment
-              stars={report.stars}
+              stars={hasStars(unit.puzzle, unit.section) ? report.stars : 0}
               slip={{
                 rows: report.cases.map((c) => `${c.name}: ${c.cycles} cycles`),
                 foot: `${report.bytes} bytes · ${report.cycles} cycles`,

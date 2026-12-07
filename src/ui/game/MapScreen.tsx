@@ -7,6 +7,7 @@ import { dueCards } from '../../core/review.ts';
 import { SaveFileError } from '../../storage/index.ts';
 import { download } from './download.ts';
 import { Balance } from './Balance.tsx';
+import { hasStars, starText } from './common.tsx';
 import { useGame } from './store.ts';
 import { CpuDie } from './CpuDie.tsx';
 import { chipTag, levelLabel } from './phases.ts';
@@ -288,8 +289,7 @@ export function MapScreen() {
                             <span className="sr-only">Locked</span>
                           </>
                         ) : pp.passed ? (
-                          '★'.repeat(pp.bestStars) +
-                          '☆'.repeat(3 - pp.bestStars) +
+                          (hasStars(p) ? starText(pp.bestStars) : 'Passed') +
                           (pp.assisted ? ' · assisted' : '')
                         ) : progress.skipped.includes(p.id) ? (
                           'Skipped · play for points'

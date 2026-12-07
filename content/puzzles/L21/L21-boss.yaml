@@ -55,15 +55,30 @@ sections:
         Your CPU: about 70 cycles per MAC (your neuron program), clock 1 MHz
         Example GPU: 10,000 MAC units at 1 GHz, 1 MAC per unit per cycle
       fields:
-        - { id: macs, label: 'MACs for n = 1000 (all digits)', kind: number, answer: 1000000000 }
+        - {
+            id: macs,
+            label: 'How many MACs does n = 1000 need? (all digits)',
+            kind: number,
+            answer: 1000000000,
+          }
         - {
             id: cycles,
-            label: 'Cycles on your CPU (all digits)',
+            label: 'How many cycles does that take on your CPU? (all digits)',
             kind: number,
             answer: 70000000000,
           }
-        - { id: hours, label: 'Hours on your CPU (nearest whole number)', kind: number, answer: 19 }
-        - { id: gpu, label: 'Time on the example GPU, in microseconds', kind: number, answer: 100 }
+        - {
+            id: hours,
+            label: 'How many hours is that on your CPU? (nearest whole number)',
+            kind: number,
+            answer: 19,
+          }
+        - {
+            id: gpu,
+            label: 'How long does it take on the example GPU, in microseconds?',
+            kind: number,
+            answer: 100,
+          }
     hints:
       - { cost: 0, text: '1000³ = 10⁹.' }
       - { cost: 5, text: '70 × 10⁹ cycles at 10⁶ per second = 70,000 seconds.' }
@@ -89,7 +104,7 @@ sections:
     title: Power and parallel speedup
     brief: >-
       **Dynamic power** ∝ C × V² × f. **Amdahl's law**: if a part p of a program runs in parallel
-      on N cores, speedup = 1 ÷ ((1 − p) + p ÷ N).
+      on N cores, speedup = 1 ÷ ((1 − p) + p ÷ N). Compute the new power and the two speedups.
     worksheet:
       figure: |-
         A chip runs at 1.0 V and 4 GHz.
@@ -97,14 +112,14 @@ sections:
       fields:
         - {
             id: power,
-            label: 'At 0.8 V and 3 GHz, the power as a fraction of the old power',
+            label: 'At 0.8 V and 3 GHz, what fraction of the old power does the chip use?',
             kind: number,
             answer: 0.48,
           }
-        - { id: four, label: 'Amdahl speedup on 4 cores', kind: number, answer: 2.5 }
+        - { id: four, label: 'What is the Amdahl speedup on 4 cores?', kind: number, answer: 2.5 }
         - {
             id: limit,
-            label: 'Amdahl speedup on very many cores (the limit)',
+            label: 'What is the Amdahl speedup on very many cores (the limit)?',
             kind: number,
             answer: 5,
           }

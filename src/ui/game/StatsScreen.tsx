@@ -8,6 +8,7 @@ import { computeStats } from '../../core/stats.ts';
 import { canonicalJson } from '../../storage/index.ts';
 import { download } from './download.ts';
 import { RichText } from './RichText.tsx';
+import { hasStars } from './common.tsx';
 import { useGame } from './store.ts';
 import { streakOf } from '../../core/streak.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
@@ -39,6 +40,10 @@ export function StatsScreen() {
   const text = () => canonicalJson(stats);
   const learner = deriveLearner(events, progress, bundle);
   const title = (id: string) => bundle.puzzles.find((p) => p.id === id)?.title ?? id;
+  const starredUnit = (id: string, section?: string) => {
+    const pz = bundle.puzzles.find((x) => x.id === id);
+    return pz !== undefined && hasStars(pz, section);
+  };
 
   return (
     <main className="map stats-screen">
@@ -216,7 +221,9 @@ export function StatsScreen() {
               <td className="num">{p.invalid_runs}</td>
               <td className="num">{p.hints_opened}</td>
               <td>{p.solution_opened ? 'yes' : '–'}</td>
-              <td>{p.passed ? '★'.repeat(p.stars) : '–'}</td>
+              <td>
+                {!p.passed ? '–' : starredUnit(p.id, p.section) ? '★'.repeat(p.stars) : 'passed'}
+              </td>
               <td className="num">{p.best_gates ?? '–'}</td>
               <td className="num">
                 {p.seconds_to_pass === null

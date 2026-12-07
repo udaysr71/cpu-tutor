@@ -7,7 +7,7 @@ title: Stack pointer
 brief: >-
   The **stack** is memory that a program uses last in, first out. The **stack pointer** (SP)
   holds the address of the top. Your stack grows down: PUSH sets SP = SP − 1, POP sets
-  SP = SP + 1, and RST sets SP = F0, just below the I/O ports.
+  SP = SP + 1, and RST sets SP = F0, just below the I/O ports. Build the stack pointer unit.
 concepts: [stack, memory]
 terms: [stack, stack pointer (SP), push, pop]
 requires: [L13-boss]

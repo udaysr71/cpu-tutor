@@ -8,7 +8,7 @@ brief: >-
   A **transistor** is a switch that a signal opens and closes. **CMOS** pairs two kinds: an
   nMOS switch closes when its input is 1, a pMOS switch closes when its input is 0. A CMOS NAND has
   two pMOS in parallel from the supply to OUT (the **pull-up network**) and two nMOS in series from
-  OUT to ground (the **pull-down network**).
+  OUT to ground (the **pull-down network**). Find OUT for each pair of inputs: follow which switches close.
 concepts: [signals]
 terms: [transistor, CMOS, pull-up network, pull-down network]
 requires: [L00-bits]
@@ -17,10 +17,10 @@ worksheet:
     file: diagrams/l00-cmos-nand.svg
     alt: 'A CMOS NAND. Two pMOS in parallel connect the supply (1) to OUT; their inputs are A and B. Two nMOS in series connect OUT to ground (0); their inputs are A and B. A pMOS is closed when its input is 0; an nMOS is closed when its input is 1.'
   fields:
-    - { id: o00, label: 'OUT for A = 0, B = 0', kind: number, answer: 1 }
-    - { id: o01, label: 'OUT for A = 0, B = 1', kind: number, answer: 1 }
-    - { id: o10, label: 'OUT for A = 1, B = 0', kind: number, answer: 1 }
-    - { id: o11, label: 'OUT for A = 1, B = 1', kind: number, answer: 0 }
+    - { id: o00, label: 'What is OUT when A = 0 and B = 0?', kind: number, answer: 1 }
+    - { id: o01, label: 'What is OUT when A = 0 and B = 1?', kind: number, answer: 1 }
+    - { id: o10, label: 'What is OUT when A = 1 and B = 0?', kind: number, answer: 1 }
+    - { id: o11, label: 'What is OUT when A = 1 and B = 1?', kind: number, answer: 0 }
     - {
         id: net,
         label: 'For A = 1, B = 1, which network connects OUT: pull-up or pull-down?',
@@ -28,7 +28,7 @@ worksheet:
         answer: 'pull-down',
         accept: ['pull down', 'pulldown'],
       }
-    - { id: count, label: 'Transistors in a CMOS NAND', kind: number, answer: 4 }
+    - { id: count, label: 'How many transistors does a CMOS NAND have?', kind: number, answer: 4 }
 hints:
   - { cost: 0, text: 'For each input pair, mark which switches are closed.' }
   - { cost: 0, text: 'OUT reaches ground only when both nMOS are closed: A = 1 and B = 1.' }

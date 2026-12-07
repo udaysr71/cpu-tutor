@@ -6,6 +6,7 @@ import { puzzleProgress, unitKey } from '../../core/progress.ts';
 import { levelLabel } from './phases.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
 import { GuideLink } from './GuideScreen.tsx';
+import { hasStars, starText } from './common.tsx';
 import { useGame } from './store.ts';
 
 export function LevelScreen({ level }: { level: string }) {
@@ -23,10 +24,12 @@ export function LevelScreen({ level }: { level: string }) {
           key: unitKey(p.id, s.id),
           title: `${p.title}: ${s.title}`,
           id: p.id,
+          starred: hasStars(p, s.id),
         }))
-      : [{ key: p.id, title: p.title, id: p.id }],
+      : [{ key: p.id, title: p.title, id: p.id, starred: hasStars(p) }],
   );
-  const stars = units.reduce((n, u) => n + (progress.puzzles[u.key]?.bestStars ?? 0), 0);
+  const starred = units.filter((u) => u.starred);
+  const stars = starred.reduce((n, u) => n + (progress.puzzles[u.key]?.bestStars ?? 0), 0);
   const chips = puzzles.flatMap((p) => (p.unlocks_part ? [p.unlocks_part] : []));
   const terms = [...new Set(puzzles.flatMap((p) => p.terms))];
   const notes = puzzles.filter((p) => p.real_world);
@@ -36,7 +39,8 @@ export function LevelScreen({ level }: { level: string }) {
       <ScreenHeader title={levelLabel(level)} />
       <section aria-label="Level results">
         <p>
-          {stars} of {units.length * 3} stars · {xp} XP from this level
+          {starred.length > 0 ? `${stars} of ${starred.length * 3} stars · ` : ''}
+          {xp} XP from this level
           {chips.length > 0 && ` · chips: ${chips.join(', ')}`}
         </p>
         <table className="level-table">
@@ -57,7 +61,7 @@ export function LevelScreen({ level }: { level: string }) {
                       {u.title}
                     </button>
                   </td>
-                  <td>{'★'.repeat(pp?.bestStars ?? 0) + '☆'.repeat(3 - (pp?.bestStars ?? 0))}</td>
+                  <td>{u.starred ? starText(pp?.bestStars ?? 0) : pp?.passed ? 'Passed' : '–'}</td>
                   <td>
                     {pp?.bestGates !== null && pp?.bestGates !== undefined
                       ? `${pp.bestGates} NAND`

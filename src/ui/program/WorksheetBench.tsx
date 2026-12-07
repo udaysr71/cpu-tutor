@@ -11,7 +11,7 @@ import {
   type WorksheetReport,
 } from '../../engine/index.ts';
 import { Balance } from '../game/Balance.tsx';
-import { useOpenedOnce } from '../game/common.tsx';
+import { hasStars, useOpenedOnce } from '../game/common.tsx';
 import { HelpPanel } from '../game/HelpPanel.tsx';
 import { PassMoment } from '../game/PassMoment.tsx';
 import { ResultPanel } from '../game/PuzzleScreen.tsx';
@@ -192,7 +192,7 @@ export function WorksheetBench({
           </form>
           {moment && report && (
             <PassMoment
-              stars={report.stars}
+              stars={hasStars(unit.puzzle, unit.section) ? report.stars : 0}
               slip={{
                 rows: sheet.fields.map((f) => `${f.id}: ${answers[f.id] ?? ''}`),
                 foot: `${sheet.fields.length} fields`,

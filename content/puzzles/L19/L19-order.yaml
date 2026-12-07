@@ -50,7 +50,7 @@ worksheet:
       }
     - {
         id: fence,
-        label: 'The x86 instruction that makes core 1 wait for its store before the load',
+        label: 'Which x86 instruction makes core 1 wait for its store before the load?',
         kind: text,
         answer: 'MFENCE',
         accept: ['fence'],

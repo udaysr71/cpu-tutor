@@ -27,7 +27,7 @@ worksheet:
   fields:
     - {
         id: hit,
-        label: 'Fetch 0x31, predicted taken. Next fetch address',
+        label: 'Fetch 0x31 is predicted taken. Which address is fetched next?',
         kind: number,
         base: 16,
         answer: 72,
@@ -35,20 +35,20 @@ worksheet:
     - { id: alias, label: 'Fetch 0x35. Hit or miss?', kind: text, answer: 'miss' }
     - {
         id: miss,
-        label: 'Fetch 0x26, a taken branch to 0x50 that is not in the BTB. Next fetch address',
+        label: 'Fetch 0x26 is a taken branch to 0x50, not in the BTB. Which address is fetched next?',
         kind: number,
         base: 16,
         answer: 40,
       }
     - {
         id: lost,
-        label: 'Wrong instructions fetched for the branch at 0x26',
+        label: 'How many wrong instructions are fetched for the branch at 0x26?',
         kind: number,
         answer: 2,
       }
     - {
         id: fill,
-        label: 'Index of the entry that the branch at 0x26 fills',
+        label: 'Which entry index does the branch at 0x26 fill?',
         kind: number,
         answer: 2,
       }

@@ -8,7 +8,7 @@ title: 'Module C: a cache that leaks'
 brief: >-
   A **side channel** leaks a secret through a side effect, such as time. A victim reads
   array[secret × 64]: one cache line. Then the attacker reads each of 8 lines and times each read.
-  A fast read means that line is in the cache.
+  A fast read means that line is in the cache. Find the secret from the read times.
 concepts: [cache, security]
 terms: [side channel, cache timing attack, Spectre, Meltdown]
 requires: [L21-boss]
@@ -18,7 +18,7 @@ worksheet:
     Line:    0    1    2    3    4    5    6    7
     Cycles:  200  198  201  45   199  202  197  200
   fields:
-    - { id: secret, label: 'The secret value', kind: number, answer: 3 }
+    - { id: secret, label: 'What is the secret value?', kind: number, answer: 3 }
     - { id: fast, label: 'Is a fast read a hit or a miss?', kind: text, answer: 'hit' }
     - {
         id: what,
@@ -29,7 +29,7 @@ worksheet:
       }
     - {
         id: name,
-        label: 'Name one 2018 attack that leaks data through the cache this way',
+        label: 'Which 2018 attack leaks data through the cache this way? Name one.',
         kind: text,
         answer: 'Spectre',
         accept: ['Meltdown'],

@@ -37,13 +37,18 @@ sections:
     brief: >-
       Both caches hold 4 lines of 4 bytes and start empty. The direct-mapped cache has 4 sets of
       1 way. The 2-way cache has 2 sets of 2 ways (set = bit 2 of the address) and replaces the
-      **LRU** (least recently used) line.
+      **LRU** (least recently used) line. Run the trace through both caches and count the hits.
     worksheet:
       figure: |-
         Trace: 00 40 04 00 40 08 44 04 00 48 40 0C 01 41 05 45
       fields:
-        - { id: dm, label: 'Hits in the direct-mapped cache', kind: number, answer: 1 }
-        - { id: two, label: 'Hits in the 2-way cache', kind: number, answer: 5 }
+        - {
+            id: dm,
+            label: 'How many hits does the direct-mapped cache get?',
+            kind: number,
+            answer: 1,
+          }
+        - { id: two, label: 'How many hits does the 2-way cache get?', kind: number, answer: 5 }
         - {
             id: why,
             label: 'Which kind of miss does the 2-way cache remove: compulsory, capacity or conflict?',
@@ -84,7 +89,7 @@ sections:
     title: AMAT of three levels
     brief: >-
       **AMAT** is the average memory access time: hit time + miss rate × miss penalty. The miss
-      penalty of a level is the AMAT of the level below it.
+      penalty of a level is the AMAT of the level below it. Compute the AMAT of each level, from L3 up.
     worksheet:
       figure: |-
         Level   Hit time    Miss rate (of the accesses that reach it)
@@ -93,9 +98,14 @@ sections:
         L3      40 cycles   50%
         RAM     200 cycles  -
       fields:
-        - { id: l3, label: 'AMAT seen from L3 (cycles)', kind: number, answer: 140 }
-        - { id: l2, label: 'AMAT seen from L2 (cycles)', kind: number, answer: 40 }
-        - { id: l1, label: 'AMAT of the whole hierarchy (cycles)', kind: number, answer: 8 }
+        - { id: l3, label: 'What is the AMAT seen from L3, in cycles?', kind: number, answer: 140 }
+        - { id: l2, label: 'What is the AMAT seen from L2, in cycles?', kind: number, answer: 40 }
+        - {
+            id: l1,
+            label: 'What is the AMAT of the whole hierarchy, in cycles?',
+            kind: number,
+            answer: 8,
+          }
     hints:
       - { cost: 0, text: 'Start at the bottom: L3 has a 50% chance to go to RAM.' }
       - { cost: 5, text: 'L3: 40 + 0.5 × 200. L2: 12 + 0.2 × (the L3 answer).' }
@@ -121,7 +131,7 @@ sections:
     title: Rows or columns
     brief: >-
       A 4 × 4 byte array starts at 80, stored row by row. A tiny direct-mapped cache has 2 lines of
-      4 bytes. One loop reads the array row by row, the other column by column.
+      4 bytes. One loop reads the array row by row, the other column by column. Count the misses of each loop.
     worksheet:
       figure: |-
         Row 0: 80 81 82 83
@@ -129,8 +139,18 @@ sections:
         Row 2: 88 89 8A 8B
         Row 3: 8C 8D 8E 8F
       fields:
-        - { id: rows, label: 'Misses when you read row by row', kind: number, answer: 4 }
-        - { id: cols, label: 'Misses when you read column by column', kind: number, answer: 16 }
+        - {
+            id: rows,
+            label: 'How many misses do you get when you read row by row?',
+            kind: number,
+            answer: 4,
+          }
+        - {
+            id: cols,
+            label: 'How many misses do you get when you read column by column?',
+            kind: number,
+            answer: 16,
+          }
         - {
             id: faster,
             label: 'Which order is faster: rows or columns?',

@@ -23,17 +23,17 @@ worksheet:
     7    end
     8  endmodule
   fields:
-    - { id: bug1, label: 'Line of the reset bug', kind: number, answer: 4 }
-    - { id: bug2, label: 'Line of the counting bug', kind: number, answer: 6 }
+    - { id: bug1, label: 'On which line is the reset bug?', kind: number, answer: 4 }
+    - { id: bug2, label: 'On which line is the counting bug?', kind: number, answer: 6 }
     - {
         id: ai,
-        label: 'q after a reset clock and then 3 clocks, with the AI code',
+        label: 'With the AI code, what is q after a reset clock and then 3 clocks?',
         kind: number,
         answer: 7,
       }
     - {
         id: fixed,
-        label: 'q after a reset clock and then 3 clocks, with the fixed code',
+        label: 'With the fixed code, what is q after a reset clock and then 3 clocks?',
         kind: number,
         answer: 3,
       }

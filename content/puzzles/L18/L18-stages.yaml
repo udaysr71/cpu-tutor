@@ -7,7 +7,7 @@ title: Five stages at once
 brief: >-
   A **pipeline** works on several instructions at the same time, like an assembly line. Each
   instruction goes through 5 **pipeline stages**, one per clock cycle: IF (fetch), ID (decode),
-  EX (execute), MEM (memory) and WB (write-back). A new instruction starts in each cycle.
+  EX (execute), MEM (memory) and WB (write-back). A new instruction starts in each cycle. Fill the missing stages and count the cycles.
 concepts: [pipeline]
 terms: [pipeline, pipeline stage, IF, ID, EX, MEM, WB, pipeline register]
 requires: [L17-boss]
@@ -21,26 +21,26 @@ worksheet:
     - { id: i3ex, label: 'In which cycle is I3 in EX?', kind: number, answer: 5 }
     - {
         id: five,
-        label: 'Cycles for 5 instructions, from the first IF to the last WB',
+        label: 'How many cycles do 5 instructions take, from the first IF to the last WB?',
         kind: number,
         answer: 9,
       }
-    - { id: hundred, label: 'Cycles for 100 instructions', kind: number, answer: 104 }
+    - { id: hundred, label: 'How many cycles do 100 instructions take?', kind: number, answer: 104 }
     - {
         id: nopipe,
-        label: 'Cycles for 100 instructions with no pipeline (5 cycles each)',
+        label: 'How many cycles do 100 instructions take with no pipeline (5 cycles each)?',
         kind: number,
         answer: 500,
       }
     - {
         id: speedup,
-        label: 'Speedup for 100 instructions, to the nearest whole number',
+        label: 'What is the speedup for 100 instructions, to the nearest whole number?',
         kind: number,
         answer: 5,
       }
     - {
         id: latency,
-        label: 'Cycles from IF to WB for one instruction in the pipeline',
+        label: 'How many cycles does one instruction take from IF to WB?',
         kind: number,
         answer: 5,
       }

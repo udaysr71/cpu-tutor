@@ -8,7 +8,7 @@ import { backupNow } from './backup.ts';
 import { isOpen, puzzleProgress } from '../../core/progress.ts';
 import type { PublicPuzzle } from '../../engine/index.ts';
 import { Balance } from './Balance.tsx';
-import { EarnedLine, useOpenedOnce } from './common.tsx';
+import { EarnedLine, hasStars, useOpenedOnce } from './common.tsx';
 import { HelpPanel } from './HelpPanel.tsx';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
 import { RichText } from './RichText.tsx';
@@ -196,7 +196,8 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
                     <span className="puzzle-title">{s.title}</span>
                     <span className="puzzle-meta">
                       {sp.passed
-                        ? stars(sp.bestStars) + (sp.assisted ? ' · assisted' : '')
+                        ? (hasStars(puzzle, s.id) ? stars(sp.bestStars) : 'Passed') +
+                          (sp.assisted ? ' · assisted' : '')
                         : sp.runs > 0
                           ? 'In progress'
                           : 'Build'}
@@ -210,7 +211,9 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
         {boss.passed && (
           <section className="result">
             <h2 className="stamp-head">Boss cleared</h2>
-            <p>Stars: {stars(boss.bestStars)} (the lowest of your sections)</p>
+            {hasStars(puzzle) && (
+              <p>Stars: {stars(boss.bestStars)} (the lowest of your sections)</p>
+            )}
             {puzzle.why_it_works && (
               <p className="why">
                 <RichText text={puzzle.why_it_works} />

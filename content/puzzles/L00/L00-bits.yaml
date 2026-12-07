@@ -6,7 +6,7 @@ type: trace
 title: Counting with bits
 brief: >-
   A group of bits is a **binary** number. Each place is worth twice the place to its right: 1, 2,
-  4, 8, and so on. With n bits there are 2ⁿ patterns.
+  4, 8, and so on. With n bits there are 2ⁿ patterns. Use this to answer the questions below.
 concepts: [signals, numbers]
 terms: [binary]
 requires: [L00-switches]
@@ -15,11 +15,21 @@ worksheet:
     Places:   8 4 2 1
     0101  =   0 + 4 + 0 + 1 = 5
   fields:
-    - { id: b101, label: 'Value of 101', kind: number, answer: 5 }
-    - { id: b1111, label: 'Largest value of 4 bits', kind: number, answer: 15 }
-    - { id: n3, label: 'Patterns of 3 bits', kind: number, answer: 8 }
-    - { id: b8, label: 'Patterns of 8 bits', kind: number, answer: 256 }
-    - { id: need, label: 'Fewest bits for 100 different values', kind: number, answer: 7 }
+    - { id: b101, label: 'What number is the binary value 101?', kind: number, answer: 5 }
+    - {
+        id: b1111,
+        label: 'What is the largest number that 4 bits can show?',
+        kind: number,
+        answer: 15,
+      }
+    - { id: n3, label: 'How many different patterns can 3 bits make?', kind: number, answer: 8 }
+    - { id: b8, label: 'How many different patterns can 8 bits make?', kind: number, answer: 256 }
+    - {
+        id: need,
+        label: 'What is the fewest bits that can show 100 different values?',
+        kind: number,
+        answer: 7,
+      }
 hints:
   - { cost: 0, text: 'Write the places 8, 4, 2, 1 over the bits.' }
   - { cost: 0, text: 'Each extra bit doubles the patterns: 2, 4, 8, 16, …' }
