@@ -1,0 +1,81 @@
+id: L20-threads
+content_version: 21
+world: 6
+level: L20
+type: trace
+title: Cores and threads
+brief: >-
+  A **process** is a running program; a **thread** is one path of execution in it. **SMT**
+  (simultaneous multithreading) lets one core run 2 **hardware threads** at once: each has its own
+  PC and registers, and they share the execution units and caches. Each hardware thread is a
+  **logical processor** for the operating system.
+concepts: [parallelism]
+terms:
+  [
+    process,
+    thread,
+    context switch,
+    hardware thread,
+    multicore,
+    SMT,
+    Hyper-Threading,
+    physical core,
+    logical processor,
+    P-core,
+    E-core,
+    user mode,
+    kernel mode,
+  ]
+requires: [L20-rename]
+worksheet:
+  figure: |-
+    A laptop CPU has:
+      6 P-cores (fast), each with SMT: 2 threads per core
+      8 E-cores (small, power-saving), 1 thread per core
+  fields:
+    - { id: cores, label: 'Physical cores', kind: number, answer: 14 }
+    - { id: logical, label: 'Logical processors', kind: number, answer: 20 }
+    - {
+        id: pc,
+        label: 'Does each SMT thread have its own PC? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - {
+        id: l1,
+        label: 'Do the 2 threads of one core share its L1 cache? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - {
+        id: mode,
+        label: 'In which mode does the operating system kernel run?',
+        kind: text,
+        answer: 'kernel mode',
+        accept: ['kernel', 'supervisor mode', 'supervisor'],
+      }
+hints:
+  - { cost: 0, text: 'Count cores first, then threads per core.' }
+  - { cost: 5, text: '6 + 8 = 14 cores. 6 × 2 + 8 × 1 threads.' }
+  - {
+      cost: 10,
+      text: 'SMT copies the PC and the registers; it shares the execution units and the caches.',
+    }
+misconceptions:
+  - match: { field_equals: { field: logical, value: 28 } }
+    hint: 'Do the E-cores have SMT?'
+    error_type: threads-counted-wrong
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '6 + 8 = 14 physical cores. 6 × 2 + 8 = 20 logical processors.'
+    - 'Each SMT thread has its own PC and registers; they share the execution units and the L1 and L2 caches.'
+    - 'The kernel runs in kernel mode; programs run in user mode.'
+  why: 'Logical processors are a count of hardware threads, not of cores: two threads on one core share its units.'
+  wrong_answers:
+    - { answers: { logical: 28 }, why_wrong: 'Only the 6 P-cores have SMT; 6 × 2 + 8 = 20.' }
+why_it_works: 'SMT fills empty issue slots with a second thread; it does not add execution units.'
+real_world: 'Intel calls its SMT Hyper-Threading. Some phone and laptop chips mix big and small cores to save power.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L20-smt-def, L20-logical-def, L20-modes, L20-context-switch]

@@ -1,0 +1,203 @@
+id: L14-boss
+content_version: 15
+world: 5
+level: L14
+type: boss
+title: 'L14 boss: arrays and subroutines'
+brief: >-
+  Sum an array in RAM. Then write a subroutine MUL and call it two times. Then answer five
+  questions. Pass four of the five.
+concepts: [stack, memory]
+terms:
+  [
+    subroutine,
+    CALL,
+    RET,
+    return address,
+    link register,
+    calling convention,
+    caller-saved,
+    callee-saved,
+    stack frame,
+    recursion,
+    immediate addressing,
+    direct addressing,
+    indexed addressing,
+  ]
+requires: [L14-reverse]
+hints:
+  - { cost: 0, text: 'Which registers hold values that must survive a CALL?' }
+  - {
+      cost: 5,
+      text: 'CALL pushes the return address; RET pops it. Every other PUSH needs its POP before RET.',
+    }
+  - {
+      cost: 10,
+      text: 'Write down a calling convention first: which registers carry the arguments and the result.',
+    }
+sections:
+  - id: sum
+    title: Sum an array
+    brief: >-
+      R0 = the sum of N bytes from address 81 (wrap at 256), and store it at address 90. N is at
+      80.
+    program_tests:
+      format: hex
+      cpu: references/cpu.json
+      max_cycles: 2000
+      cases:
+        - {
+            name: '1 2 3',
+            data: [{ at: 0x80, bytes: [3, 1, 2, 3] }],
+            expect: { R0: 6, mem: [{ at: 0x90, bytes: [6] }] },
+          }
+        - {
+            name: 'Empty',
+            data: [{ at: 0x80, bytes: [0, 9] }],
+            expect: { R0: 0, mem: [{ at: 0x90, bytes: [0] }] },
+          }
+        - {
+            name: '10 to 50',
+            data: [{ at: 0x80, bytes: [5, 10, 20, 30, 40, 50] }],
+            expect: { R0: 150, mem: [{ at: 0x90, bytes: [150] }] },
+          }
+        - {
+            name: 'Wraps',
+            data: [{ at: 0x80, bytes: [4, 100, 100, 100, 100] }],
+            expect: { R0: 144, mem: [{ at: 0x90, bytes: [144] }] },
+          }
+    hints:
+      - { cost: 0, text: 'This is the copy loop, but with ADD in place of ST.' }
+      - {
+          cost: 5,
+          text: 'R1 points at the next byte, R2 counts, R0 adds. Load the byte into R3 first.',
+        }
+      - { cost: 10, text: 'LD R3, [R1] is CD. ADD R0, R3 is 43. Store R0 at 90 after the loop.' }
+    misconceptions:
+      - match: { program_equals: programs/L14-boss-sum-addr.hex }
+        hint: 'The sum is too large. Do you add the byte at the address, or the address itself?'
+        error_type: address-not-value
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L14-boss-sum.hex
+      steps:
+        - 'R2 = [80], R1 = 0x81, R0 = 0.'
+        - 'Loop: if R2 = 0, leave. R3 = [R1]. R0 = R0 + R3. R1 + 1, R2 − 1. Jump back.'
+        - 'Store R0 at 90. HALT.'
+      why: 'Indirect addressing reads the value at the address in the register, not the address itself.'
+      wrong_answers:
+        - {
+            program: programs/L14-boss-sum-addr.hex,
+            why_wrong: 'MOV R3, R1 copies the pointer, so the program adds 81, 82, … in place of the bytes.',
+          }
+  - id: mul
+    title: A subroutine, called two times
+    brief: >-
+      Store [80] × [81] + [82] × [83] at address 90. Write one subroutine MUL: R3 = R1 × R2. Call it
+      two times. At HALT, SP must be F0.
+    program_tests:
+      format: hex
+      cpu: references/cpu.json
+      max_cycles: 3000
+      cases:
+        - {
+            name: '3 × 4 + 5 × 6',
+            data: [{ at: 0x80, bytes: [3, 4, 5, 6] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x90, bytes: [42] }] },
+          }
+        - {
+            name: '0 × 9 + 2 × 2',
+            data: [{ at: 0x80, bytes: [0, 9, 2, 2] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x90, bytes: [4] }] },
+          }
+        - {
+            name: '10 × 10 + 5 × 5',
+            data: [{ at: 0x80, bytes: [10, 10, 5, 5] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x90, bytes: [125] }] },
+          }
+        - {
+            name: '7 × 1 + 1 × 7',
+            data: [{ at: 0x80, bytes: [7, 1, 1, 7] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x90, bytes: [14] }] },
+          }
+    hints:
+      - {
+          cost: 0,
+          text: 'After the first CALL, where do you keep the first product while you load the next numbers?',
+        }
+      - {
+          cost: 5,
+          text: 'PUSH the first product before the second CALL, and POP it after. MUL may PUSH R0 to use it as a temporary register.',
+        }
+      - {
+          cost: 10,
+          text: 'CALL addr is E2 addr; RET is E3. Put MUL after the HALT, and count its address from the listing.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L14-boss-mul-nosave.hex }
+        hint: 'The first product is lost. Which register held it when you loaded the next numbers?'
+        error_type: caller-not-saved
+      - match: { program_equals: programs/L14-boss-mul-noret.hex }
+        hint: 'RET jumped to a wrong address. What is on top of the stack when MUL returns?'
+        error_type: ret-wrong-address
+    solution:
+      cost: 40
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L14-boss-mul.hex
+      steps:
+        - 'Main: R1 = [80], R2 = [81], CALL MUL, R0 = R3. PUSH R0.'
+        - 'R1 = [82], R2 = [83], CALL MUL. POP R0. R0 = R0 + R3. Store at 90. HALT.'
+        - 'MUL: PUSH R0 (it is a temporary register here). R3 = 0. Loop R2 times: R3 = R3 + R1. POP R0. RET.'
+      why: 'The calling convention says who saves what: the caller saved its product, and MUL saved the register it borrowed.'
+      wrong_answers:
+        - {
+            program: programs/L14-boss-mul-nosave.hex,
+            why_wrong: 'The caller keeps the first product in R0, then loads addresses into R0: the product is lost.',
+          }
+        - {
+            program: programs/L14-boss-mul-noret.hex,
+            why_wrong: 'MUL pushes R0 but does not pop it, so RET takes the saved R0 as the return address.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What does CALL do on your CPU?'
+    choices:
+      - 'It pushes the address of the next instruction, then jumps.'
+      - 'It jumps and forgets where it came from.'
+      - 'It copies all registers to memory.'
+      - 'It pops an address and jumps to it.'
+    answer: 0
+    concept: stack
+  - id: q2
+    question: 'SP = F0. A program does PUSH, PUSH, POP. What is SP now?'
+    choices: ['EF', 'EE', 'F1', 'F0']
+    answer: 0
+    concept: stack
+  - id: q3
+    question: 'What is a callee-saved register?'
+    choices:
+      - 'A register that a subroutine must give back with the same value it had at the call.'
+      - 'A register that the subroutine may change freely.'
+      - 'The register that holds the return address.'
+      - 'A register that only the caller can read.'
+    answer: 0
+    concept: stack
+  - id: q4
+    question: 'LD R0, [R1]: which addressing mode is this?'
+    choices: ['Register-indirect', 'Immediate', 'Direct', 'Register only']
+    answer: 0
+    concept: memory
+  - id: q5
+    question: 'A function calls itself with no stop condition. What happens?'
+    choices:
+      - 'Each call pushes a return address until the stack overflows into other memory.'
+      - 'It runs once.'
+      - 'The CPU makes a copy of the program.'
+      - 'Nothing: the stack has no limit.'
+    answer: 0
+    concept: stack
+why_it_works: 'The stack gives every call its own place for a return address and saved registers. That is why a function can call another function, or even itself.'
+real_world: 'ARM puts the return address in a link register (LR) and pushes it only when the function calls another one.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L14-call-def, L14-ret-def, L14-convention, L14-frame-def, L14-recursion]

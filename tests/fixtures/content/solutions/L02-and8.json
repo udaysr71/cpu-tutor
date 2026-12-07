@@ -1,0 +1,55 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "AND8",
+  "inputs": [
+    {
+      "name": "X",
+      "width": 8
+    },
+    {
+      "name": "Y",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Z",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "inv",
+      "type": "NAND",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "X",
+      "to": "n.a"
+    },
+    {
+      "from": "Y",
+      "to": "n.b"
+    },
+    {
+      "from": "n.out",
+      "to": "inv.a"
+    },
+    {
+      "from": "n.out",
+      "to": "inv.b"
+    },
+    {
+      "from": "inv.out",
+      "to": "Z"
+    }
+  ]
+}

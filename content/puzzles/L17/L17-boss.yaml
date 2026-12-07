@@ -1,0 +1,253 @@
+id: L17-boss
+content_version: 18
+world: 5
+level: L17
+type: boss
+title: 'L17 boss: a complete computer'
+brief: >-
+  Sort 8 numbers on your CPU. Trace one instruction from the program down to the gates. Compare
+  your ISA with real ones. Then answer five questions. Pass four of the five.
+concepts: [performance, isa]
+terms: [benchmark, throughput]
+requires: [L17-perf]
+hints:
+  - {
+      cost: 0,
+      text: 'Write the algorithm in pseudocode first, then pick a register for each variable.',
+    }
+  - {
+      cost: 5,
+      text: 'When you run out of registers, keep a counter on the stack: PUSH it, and POP it when you need it.',
+    }
+  - {
+      cost: 10,
+      text: 'Every layer below the program is one that you built: decoder, control unit, datapath, ALU, gates.',
+    }
+sections:
+  - id: sort
+    title: Bubble sort
+    brief: >-
+      Sort the 8 bytes at addresses 80 to 87 from small to large (unsigned), in place. At HALT,
+      SP must be F0. Bubble sort: compare each pair of neighbours and swap them when they are in
+      the wrong order; 7 passes are enough.
+    program_tests:
+      format: asm
+      cpu: references/cpu.json
+      max_cycles: 4000
+      cases:
+        - {
+            name: '5 3 8 1 9 2 7 4',
+            data: [{ at: 0x80, bytes: [5, 3, 8, 1, 9, 2, 7, 4] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x80, bytes: [1, 2, 3, 4, 5, 7, 8, 9] }] },
+          }
+        - {
+            name: 'Already sorted',
+            data: [{ at: 0x80, bytes: [1, 2, 3, 4, 5, 6, 7, 8] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x80, bytes: [1, 2, 3, 4, 5, 6, 7, 8] }] },
+          }
+        - {
+            name: 'Reversed',
+            data: [{ at: 0x80, bytes: [8, 7, 6, 5, 4, 3, 2, 1] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x80, bytes: [1, 2, 3, 4, 5, 6, 7, 8] }] },
+          }
+        - {
+            name: 'Repeats and edges',
+            data: [{ at: 0x80, bytes: [200, 0, 255, 17, 17, 3, 128, 64] }],
+            expect: { SP: 0xF0, mem: [{ at: 0x80, bytes: [0, 3, 17, 17, 64, 128, 200, 255] }] },
+          }
+    hints:
+      - { cost: 0, text: 'After one pass, where is the largest number?' }
+      - {
+          cost: 5,
+          text: 'R0 points at a pair, R1 and R2 hold its two bytes, R3 is a temporary. The two counters live on the stack.',
+        }
+      - {
+          cost: 10,
+          text: 'LD a, move the pointer, LD b. CMP b, a; JC noswap. Else store a at p + 1 and b at p. Count the pairs, then the passes.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L17-sort-desc.asm }
+        hint: 'The numbers are sorted from large to small. Which pairs must you swap?'
+        error_type: sort-wrong-order
+      - match: { program_equals: programs/L17-sort-onepass.asm }
+        hint: 'Only the largest number reached its place. How many passes does bubble sort need?'
+        error_type: one-pass-only
+    solution:
+      cost: 40
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L17-sort.asm
+      steps:
+        - 'outer: PUSH the pass counter. R0 = 0x80. PUSH the pair counter, 7.'
+        - 'inner: R1 = [R0], R0 + 1, R2 = [R0]. CMP R2, R1. JC noswap. Else ST [R0], R1; R0 − 1; ST [R0], R2; R0 + 1.'
+        - 'noswap: POP, subtract 1, PUSH the pair counter; JNZ inner. POP it, POP the pass counter, subtract 1, JNZ outer.'
+      why: 'Each pass moves the largest number of the rest to its place, like a bubble that rises. 7 passes place all 8.'
+      wrong_answers:
+        - {
+            program: programs/L17-sort-desc.asm,
+            why_wrong: 'JNC swaps the pairs that are in order, so it sorts from large to small.',
+          }
+        - {
+            program: programs/L17-sort-onepass.asm,
+            why_wrong: 'One pass only moves the largest number to the end.',
+          }
+  - id: trace
+    title: One instruction, down to the gates
+    brief: Follow the byte 41, ADD R0, R1, through the CPU that you built.
+    worksheet:
+      figure: |-
+        41 = 0100 00 01
+             opcode RD RS
+        T0: fetch    T1: execute
+      fields:
+        - {
+            id: fetch,
+            label: 'In T0, which register takes the byte from memory?',
+            kind: text,
+            answer: 'IR',
+          }
+        - {
+            id: porta,
+            label: 'In T1, which register does read port A give?',
+            kind: text,
+            answer: 'R0',
+          }
+        - { id: portb, label: 'Which register does read port B give?', kind: text, answer: 'R1' }
+        - { id: op, label: 'ALU op code (decimal)', kind: number, answer: 4 }
+        - {
+            id: we,
+            label: 'Which signal lets R0 take the sum at the clock edge?',
+            kind: text,
+            answer: 'WE',
+            accept: ['REGWE', 'WRITE ENABLE', 'REG WE'],
+          }
+        - { id: cycles, label: 'How many clock cycles does ADD take?', kind: number, answer: 2 }
+        - { id: fa, label: 'How many full adders are in your ADD8 chip?', kind: number, answer: 8 }
+    hints:
+      - { cost: 0, text: 'Go back to L12: the decoder reads the opcode and the register fields.' }
+      - {
+          cost: 5,
+          text: 'Port A reads RD and port B reads RS. Opcodes 0 to 7 are the ALU op codes.',
+        }
+      - {
+          cost: 10,
+          text: 'The write enable of the register file is WE. ADD8 is 8 full adders in a chain (L05).',
+        }
+    misconceptions:
+      - match: { field_equals: { field: porta, value: 'R1' } }
+        hint: 'ADD R0, R1 writes R0. Which field does port A read?'
+        error_type: disasm-fields-swapped
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'T0: IR ← memory[PC], PC ← PC + 1.'
+        - 'T1: port A = R0 (RD), port B = R1 (RS), ALU op = 4 (ADD), WE = 1: R0 takes the sum at the edge.'
+        - 'Two cycles. The sum comes from ADD8: 8 full adders, each made of NAND gates.'
+      why: 'Every layer that you built takes part in one instruction: memory, IR, decoder, control unit, register file, ALU, adders and NAND gates.'
+      wrong_answers:
+        - { answers: { porta: 'R1' }, why_wrong: 'Port A reads RD, bits 3–2: R0.' }
+  - id: isa
+    title: Your ISA and real ones
+    brief: Read the table and answer.
+    worksheet:
+      figure: |-
+        ISA            Data    Registers    Instruction length   Memory access
+        6502           8-bit   3 (A, X, Y)  1 to 3 bytes         most instructions
+        RISC-V RV32I   32-bit  32           4 bytes              only LOAD and STORE
+        ARM AArch64    64-bit  31           4 bytes              only LOAD and STORE
+        x86-64         64-bit  16           1 to 15 bytes        most instructions
+        Your CPU       8-bit   4            1 or 2 bytes         only LD, ST and the stack
+      fields:
+        - { id: acc, label: 'Which ISA is an accumulator machine?', kind: text, answer: '6502' }
+        - {
+            id: var,
+            label: 'Which 64-bit ISA has variable-length instructions?',
+            kind: text,
+            answer: 'x86-64',
+            accept: ['x86', 'x86_64', 'x64'],
+          }
+        - {
+            id: ls,
+            label: 'Name a 32-bit load-store ISA in the table.',
+            kind: text,
+            answer: 'RISC-V',
+            accept: ['RISC-V RV32I', 'RV32I', 'RISCV'],
+          }
+        - {
+            id: mine,
+            label: 'Is your CPU a load-store design? (yes or no)',
+            kind: text,
+            answer: 'yes',
+          }
+        - {
+            id: regs,
+            label: 'How many general registers does your CPU have?',
+            kind: number,
+            answer: 4,
+          }
+    hints:
+      - { cost: 0, text: 'An accumulator machine does most work in one register.' }
+      - { cost: 5, text: 'Load-store: only loads and stores touch memory; ADD works on registers.' }
+      - {
+          cost: 10,
+          text: 'Your ADD only reads registers. Your memory instructions are LD, ST, PUSH, POP, CALL and RET.',
+        }
+    misconceptions:
+      - match: { field_equals: { field: mine, value: 'no' } }
+        hint: 'Can your ADD read a byte from memory?'
+        error_type: load-store-confused
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'The 6502 is an accumulator machine (A). x86-64 has 1 to 15 bytes per instruction.'
+        - 'RISC-V RV32I is a 32-bit load-store ISA.'
+        - 'Your CPU is load-store: only LD, ST and the stack instructions use memory. It has 4 registers.'
+      why: 'Your CPU is a small RISC: fixed fields, register operands and separate loads and stores.'
+      wrong_answers:
+        - {
+            answers: { mine: 'no' },
+            why_wrong: 'Your ALU instructions only use registers, so your CPU is load-store.',
+          }
+mastery_check:
+  - id: q1
+    question: 'A program runs 1,000 instructions with CPI 2 on a 1 MHz clock. How long does it take?'
+    choices: ['2 ms', '1 ms', '0.5 ms', '2 µs']
+    answer: 0
+    concept: performance
+  - id: q2
+    question: 'What is a benchmark?'
+    choices:
+      - 'A fixed program that is run to compare the speed of computers.'
+      - 'The fastest instruction of a CPU.'
+      - 'A test that checks one gate.'
+      - 'The clock rate.'
+    answer: 0
+    concept: performance
+  - id: q3
+    question: 'Why run regression tests after every change?'
+    choices:
+      - 'To find at once a change that breaks something that worked before.'
+      - 'To make the program faster.'
+      - 'Because the tests change every time.'
+      - 'To count the instructions.'
+    answer: 0
+    concept: performance
+  - id: q4
+    question: 'What is the difference between throughput and latency?'
+    choices:
+      - 'Throughput is work done per second; latency is the time for one piece of work.'
+      - 'They are the same.'
+      - 'Latency is work per second.'
+      - 'Throughput is the clock rate.'
+    answer: 0
+    concept: performance
+  - id: q5
+    question: 'Bubble sort of n items needs about how many compares?'
+    choices: ['About n × n / 2', 'About n', 'About 2n', 'Always 8']
+    answer: 0
+    concept: performance
+why_it_works: 'From one NAND gate you built a computer that sorts numbers. Each layer used only the one below it.'
+real_world: 'A phone CPU runs a sort of a million numbers in a few milliseconds, with the same ideas and much more hardware.'
+points: { pass: 40, section: 15, star: 5 }
+cards: [L17-bubble, L17-layers, L17-risc-yours, L17-throughput]

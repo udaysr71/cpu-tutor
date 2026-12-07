@@ -1,0 +1,163 @@
+id: L11-boss
+content_version: 12
+world: 4
+level: L11
+type: boss
+title: 'L11 boss: drive the datapath by hand'
+brief: >-
+  You are the control unit. Give the control words that make your datapath run two instructions.
+  Each output pin is one control signal of the datapath. Then answer five questions. Pass four
+  of the five.
+concepts: [datapath, control]
+terms: [decode, execute, instruction cycle, single-cycle, multi-cycle, MAR, MDR]
+requires: [L11-fetch]
+hints:
+  - { cost: 0, text: 'Write the instruction in RTL first. Then find each signal in it.' }
+  - { cost: 5, text: 'OP codes: 0 AND, 1 OR, 2 XOR, 3 NOT, 4 ADD, 5 SUB, 6 SHL, 7 SHR.' }
+  - {
+      cost: 10,
+      text: 'A signal that does not matter in a step can have any value. The tests ignore it.',
+    }
+sections:
+  - id: word1
+    title: R2 ← R0 + R1
+    brief: >-
+      Set the control word for R2 ← R0 + R1 with constants. RA and RB pick the registers, OP the
+      operation, WA and WE the write-back. ISEL = 0 writes the ALU result.
+    allowed_parts: [CONST, SPLIT, MERGE]
+    pins:
+      inputs: []
+      outputs:
+        - { name: RA, width: 2 }
+        - { name: RB, width: 2 }
+        - { name: OP, width: 3 }
+        - { name: WA, width: 2 }
+        - { name: WE, width: 1 }
+        - { name: ISEL, width: 1 }
+        - { name: IMM, width: 8 }
+    tests:
+      mode: vectors
+      vectors:
+        - { inputs: {}, expected: { RA: 0, RB: 1, OP: 4, WA: 2, WE: 1, ISEL: 0 } }
+    hints:
+      - { cost: 0, text: 'Read R0 and R1, add, and write R2.' }
+      - { cost: 5, text: 'RA = 0, RB = 1. ADD is OP = 4.' }
+      - { cost: 10, text: 'WA = 2 and WE = 1. ISEL = 0. IMM can be 0.' }
+    misconceptions:
+      - match: { circuit_equals: wrong/L11-word1-sub.json }
+        hint: 'OP = 5 subtracts. Which op code adds?'
+        error_type: wrong-op-code
+      - match: { circuit_equals: wrong/L11-word1-wa.json }
+        hint: 'The result goes to R2. Which signal selects the register that is written?'
+        error_type: write-wrong-register
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L11-boss--word1.json
+      steps:
+        - 'RA = 0, RB = 1 (2-bit constants). OP = 4 (3-bit constant).'
+        - 'WA = 2, WE = 1, ISEL = 0. IMM = 0.'
+      why: 'Each field of the control word drives one part of the datapath for this one cycle.'
+      wrong_answers:
+        - { circuit: wrong/L11-word1-sub.json, why_wrong: 'OP = 5 is SUB, so R2 gets R0 − R1.' }
+        - { circuit: wrong/L11-word1-wa.json, why_wrong: 'WA = 0 writes the sum into R0, not R2.' }
+  - id: word2
+    title: R1 ← R1 + 1
+    brief: >-
+      The ALU has no "+ 1" with a constant input, so this takes two micro-steps. STEP 0: R3 ← 1
+      (with IMM). STEP 1: R1 ← R1 + R3. Give the control word for each value of STEP.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8]
+    pins:
+      inputs: [{ name: STEP, width: 1 }]
+      outputs:
+        - { name: RA, width: 2 }
+        - { name: RB, width: 2 }
+        - { name: OP, width: 3 }
+        - { name: WA, width: 2 }
+        - { name: WE, width: 1 }
+        - { name: ISEL, width: 1 }
+        - { name: IMM, width: 8 }
+    tests:
+      mode: vectors
+      vectors:
+        - { inputs: { STEP: 0 }, expected: { IMM: 1, ISEL: 1, WA: 3, WE: 1 } }
+        - { inputs: { STEP: 1 }, expected: { RA: 1, RB: 3, OP: 4, WA: 1, WE: 1, ISEL: 0 } }
+    hints:
+      - { cost: 0, text: 'Write a table: one row per step, one column per signal.' }
+      - {
+          cost: 5,
+          text: 'Signals that are the same in both steps are constants. The others come from STEP or NOT STEP.',
+        }
+      - {
+          cost: 10,
+          text: 'ISEL = NOT STEP. WA = 3 in step 0 and 1 in step 1: bit 0 = 1, bit 1 = NOT STEP. IMM bit 0 = NOT STEP.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L11-word2-swapped.json }
+        hint: 'R3 must hold 1 before the ADD reads it. Which step must come first?'
+        error_type: micro-steps-swapped
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L11-boss--word2.json
+      steps:
+        - 'Constants: RA = 1, RB = 3, OP = 4, WE = 1. They do not matter in step 0.'
+        - 'Add a NOT ns on STEP. ISEL = ns. WA = merge(1, ns). IMM = merge(ns, 0, 0, 0, 0, 0, 0, 0).'
+      why: 'This little circuit is a control store: the step number goes in, and the control word comes out. A control unit is this, plus a counter for STEP.'
+      wrong_answers:
+        - {
+            circuit: wrong/L11-word2-swapped.json,
+            why_wrong: 'The ADD comes first, so it reads R3 before it holds 1.',
+          }
+mastery_check:
+  - id: q1
+    question: 'In RTL, what does "IR ← ROM[PC], PC ← PC + 1" mean?'
+    choices:
+      - 'In one cycle, IR takes the byte at address PC, and PC goes up by one.'
+      - 'IR and PC are added.'
+      - 'PC takes the value of IR.'
+      - 'The ROM is written.'
+    answer: 0
+    concept: datapath
+  - id: q2
+    question: 'What are the steps of the instruction cycle, in order?'
+    choices:
+      [
+        'Execute, fetch, decode',
+        'Fetch, decode, execute',
+        'Decode, fetch, execute',
+        'Fetch, execute, decode',
+      ]
+    answer: 1
+    concept: datapath
+  - id: q3
+    question: 'What sets the highest clock frequency of a single-cycle CPU?'
+    choices:
+      - 'The number of registers.'
+      - 'The slowest path through the datapath in one cycle: the critical path.'
+      - 'The size of the ROM.'
+      - 'The number of instructions.'
+    answer: 1
+    concept: datapath
+  - id: q4
+    question: 'What do the MAR and the MDR hold?'
+    choices:
+      - 'The memory address and the data word of a memory access.'
+      - 'The two ALU inputs.'
+      - 'The PC and the IR.'
+      - 'The flags.'
+    answer: 0
+    concept: datapath
+  - id: q5
+    question: 'What is the difference between the datapath and the control path?'
+    choices:
+      - 'The datapath moves and computes the data; the control path gives the control signals that steer it.'
+      - 'The datapath is the clock.'
+      - 'The control path holds the registers.'
+      - 'There is no difference.'
+    answer: 0
+    concept: control
+why_it_works: 'A CPU is a datapath plus a source of control words. Until now you were the source; next, a state machine takes over.'
+real_world: 'Early computers were programmed this way: by setting switches for each control signal, step by step.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L11-cycle-def, L11-single-multi, L11-critical-why, L11-mar-mdr]

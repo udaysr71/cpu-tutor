@@ -1,0 +1,46 @@
+id: L04-ones
+content_version: 4
+world: 2
+level: L04
+type: build
+title: "One's complement"
+brief: >-
+  The **one's complement** of a number has each bit inverted. Make OUT the one's complement of
+  the 8-bit A. A NAND part can be 8 bits wide: it is 8 NANDs side by side.
+concepts: [ones-complement, bus]
+terms: ["one's complement"]
+requires: [L04-zext]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = ~A'
+stars: { gates: [24, 16, 8], depth: [3, 2, 1] }
+hints:
+  - { cost: 0, text: 'NAND(x, x) gives NOT x. That is true for each bit.' }
+  - { cost: 5, text: 'Add a NAND and set its width to 8. Then it works on all 8 bits at one time.' }
+  - { cost: 10, text: 'Connect A to both inputs of the 8-bit NAND. Connect its output to OUT.' }
+misconceptions:
+  - match: { formula_equals: 'OUT = A' }
+    hint: 'Set A = 0. Each bit must become 1. What does OUT give?'
+    error_type: no-inversion
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L04-ones.json
+  steps:
+    - 'Add a NAND n with width 8.'
+    - 'Connect A to n.a and to n.b. Connect n to OUT.'
+  why: 'An 8-bit NAND is 8 separate NANDs. Each one makes NOT of one bit.'
+  gate_count_note: '8 NANDs, one for each bit. Eight NOT chips also use 8.'
+  wrong_answers:
+    - {
+        circuit: wrong/L04-ones-copy.json,
+        why_wrong: "This copies A. The one's complement must invert each bit.",
+      }
+why_it_works: 'Each bit is inverted on its own. No bit depends on another bit.'
+real_world: "The NOT instruction of a CPU gives the one's complement of a register."
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L04-ones-def]

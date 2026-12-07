@@ -1,0 +1,21 @@
+; One PUSH too many.
+@00
+9C 80   ; 00  LDI R3, 0x80
+CB      ; 02  LD R2, [R3]
+90 81   ; 03  LDI R0, 0x81
+9C 01   ; 05  LDI R3, 0x01
+E8      ; 07  PUSH R2
+C4      ; 08  pushes: LD R1, [R0]
+E4      ; 09  PUSH R1
+43      ; 0A  ADD R0, R3
+5B      ; 0B  SUB R2, R3
+B2 08   ; 0C  JNZ 0x08
+90 80   ; 0E  LDI R0, 0x80
+C8      ; 10  LD R2, [R0]
+90 81   ; 11  LDI R0, 0x81
+E5      ; 13  pops: POP R1
+D1      ; 14  ST [R0], R1
+43      ; 15  ADD R0, R3
+5B      ; 16  SUB R2, R3
+B2 13   ; 17  JNZ 0x13
+F0      ; 19  HALT

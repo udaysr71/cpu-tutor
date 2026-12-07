@@ -1,0 +1,62 @@
+id: L02-sop
+content_version: 1
+world: 1
+level: L02
+type: build
+title: Exactly two of three
+brief: >-
+  OUT is 1 when exactly 2 of the inputs A, B, C are 1. Write the truth table. Make one AND
+  term for each row where OUT = 1, then OR the terms. This form is a **sum of products**
+  (SOP).
+concepts: [sop, minterm, truth-table]
+terms: [minterm, SOP, canonical form, POS, maxterm]
+requires: [L01-xor]
+allowed_parts: [NAND, NOT, AND, OR, XOR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }, { name: C, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = (NOT A AND B AND C) OR (A AND NOT B AND C) OR (A AND B AND NOT C)'
+stars: { gates: [21, 17, 14], depth: [10, 9, 8] }
+hints:
+  - { cost: 0, text: 'Write all 8 rows of the truth table. In how many rows is OUT = 1?' }
+  - {
+      cost: 5,
+      text: 'Row A B C = 0 1 1 has OUT = 1. Its AND term is (NOT A) AND B AND C. Write the other two terms.',
+    }
+  - {
+      cost: 10,
+      text: 'Make three 3-input AND terms from two AND chips each. Join the three terms with two OR chips.',
+    }
+misconceptions:
+  - match: { truth_table_equals: '(A AND B) OR (A AND C) OR (B AND C)' }
+    hint: 'Set A = 1, B = 1 and C = 1. Three inputs are 1, not exactly 2. What must OUT give?'
+    error_type: at-least-not-exactly
+  - match: { truth_table_equals: 'A XOR B XOR C' }
+    hint: 'Set A = 1, B = 0 and C = 0. Only one input is 1. What must OUT give?'
+    error_type: odd-not-two
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L02-sop.json
+  steps:
+    - 'Make NOT A, NOT B and NOT C with three NOT chips.'
+    - 'Term 1: AND the signals NOT A, B and C (two AND chips).'
+    - 'Term 2: AND the signals A, NOT B and C. Term 3: AND the signals A, B and NOT C.'
+    - 'OR term 1 and term 2. OR that result with term 3. Connect it to OUT.'
+  why: 'Each AND term is 1 in exactly one row of the truth table. The OR is 1 when any of those rows is the input.'
+  gate_count_note: >-
+    The SOP uses 3 + 12 + 6 = 21 NANDs. ((A XOR B) AND C) OR (A AND B AND NOT C) needs only 14.
+  wrong_answers:
+    - {
+        expression: '(A AND B) OR (A AND C) OR (B AND C)',
+        why_wrong: 'This is "at least 2". It gives 1 when all three inputs are 1.',
+      }
+    - { expression: 'A XOR B XOR C', why_wrong: 'This gives 1 when an odd number of inputs are 1.' }
+why_it_works: >-
+  An AND term that has each input once, plain or inverted, is a **minterm**. Every truth table
+  is the OR of its minterms. After that, simplify to use fewer gates.
+real_world: 'Tools that make chips start from tables like this and simplify them by machine.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L02-minterm-def, L02-sop-def, L02-pos-def]

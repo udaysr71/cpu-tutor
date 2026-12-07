@@ -1,0 +1,72 @@
+level: L16
+cards:
+  - id: L16-peripheral-def
+    type: definition
+    front: 'What is a peripheral?'
+    back: 'A device outside the CPU, such as a display, a keyboard or a timer.'
+    tags: [io]
+  - id: L16-seg7-predict
+    type: predict
+    front: 'Which bars light for the digit 7 on a 7-segment display?'
+    back: 'a, b and c: the top bar and the two bars on the right (0x07).'
+    tags: [io]
+  - id: L16-mmio-def
+    type: definition
+    front: 'What is memory-mapped I/O?'
+    back: 'Devices have addresses in the memory space, so normal loads and stores reach them.'
+    tags: [io]
+  - id: L16-mmio-vs-port
+    type: compare
+    front: 'Memory-mapped I/O or port-mapped I/O: what is the difference?'
+    back: 'Memory-mapped I/O uses memory addresses and LD/ST. Port-mapped I/O has its own address space and its own instructions (IN, OUT).'
+    tags: [io]
+  - id: L16-polling-def
+    type: definition
+    front: 'What is polling?'
+    back: 'Reading a device again and again until it has new data.'
+    tags: [io]
+  - id: L16-mask-predict
+    type: predict
+    front: 'R0 = 0x87. AND R0 with 0x7F. What is R0, and what is Z?'
+    back: 'R0 = 0x07 and Z = 0: AND keeps bits 6 to 0.'
+    tags: [io]
+  - id: L16-debounce-def
+    type: why
+    front: 'Why does a program debounce a button?'
+    back: 'The contacts bounce for a few milliseconds, so one press can read as several. The program waits until the value is stable.'
+    tags: [io]
+  - id: L16-irq-def
+    type: definition
+    front: 'What is an IRQ?'
+    back: 'An interrupt request: a signal from a device that asks the CPU to stop and handle it.'
+    tags: [io]
+  - id: L16-isr-def
+    type: definition
+    front: 'What is an ISR?'
+    back: 'An interrupt service routine: the code that runs when an interrupt comes.'
+    tags: [io]
+  - id: L16-vector-def
+    type: definition
+    front: 'What is an interrupt vector?'
+    back: 'A memory location that holds the address of the ISR.'
+    tags: [io]
+  - id: L16-context-def
+    type: why
+    front: 'Why must an ISR save the registers it uses?'
+    back: 'The interrupt can come between any two instructions. The main program must find its registers unchanged.'
+    tags: [io]
+  - id: L16-timer-def
+    type: definition
+    front: 'What does a timer peripheral do?'
+    back: 'It counts clock cycles and can send an interrupt at a fixed interval.'
+    tags: [io]
+  - id: L16-reti-def
+    type: definition
+    front: 'What does RETI do?'
+    back: 'It pops the return address into the PC and turns interrupts on again. It ends an ISR.'
+    tags: [interrupt]
+  - id: L16-irq-between
+    type: why
+    front: 'Why does the CPU push the address of the next instruction when an IRQ arrives?'
+    back: 'It ends the current instruction first, so after the ISR the program goes on with the next one.'
+    tags: [interrupt]

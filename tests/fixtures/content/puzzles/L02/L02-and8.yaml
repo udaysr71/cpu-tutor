@@ -1,0 +1,35 @@
+id: L02-and8
+content_version: 1
+world: 1
+level: L02
+type: build
+title: 8-bit AND
+brief: 'Make Z = X AND Y for each of the 8 bits.'
+concepts: [bus]
+terms: [bus]
+allowed_parts: [NAND]
+pins:
+  inputs: [{ name: X, width: 8 }, { name: Y, width: 8 }]
+  outputs: [{ name: Z, width: 8 }]
+tests:
+  mode: seeded_random
+  reference: references/and8.json
+  seed: 4242
+  count: 64
+  edge_cases: [{ X: 0, Y: 0 }, { X: 255, Y: 255 }]
+hidden_tests:
+  - { inputs: { X: 170, Y: 85 }, expected: { Z: 0 } }
+hints:
+  - { cost: 0, text: 'What does AND do to one pair of bits?' }
+  - { cost: 5, text: 'A NAND part can be 8 bits wide.' }
+  - { cost: 10, text: 'Put a NOT after an 8-bit NAND.' }
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L02-and8.json
+  steps: ['Place an 8-bit NAND.', 'Invert its output with a second 8-bit NAND.']
+  why: 'AND is NOT NAND, bit by bit.'
+  wrong_answers:
+    - { circuit: wrong/L02-nand8.json, why_wrong: 'This is NAND. It needs one more NOT.' }
+why_it_works: 'A bus is 8 wires side by side. Each bit is a separate AND.'
+points: { pass: 10 }

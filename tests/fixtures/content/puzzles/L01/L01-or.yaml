@@ -1,0 +1,31 @@
+id: L01-or
+content_version: 1
+world: 1
+level: L01
+type: build
+title: OR from NAND
+brief: 'Make OR from NAND.'
+concepts: [universal-gate]
+terms: [OR]
+requires: [L01-not]
+allowed_parts: [NAND, NOT]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests: { mode: exhaustive, expected: 'OUT = A OR B' }
+stars: { gates: [5, 4, 3] }
+hints:
+  - { cost: 0, text: 'When is NAND 1?' }
+  - { cost: 5, text: 'Invert both inputs first.' }
+  - { cost: 10, text: 'NAND(NOT A, NOT B).' }
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-or.json
+  steps: ['Invert A and B.', 'NAND the results.']
+  why: 'De Morgan: NAND(NOT A, NOT B) = A OR B.'
+  wrong_answers:
+    - { expression: 'NAND(A,B)', why_wrong: 'The inputs are not inverted.' }
+why_it_works: 'NAND then NOT.'
+points: { pass: 10 }
+unlocks_part: OR

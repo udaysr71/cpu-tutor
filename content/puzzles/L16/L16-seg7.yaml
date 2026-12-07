@@ -1,0 +1,79 @@
+id: L16-seg7
+content_version: 17
+world: 5
+level: L16
+type: build
+title: 7-segment decoder
+brief: >-
+  A 7-segment display is a **peripheral**: a device outside the CPU. It has seven bars, a to g.
+  Build the decoder that turns a hex digit D into the bars to light: bit 0 of SEG is bar a, bit 6
+  is bar g, and bit 7 (the dot) stays 0. Show b and d in lower case.
+concepts: [io]
+terms: [I/O, peripheral]
+requires: [L15-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, MUX8, BUS4]
+pins:
+  inputs: [{ name: D, width: 4 }]
+  outputs: [{ name: SEG, width: 8 }]
+tests:
+  mode: vectors
+  vectors:
+    - { inputs: { D: 0 }, expected: { SEG: 0x3F } }
+    - { inputs: { D: 1 }, expected: { SEG: 0x06 } }
+    - { inputs: { D: 2 }, expected: { SEG: 0x5B } }
+    - { inputs: { D: 3 }, expected: { SEG: 0x4F } }
+    - { inputs: { D: 4 }, expected: { SEG: 0x66 } }
+    - { inputs: { D: 5 }, expected: { SEG: 0x6D } }
+    - { inputs: { D: 6 }, expected: { SEG: 0x7D } }
+    - { inputs: { D: 7 }, expected: { SEG: 0x07 } }
+    - { inputs: { D: 8 }, expected: { SEG: 0x7F } }
+    - { inputs: { D: 9 }, expected: { SEG: 0x6F } }
+    - { inputs: { D: 10 }, expected: { SEG: 0x77 } }
+    - { inputs: { D: 11 }, expected: { SEG: 0x7C } }
+    - { inputs: { D: 12 }, expected: { SEG: 0x39 } }
+    - { inputs: { D: 13 }, expected: { SEG: 0x5E } }
+    - { inputs: { D: 14 }, expected: { SEG: 0x79 } }
+    - { inputs: { D: 15 }, expected: { SEG: 0x71 } }
+hints:
+  - {
+      cost: 0,
+      text: 'Draw each digit on the bars: a at the top, b and c on the right, d at the bottom, e and f on the left, g in the middle.',
+    }
+  - {
+      cost: 5,
+      text: 'This is a ROM: 16 constants, and D is the address. Four BUS4 chips and one more pick the byte.',
+    }
+  - {
+      cost: 10,
+      text: 'D bits 1–0 are SEL of four BUS4 chips; D bits 3–2 are SEL of the last BUS4. 0 is 0x3F, 1 is 0x06.',
+    }
+unlocks_part: SEG7
+misconceptions:
+  - match: { circuit_equals: wrong/L16-seg7-reversed.json }
+    hint: 'The digits look mirrored. Which bit is bar a?'
+    error_type: segment-order-swapped
+  - match: { circuit_equals: wrong/L16-seg7-upper.json }
+    hint: 'b looks like 8 and d looks like 0. How do you tell them apart on seven bars?'
+    error_type: digit-looks-same
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L16-seg7.json
+  steps:
+    - 'Make 16 constants, one per digit: 3F 06 5B 4F 66 6D 7D 07 7F 6F 77 7C 39 5E 79 71.'
+    - 'Four BUS4 chips take 4 constants each, with SEL = D bits 1–0.'
+    - 'A fifth BUS4 picks one of the four with SEL = D bits 3–2.'
+  why: 'A decoder for a display is a lookup table: a ROM whose address is the digit.'
+  wrong_answers:
+    - {
+        circuit: wrong/L16-seg7-reversed.json,
+        why_wrong: 'The bits are in the opposite order: bar a is in bit 6.',
+      }
+    - {
+        circuit: wrong/L16-seg7-upper.json,
+        why_wrong: 'Upper-case B and D light all the bars of 8 and 0, so you cannot tell them apart.',
+      }
+why_it_works: 'Your ROM puzzles in L10 and L12 were the same idea: a table of constants, read by an address.'
+real_world: 'Clocks, ovens and fuel pumps use 7-segment displays with a decoder chip such as the 74LS47.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L16-peripheral-def, L16-seg7-predict]

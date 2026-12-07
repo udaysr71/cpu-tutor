@@ -1,0 +1,68 @@
+id: L11-fetch
+content_version: 12
+world: 4
+level: L11
+type: build
+title: Fetch unit
+brief: >-
+  **Fetch** reads the next instruction: IR ← ROM[PC] and PC ← PC + 1. Build the PC (REG8 and
+  INC), a 4-byte program ROM (bytes 0x41, 0x16, 0x9C, 0xFF at addresses 0 to 3) and the
+  **instruction register** (IR). PC bits 1–0 address the ROM.
+concepts: [datapath, program-counter, memory]
+terms: [fetch, instruction register (IR), register transfer notation (RTL)]
+requires: [L11-datapath]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, INC, REG8, BUS4]
+pins:
+  inputs:
+    - { name: PCINC, width: 1 }
+    - { name: IRLOAD, width: 1 }
+    - { name: RST, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: PC, width: 8 }, { name: IR, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { PCINC: 0, IRLOAD: 0, RST: 1 }, expected: { PC: 0 } }
+    - { inputs: { PCINC: 0, IRLOAD: 1, RST: 0 }, expected: { PC: 0, IR: 65 } }
+    - { inputs: { PCINC: 1, IRLOAD: 0, RST: 0 }, expected: { PC: 1, IR: 65 } }
+    - { inputs: { PCINC: 0, IRLOAD: 1, RST: 0 }, expected: { PC: 1, IR: 22 } }
+    - { inputs: { PCINC: 1, IRLOAD: 1, RST: 0 }, expected: { PC: 2, IR: 22 } }
+    - { inputs: { PCINC: 1, IRLOAD: 1, RST: 0 }, expected: { PC: 3, IR: 156 } }
+    - { inputs: { PCINC: 1, IRLOAD: 1, RST: 0 }, expected: { PC: 4, IR: 255 } }
+    - { inputs: { PCINC: 0, IRLOAD: 0, RST: 1 }, expected: { PC: 0, IR: 255 } }
+hints:
+  - {
+      cost: 0,
+      text: 'A ROM is constants and a MUX: four 8-bit constants into a BUS4, with the address as SEL.',
+    }
+  - {
+      cost: 5,
+      text: 'With PCINC = 1 and IRLOAD = 1 in one cycle, IR takes ROM[PC] of the old PC. Both change at the same edge.',
+    }
+  - {
+      cost: 10,
+      text: 'Split PC and merge bits 1–0 into the ROM SEL. rom.BUS → ir.D. The PC is your L08 counting PC.',
+    }
+misconceptions:
+  - match: { circuit_equals: wrong/L11-fetch-next.json }
+    hint: 'After reset, IR must take 0x41, the byte at address 0. Which value addresses your ROM?'
+    error_type: fetch-next-byte
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L11-fetch.json
+  steps:
+    - 'PC: a REG8 pc with D = MUX8(INC(pc.Q), constant 0, RST) and LOAD = PCINC OR RST.'
+    - 'ROM: four 8-bit constants 0x41, 0x16, 0x9C, 0xFF into a BUS4 rom. SEL = bits 1–0 of pc.Q.'
+    - 'IR: a REG8 ir with D = rom.BUS and LOAD = IRLOAD. All registers on CLK.'
+  why: 'At the edge, IR takes the byte at the old PC while the PC moves on. In RTL: IR ← ROM[PC], PC ← PC + 1, in the same cycle.'
+  wrong_answers:
+    - {
+        circuit: wrong/L11-fetch-next.json,
+        why_wrong: 'The ROM address is PC + 1, so IR gets the byte after the instruction.',
+      }
+why_it_works: 'Registers that change at the same edge all read the old values. So one cycle can fetch and step the PC.'
+real_world: 'Every CPU starts each instruction with this fetch step, from a cache in place of a ROM.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L11-fetch-def, L11-ir-def, L11-rtl-def]

@@ -1,0 +1,118 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "DFF-latch",
+  "inputs": [
+    {
+      "name": "D",
+      "width": 1
+    },
+    {
+      "name": "CLK",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "l",
+      "type": "CHIP",
+      "chip": "DLATCH"
+    }
+  ],
+  "wires": [
+    {
+      "from": "D",
+      "to": "l.D"
+    },
+    {
+      "from": "CLK",
+      "to": "l.E"
+    },
+    {
+      "from": "l.Q",
+      "to": "Q"
+    }
+  ],
+  "chips": {
+    "DLATCH": {
+      "inputs": [
+        {
+          "name": "D",
+          "width": 1
+        },
+        {
+          "name": "E",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Q",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "s",
+          "type": "NAND"
+        },
+        {
+          "id": "r",
+          "type": "NAND"
+        },
+        {
+          "id": "q",
+          "type": "NAND"
+        },
+        {
+          "id": "qn",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "D",
+          "to": "s.a"
+        },
+        {
+          "from": "E",
+          "to": "s.b"
+        },
+        {
+          "from": "s.out",
+          "to": "r.a"
+        },
+        {
+          "from": "E",
+          "to": "r.b"
+        },
+        {
+          "from": "s.out",
+          "to": "q.a"
+        },
+        {
+          "from": "qn.out",
+          "to": "q.b"
+        },
+        {
+          "from": "r.out",
+          "to": "qn.a"
+        },
+        {
+          "from": "q.out",
+          "to": "qn.b"
+        },
+        {
+          "from": "q.out",
+          "to": "Q"
+        }
+      ]
+    }
+  }
+}

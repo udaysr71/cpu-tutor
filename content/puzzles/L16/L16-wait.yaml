@@ -1,0 +1,70 @@
+id: L16-wait
+content_version: 17
+world: 5
+level: L16
+type: program
+title: Wait for the button
+brief: >-
+  Switch 7 is a button. Read the switches again and again until switch 7 is on: this is
+  **polling**, and the loop is a **busy-wait**. Then show switches 6 to 0 on the display. The tests
+  press the button at a set clock cycle.
+concepts: [io, loops]
+terms: [polling, busy-wait, debounce]
+requires: [L16-echo]
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 1000
+  cases:
+    - {
+        name: 'Press at cycle 150',
+        switches: 0x00,
+        switch_changes: [{ cycle: 60, value: 0x07 }, { cycle: 150, value: 0x87 }],
+        expect: { display: 0x07, shown: [0x07] },
+      }
+    - { name: 'Already pressed', switches: 0x83, expect: { display: 0x03, shown: [0x03] } }
+    - {
+        name: 'Value changes, then press',
+        switches: 0x01,
+        switch_changes: [{ cycle: 40, value: 0x05 }, { cycle: 120, value: 0x85 }],
+        expect: { display: 0x05, shown: [0x05] },
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'How can you test one bit of a byte? Which instruction keeps that bit and clears the others?',
+    }
+  - {
+      cost: 5,
+      text: 'AND with 0x80 gives 0 while switch 7 is off, so Z = 1. JZ goes back to read again.',
+    }
+  - {
+      cost: 10,
+      text: 'Copy the value first (MOV R3, R0), AND R3 with 0x80, JZ wait. Then AND R0 with 0x7F and store it at F2.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L16-wait-nowait.asm }
+    hint: 'The display shows the switches before the button. Does your program wait?'
+    error_type: no-busy-wait
+  - match: { program_equals: programs/L16-wait-nomask.asm }
+    hint: 'The display shows 87 in place of 07. Which bits must you show?'
+    error_type: mask-missing
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L16-wait.asm
+  steps:
+    - 'R1 = 0xF0, R2 = 0x80.'
+    - 'wait: LD R0, [R1]. MOV R3, R0. AND R3, R2. JZ wait.'
+    - 'R2 = 0x7F. AND R0, R2. Store R0 at F2. HALT.'
+  why: 'AND with a mask keeps only the bits that are 1 in the mask.'
+  wrong_answers:
+    - {
+        program: programs/L16-wait-nowait.asm,
+        why_wrong: 'It reads the switches once, before the button is pressed.',
+      }
+    - { program: programs/L16-wait-nomask.asm, why_wrong: 'It shows bit 7 too: 87 in place of 07.' }
+why_it_works: 'Polling is simple and exact, but the CPU can do nothing else while it waits.'
+real_world: 'A real button bounces: it opens and closes many times in a few milliseconds. Programs wait about 20 ms before they trust it (debounce).'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L16-polling-def, L16-mask-predict, L16-debounce-def]

@@ -1,0 +1,115 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "SR-start",
+  "inputs": [
+    {
+      "name": "S",
+      "width": 1
+    },
+    {
+      "name": "R",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "width": 1
+    },
+    {
+      "name": "QN",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "ns",
+      "type": "CHIP",
+      "chip": "NOT"
+    },
+    {
+      "id": "nr",
+      "type": "CHIP",
+      "chip": "NOT"
+    },
+    {
+      "id": "q",
+      "type": "NAND"
+    },
+    {
+      "id": "qn",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "S",
+      "to": "ns.A"
+    },
+    {
+      "from": "R",
+      "to": "nr.A"
+    },
+    {
+      "from": "ns.OUT",
+      "to": "q.a"
+    },
+    {
+      "from": "qn.out",
+      "to": "q.b"
+    },
+    {
+      "from": "nr.OUT",
+      "to": "qn.a"
+    },
+    {
+      "from": "q.out",
+      "to": "qn.b"
+    },
+    {
+      "from": "q.out",
+      "to": "Q"
+    },
+    {
+      "from": "qn.out",
+      "to": "QN"
+    }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

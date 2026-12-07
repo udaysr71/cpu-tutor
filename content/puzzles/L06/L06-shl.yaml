@@ -1,0 +1,50 @@
+id: L06-shl
+content_version: 6
+world: 2
+level: L06
+type: build
+title: Shift left
+brief: >-
+  A **shift** moves every bit one place. A **logical shift** left puts 0 into bit 0. Make OUT = A
+  shifted left by one place. C gets the bit that falls out of bit 7.
+concepts: [shift, bus]
+terms: [shift, logical shift]
+requires: [L05-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }, { name: C, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = A << 1; C = bit(A, 7)'
+hints:
+  - { cost: 0, text: 'Shift 0000 0011 left by one place. You get 0000 0110: the value doubles.' }
+  - { cost: 5, text: 'Bit i of A goes to bit i + 1 of OUT. Bit 0 of OUT gets a CONST 0.' }
+  - {
+      cost: 10,
+      text: 'Split A and add an 8-bit merger. Connect sa.o0 to m.i1, sa.o1 to m.i2, and so on. Connect sa.o7 to C.',
+    }
+unlocks_part: SHL
+misconceptions:
+  - match: { formula_equals: 'OUT = A >> 1; C = bit(A, 0)' }
+    hint: 'Set A = 0000 0001. A shift left gives 0000 0010. Which way did your bits move?'
+    error_type: shift-wrong-way
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L06-shl.json
+  steps:
+    - 'Connect A to a splitter sa. Add an 8-bit merger m and a CONST 0 z.'
+    - 'Connect z to m.i0. Connect sa.oi to m.i(i + 1) for i = 0 to 6.'
+    - 'Connect m to OUT and sa.o7 to C.'
+  why: 'Each bit moves to the next higher place, so its value doubles. Bit 7 has no place to go: it is the carry.'
+  gate_count_note: 'No gates. A shift by a fixed amount is only wires.'
+  wrong_answers:
+    - {
+        circuit: wrong/L06-shl-right.json,
+        why_wrong: 'This shifts right. 0000 0001 becomes 0000 0000, not 0000 0010.',
+      }
+why_it_works: 'In base 2, moving every digit one place left multiplies by 2, as moving a digit left in base 10 multiplies by 10.'
+real_world: 'Compilers often change x * 2 into a shift left. It costs no gates in the ALU, only wires.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L06-shift-def, L06-shl-mul]

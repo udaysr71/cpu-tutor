@@ -1,0 +1,16 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "NOR-wrong-nand",
+  "inputs": [
+    { "name": "A", "width": 1 },
+    { "name": "B", "width": 1 }
+  ],
+  "outputs": [{ "name": "OUT", "width": 1 }],
+  "parts": [{ "id": "n1", "type": "NAND" }],
+  "wires": [
+    { "from": "A", "to": "n1.a" },
+    { "from": "B", "to": "n1.b" },
+    { "from": "n1.out", "to": "OUT" }
+  ]
+}

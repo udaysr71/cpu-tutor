@@ -1,0 +1,61 @@
+id: L13-branch
+content_version: 14
+world: 5
+level: L13
+type: build
+title: Branch condition
+brief: >-
+  Your CPU gets jumps. A **conditional branch** jumps only when a flag says so. Build the unit
+  that decides: TAKE = 1 when the jump must happen. CC is the condition code from the
+  instruction: 0 JMP (always), 1 JZ, 2 JNZ, 3 JC, 4 JNC, 5 JN.
+concepts: [branches, flags]
+terms: [jump, branch, conditional branch, branch target]
+requires: [L12-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX]
+pins:
+  inputs:
+    - { name: Z, width: 1 }
+    - { name: N, width: 1 }
+    - { name: C, width: 1 }
+    - { name: CC, width: 3 }
+  outputs: [{ name: TAKE, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'TAKE = CC == 0 ? 1 : CC == 1 ? Z : CC == 2 ? !Z : CC == 3 ? C : CC == 4 ? !C : CC == 5 ? N : 0'
+hints:
+  - { cost: 0, text: 'Which flag does each condition read? Which conditions read it inverted?' }
+  - {
+      cost: 5,
+      text: 'CC is an address. Make a list of eight values (1, Z, NOT Z, C, NOT C, N, 0, 0) and pick one with CC.',
+    }
+  - {
+      cost: 10,
+      text: 'Three MUXes on CC bit 0 pick from pairs, two MUXes on bit 1 pick from those, and one MUX on bit 2.',
+    }
+unlocks_part: BRANCH
+misconceptions:
+  - match: { circuit_equals: wrong/L13-branch-swapped.json }
+    hint: 'JZ jumps when the result was zero. What is Z then?'
+    error_type: jz-jnz-swapped
+  - match: { circuit_equals: wrong/L13-branch-c-from-n.json }
+    hint: 'JC reads the carry flag. Which flag goes in for CC = 3?'
+    error_type: branch-wrong-flag
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L13-branch.json
+  steps:
+    - 'Add NOT gates for Z and C. Split CC into bits.'
+    - 'Bit 0 MUXes: (1, Z), (NOT Z, C), (NOT C, N).'
+    - 'Bit 1 MUXes: (first, second) and (third, 0). Bit 2 MUX: the two results.'
+  why: 'A MUX tree is a lookup table: the condition code is the address, and the flags are the data.'
+  wrong_answers:
+    - {
+        circuit: wrong/L13-branch-swapped.json,
+        why_wrong: 'JZ and JNZ are swapped: JZ jumps when Z = 0.',
+      }
+    - { circuit: wrong/L13-branch-c-from-n.json, why_wrong: 'JC reads N, not the carry flag C.' }
+why_it_works: 'The flags are how the ALU talks to the control unit: CMP sets them, and a branch reads them.'
+real_world: 'ARM instructions carry a 4-bit condition code read in the same way; x86 has about 16 conditional jumps.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L13-branch-def, L13-flags-link, L13-cc-predict]

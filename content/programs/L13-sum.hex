@@ -1,0 +1,12 @@
+; R0 = 1 + 2 + ... + N. N is at address 80.
+98 80   ; 00  LDI R2, 0x80
+C6      ; 02  LD R1, [R2]    R1 = N (the loop counter)
+90 00   ; 03  LDI R0, 0      R0 = sum
+98 00   ; 05  LDI R2, 0      loop: R2 = 0
+A6      ; 07  CMP R1, R2     is the counter 0?
+B1 10   ; 08  JZ 10          yes: done
+41      ; 0A  ADD R0, R1     sum = sum + counter
+98 01   ; 0B  LDI R2, 1
+56      ; 0D  SUB R1, R2     counter = counter - 1
+B0 05   ; 0E  JMP 05
+F0      ; 10  HALT

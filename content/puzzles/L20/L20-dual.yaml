@@ -1,0 +1,65 @@
+id: L20-dual
+content_version: 21
+world: 6
+level: L20
+type: build
+title: Dual issue
+brief: >-
+  A **superscalar** core starts more than one instruction per cycle: its **issue width**. Build
+  its data check: the second instruction must not read the register that the first writes (a
+  real core also checks that a free unit exists for each). I1 writes RD1 when WE1 = 1. I2 reads
+  RS2 and RT2. DUAL = 1 when the data check lets them issue together.
+concepts: [parallelism]
+terms: [superscalar, issue width, issue slot, ILP]
+requires: [L19-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, XNOR, MUX]
+pins:
+  inputs:
+    - { name: RD1, width: 2 }
+    - { name: WE1, width: 1 }
+    - { name: RS2, width: 2 }
+    - { name: RT2, width: 2 }
+  outputs: [{ name: DUAL, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'DUAL = !((WE1 == 1) & ((RD1 == RS2) | (RD1 == RT2)))'
+hints:
+  - {
+      cost: 0,
+      text: 'When must the two instructions wait for each other? Write the condition first.',
+    }
+  - { cost: 5, text: 'A conflict: WE1 = 1 and (RD1 = RS2 or RD1 = RT2). DUAL is the opposite.' }
+  - {
+      cost: 10,
+      text: 'Two 2-bit compares (XNOR each bit, then AND), an OR, an AND with WE1 and a NOT.',
+    }
+unlocks_part: DUAL
+misconceptions:
+  - match: { circuit_equals: wrong/L20-dual-one-source.json }
+    hint: 'I2 reads two registers. Does your check look at both?'
+    error_type: dep-one-source
+  - match: { circuit_equals: wrong/L20-dual-no-we.json }
+    hint: 'I1 writes no register (WE1 = 0), but your check still stops I2. Why?'
+    error_type: dep-without-write
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L20-dual.json
+  steps:
+    - 'eq1 = RD1 equals RS2: XNOR bit 0 with bit 0 and bit 1 with bit 1, then AND.'
+    - 'eq2 = RD1 equals RT2, the same way. conflict = (eq1 OR eq2) AND WE1.'
+    - 'DUAL = NOT conflict.'
+  why: 'This is the check that limits ILP: only independent instructions can share a cycle.'
+  wrong_answers:
+    - {
+        circuit: wrong/L20-dual-one-source.json,
+        why_wrong: 'It compares RD1 with RS2 only, so a use of RD1 as RT2 issues too early.',
+      }
+    - {
+        circuit: wrong/L20-dual-no-we.json,
+        why_wrong: 'It ignores WE1, so a store or a compare blocks the next instruction for no reason.',
+      }
+why_it_works: 'A 4-wide core does this check for every pair of the 4 instructions, every cycle.'
+real_world: 'Modern cores issue 4 to 8 instructions per cycle, but real programs keep only about 2 busy on average.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L20-superscalar-def, L20-ilp-def]

@@ -1,0 +1,161 @@
+id: L02-boss
+content_version: 1
+world: 1
+level: L02
+type: boss
+title: 'Gate workshop'
+brief: >-
+  Build three circuits, one section at a time. Then answer five questions. Pass four of the
+  five to clear the workshop.
+concepts: [universal-gate, sop, parity]
+terms: [majority, parity bit]
+requires: [L02-xnor, L02-demorgan, L02-sop]
+hints:
+  - { cost: 0, text: 'Pick the section that looks most like a puzzle you passed.' }
+  - { cost: 5, text: 'For majority, write the truth table first. Then write the SOP.' }
+  - {
+      cost: 10,
+      text: 'For parity, connect XOR chips in a tree: two at the top, one at the bottom.',
+    }
+sections:
+  - id: xor4
+    title: XOR from 4 NANDs
+    brief: 'Make XOR with NAND parts only. Use 4 NANDs or fewer for three stars.'
+    allowed_parts: [NAND]
+    pins:
+      inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+      outputs: [{ name: OUT, width: 1 }]
+    tests: { mode: exhaustive, expected: 'OUT = A XOR B' }
+    stars: { gates: [6, 5, 4], depth: [4, 3, 3] }
+    hints:
+      - { cost: 0, text: 'Find n = NAND(A, B). Where can you use n two times?' }
+      - { cost: 5, text: 'Make NAND(A, n) and NAND(B, n).' }
+      - { cost: 10, text: 'Connect NAND(A, n) and NAND(B, n) to a fourth NAND. Its output is XOR.' }
+    misconceptions:
+      - match: { truth_table_equals: 'A XNOR B' }
+        hint: 'Set A = 0 and B = 1. The inputs differ. What must XOR give?'
+        error_type: xor-is-xnor
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L01-xor.json
+      steps:
+        - 'Make n = NAND(A, B).'
+        - 'Make p = NAND(A, n) and q = NAND(B, n).'
+        - 'Connect p and q to a fourth NAND. Connect its output to OUT.'
+      why: 'p is NOT A OR B, and q is A OR NOT B. NAND(p, q) is 1 only when A and B differ.'
+      gate_count_note: '4 NANDs. The first NAND is shared by both branches.'
+      wrong_answers:
+        - { expression: 'A XNOR B', why_wrong: 'This gives 1 when the inputs are equal.' }
+        - { expression: 'A OR B', why_wrong: 'OR gives 1 when A = 1 and B = 1. XOR gives 0 there.' }
+  - id: majority
+    title: Majority vote
+    brief: 'OUT is 1 when 2 or more of A, B and C are 1. Use 6 NANDs or fewer for three stars.'
+    allowed_parts: [NAND, NOT, AND, OR]
+    pins:
+      inputs: [{ name: A, width: 1 }, { name: B, width: 1 }, { name: C, width: 1 }]
+      outputs: [{ name: OUT, width: 1 }]
+    tests: { mode: exhaustive, expected: 'OUT = (A AND B) OR (A AND C) OR (B AND C)' }
+    stars: { gates: [13, 9, 6], depth: [6, 5, 4] }
+    hints:
+      - { cost: 0, text: 'Which pairs of inputs can make OUT = 1 alone?' }
+      - { cost: 5, text: 'OUT = (A AND B) OR (A AND C) OR (B AND C).' }
+      - {
+          cost: 10,
+          text: 'Make NAND(A, B) and NAND(A, C). A NAND of those two is (A AND B) OR (A AND C).',
+        }
+    misconceptions:
+      - match: { truth_table_equals: 'A AND B AND C' }
+        hint: 'Set A = 1, B = 1 and C = 0. Two inputs are 1. What must OUT give?'
+        error_type: majority-is-all
+      - match: { truth_table_equals: 'A OR B OR C' }
+        hint: 'Set A = 1, B = 0 and C = 0. Only one input is 1. What must OUT give?'
+        error_type: majority-is-any
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L02-boss--majority.json
+      steps:
+        - 'Make ab = NAND(A, B), ac = NAND(A, C) and bc = NAND(B, C).'
+        - 'Make m = NAND(ab, ac). m is (A AND B) OR (A AND C).'
+        - 'Connect m to both inputs of a NAND to make NOT m.'
+        - 'Connect NOT m and bc to a last NAND. Connect its output to OUT.'
+      why: "By De Morgan's law, NAND(NOT x, NOT y) = x OR y. Each NAND here is an OR of two AND terms."
+      gate_count_note: '3 pair NANDs + 3 more NANDs = 6 NANDs.'
+      wrong_answers:
+        - {
+            circuit: wrong/L02-majority-and3.json,
+            why_wrong: 'This is A AND B AND C. It needs all three inputs.',
+          }
+        - { expression: 'A OR B OR C', why_wrong: 'This gives 1 when only one input is 1.' }
+  - id: parity
+    title: Even parity bit
+    brief: >-
+      P is the **parity bit** for A, B, C and D. With P added, the number of 1s must be
+      even. Make P.
+    allowed_parts: [NAND, NOT, XOR, XNOR]
+    pins:
+      inputs:
+        [{ name: A, width: 1 }, { name: B, width: 1 }, { name: C, width: 1 }, { name: D, width: 1 }]
+      outputs: [{ name: P, width: 1 }]
+    tests: { mode: exhaustive, expected: 'P = A XOR B XOR C XOR D' }
+    stars: { gates: [16, 14, 12], depth: [9, 7, 6] }
+    hints:
+      - { cost: 0, text: 'Set A = 1 and B = C = D = 0. There is one 1. What must P be?' }
+      - {
+          cost: 5,
+          text: 'P is 1 when the number of 1s in A, B, C, D is odd. Which gate counts that for two bits?',
+        }
+      - { cost: 10, text: 'Make A XOR B and C XOR D. Connect both to a third XOR.' }
+    misconceptions:
+      - match: { truth_table_equals: 'A XNOR B XNOR C XNOR D' }
+        hint: 'Set A = B = C = D = 0. There are no 1s, so the count is already even. What must P be?'
+        error_type: parity-inverted
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L02-boss--parity.json
+      steps:
+        - 'Connect A and B to XOR chip x1. Connect C and D to XOR chip x2.'
+        - 'Connect the x1 and x2 outputs to XOR chip x3.'
+        - 'Connect the x3 output to P.'
+      why: 'XOR gives 1 for an odd number of 1s. A tree of XORs does the same for any number of bits.'
+      gate_count_note: '3 XORs = 12 NANDs. A tree has depth 6; a chain of XORs has depth 9.'
+      wrong_answers:
+        - {
+            circuit: wrong/L02-parity-odd.json,
+            why_wrong: 'This is odd parity. It gives 1 when the number of 1s is even.',
+          }
+        - {
+            expression: 'A OR B OR C OR D',
+            why_wrong: 'OR gives 1 for two 1s. The count is even there, so P must be 0.',
+          }
+mastery_check:
+  - id: q1
+    question: 'Which expression equals NOT(A OR B)?'
+    choices: ['(NOT A) OR (NOT B)', '(NOT A) AND (NOT B)', 'NOT A AND B']
+    answer: 1
+    concept: de-morgan
+  - id: q2
+    question: 'A truth table has 3 inputs. OUT = 1 in 3 rows. How many minterms are in its canonical SOP?'
+    choices: ['3', '5', '8']
+    answer: 0
+    concept: sop
+  - id: q3
+    question: 'XNOR gate: A = 0, B = 0. What is the output?'
+    choices: ['0', '1']
+    answer: 1
+    concept: xnor
+  - id: q4
+    question: 'The data bits are 1, 0, 1, 1. What is the even parity bit?'
+    choices: ['0', '1']
+    answer: 1
+    concept: parity
+  - id: q5
+    question: 'Which circuit gives 1 when 2 or more of 3 inputs are 1?'
+    choices: ['A AND B AND C', '(A AND B) OR (A AND C) OR (B AND C)', 'A XOR B XOR C']
+    answer: 1
+    concept: majority
+why_it_works: 'Any truth table becomes an SOP. Any SOP becomes NAND gates. So NAND can build every circuit.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L02-majority-predict, L02-parity-def]

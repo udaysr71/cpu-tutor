@@ -1,0 +1,53 @@
+id: L17-perf
+content_version: 18
+world: 5
+level: L17
+type: trace
+title: How fast is your CPU?
+brief: >-
+  The **iron law of performance**: time = instruction count × CPI × clock period. **CPI** is the
+  clock cycles per instruction. Use the numbers that your CPU measured.
+concepts: [performance]
+terms: [CPI, clock rate, instruction count, iron law of performance]
+requires: [L17-max]
+worksheet:
+  figure: |-
+    Sum 1 to N with N = 10:    77 instructions, 154 clock cycles
+    MUL program (two CALLs):  101 instructions, 204 clock cycles
+    Clock rate: 1 MHz (one cycle = 1 microsecond)
+  fields:
+    - { id: cpi, label: 'CPI of the sum program', kind: number, answer: 2 }
+    - { id: time, label: 'Time of the sum program, in microseconds', kind: number, answer: 154 }
+    - { id: call, label: 'Clock cycles of one CALL (the others take 2)', kind: number, answer: 3 }
+    - {
+        id: fast,
+        label: 'A new CPU runs the same 77 instructions with CPI = 1 at 4 MHz. Time in microseconds?',
+        kind: number,
+        answer: 19.25,
+      }
+    - { id: speedup, label: 'How many times faster is the new CPU?', kind: number, answer: 8 }
+hints:
+  - { cost: 0, text: 'CPI = cycles ÷ instructions. Time = cycles × the time of one cycle.' }
+  - { cost: 5, text: 'MUL: 101 × 2 = 202 cycles. The 2 cycles more come from the two CALLs.' }
+  - { cost: 10, text: 'New CPU: 77 × 1 cycle × 0.25 microseconds. Speedup = 154 ÷ that time.' }
+misconceptions:
+  - match: { field_equals: { field: time, value: 77 } }
+    hint: 'Each instruction takes more than one cycle. Does time come from instructions or from cycles?'
+    error_type: time-from-instructions
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'CPI = 154 ÷ 77 = 2. Time = 154 cycles × 1 µs = 154 µs.'
+    - '101 × 2 = 202, and 204 − 202 = 2 extra cycles for 2 CALLs: a CALL takes 3.'
+    - 'New CPU: 77 × 1 × 0.25 µs = 19.25 µs. Speedup = 154 ÷ 19.25 = 8.'
+  why: 'The iron law shows three ways to be faster: fewer instructions, fewer cycles per instruction, or a faster clock.'
+  wrong_answers:
+    - {
+        answers: { time: 77 },
+        why_wrong: 'This counts instructions, but each one takes 2 cycles: 154 µs.',
+      }
+why_it_works: 'Your CPU has CPI 2 because every instruction has a fetch step and an execute step.'
+real_world: 'A modern core runs at about 4 GHz with a CPI below 1: it starts several instructions per cycle.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L17-cpi-def, L17-iron-law, L17-iron-predict]

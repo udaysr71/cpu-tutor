@@ -1,0 +1,55 @@
+id: L03-demux2
+content_version: 1
+world: 1
+level: L03
+type: build
+title: The 1:2 demultiplexer
+brief: >-
+  A **demultiplexer** (DEMUX) sends one input to one of its outputs. The select line chooses
+  the output. The other output is 0. Make a 1:2 DEMUX: S = 0 sends IN to Y0, S = 1 sends IN to Y1.
+concepts: [demux, select-line]
+terms: [DEMUX]
+requires: [L03-mux2]
+allowed_parts: [NAND, NOT, AND, OR, MUX]
+pins:
+  inputs: [{ name: IN, width: 1 }, { name: S, width: 1 }]
+  outputs: [{ name: Y0, width: 1 }, { name: Y1, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'Y0 = IN AND NOT S; Y1 = IN AND S'
+stars: { gates: [7, 6, 5], depth: [4, 3, 3] }
+hints:
+  - { cost: 0, text: 'Write the truth table for Y0 alone. Then write it for Y1.' }
+  - { cost: 5, text: 'Y0 = IN AND NOT S. Y1 = IN AND S.' }
+  - { cost: 10, text: 'Connect S to a NOT chip. Use two AND chips, one for each output.' }
+misconceptions:
+  - match: { truth_table_equals: 'Y0 = IN AND S; Y1 = IN AND NOT S' }
+    hint: 'Set IN = 1 and S = 0. S = 0 selects Y0. Which output must be 1?'
+    error_type: demux-select-swapped
+  - match: { truth_table_equals: 'Y0 = IN; Y1 = IN' }
+    hint: 'Set IN = 1 and S = 0. Y1 is not selected. What must Y1 give?'
+    error_type: demux-copies
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L03-demux2.json
+  steps:
+    - 'Connect S to NOT chip ns.'
+    - 'Connect IN and ns to AND chip a0. Connect a0 to Y0.'
+    - 'Connect IN and S to AND chip a1. Connect a1 to Y1.'
+  why: 'Each AND passes IN only when S selects its output. The other AND gives 0.'
+  gate_count_note: 'NOT + 2 AND = 1 + 2 + 2 = 5 NANDs.'
+  wrong_answers:
+    - {
+        circuit: wrong/L03-demux2-swapped.json,
+        why_wrong: 'S = 0 sends IN to Y1 here. It must go to Y0.',
+      }
+    - {
+        expression: 'Y0 = IN; Y1 = IN',
+        why_wrong: 'This copies IN to both outputs. The output that is not selected must be 0.',
+      }
+why_it_works: 'A DEMUX is the opposite of a MUX: one input goes out on the selected line.'
+real_world: 'A memory chip uses a DEMUX to send a write signal to one row only.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L03-demux-def, L03-drill-route-which, L03-drill-route-predict]
+unlocks_part: DEMUX

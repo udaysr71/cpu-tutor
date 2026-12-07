@@ -1,0 +1,81 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MUX-wrong-swapped",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    },
+    {
+      "name": "B",
+      "width": 1
+    },
+    {
+      "name": "S",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "ns",
+      "type": "NAND"
+    },
+    {
+      "id": "pa",
+      "type": "NAND"
+    },
+    {
+      "id": "pb",
+      "type": "NAND"
+    },
+    {
+      "id": "o",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "S",
+      "to": "ns.a"
+    },
+    {
+      "from": "S",
+      "to": "ns.b"
+    },
+    {
+      "from": "A",
+      "to": "pa.a"
+    },
+    {
+      "from": "S",
+      "to": "pa.b"
+    },
+    {
+      "from": "B",
+      "to": "pb.a"
+    },
+    {
+      "from": "ns.out",
+      "to": "pb.b"
+    },
+    {
+      "from": "pa.out",
+      "to": "o.a"
+    },
+    {
+      "from": "pb.out",
+      "to": "o.b"
+    },
+    {
+      "from": "o.out",
+      "to": "OUT"
+    }
+  ]
+}

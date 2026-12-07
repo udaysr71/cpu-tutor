@@ -1,0 +1,57 @@
+id: L05-add4
+content_version: 5
+world: 2
+level: L05
+type: build
+title: 4-bit ripple-carry adder
+brief: >-
+  Add two 4-bit numbers A and B and a carry-in CIN. Give the 4-bit sum S and the carry-out COUT.
+  Use one FA chip for each bit. In a **ripple-carry adder**, the carry-out of each bit goes to the
+  carry-in of the next bit.
+concepts: [ripple-carry, addition, bus]
+terms: [ripple-carry adder]
+requires: [L05-full]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, FA]
+pins:
+  inputs: [{ name: A, width: 4 }, { name: B, width: 4 }, { name: CIN, width: 1 }]
+  outputs: [{ name: S, width: 4 }, { name: COUT, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'S = A + B + CIN; COUT = (A + B + CIN) >> 4'
+stars: { gates: [60, 48, 36] }
+hints:
+  - { cost: 0, text: 'Add the bits as you add on paper: from bit 0 to bit 3, with a carry.' }
+  - {
+      cost: 5,
+      text: 'Split A and B into bits. FA chip i adds bit i of A, bit i of B and the carry from bit i − 1.',
+    }
+  - {
+      cost: 10,
+      text: 'CIN goes to f0.CIN. f0.COUT goes to f1.CIN, and so on. f3.COUT is COUT. Merge the 4 S bits.',
+    }
+unlocks_part: ADD4
+misconceptions:
+  - match:
+      { formula_equals: 'S = A ^ B ^ (CIN ? 15 : 0); COUT = (bit(A, 3) + bit(B, 3) + CIN) >> 1' }
+    hint: 'Set A = 0001 and B = 0001. 1 + 1 = 0010. Where must the carry from bit 0 go?'
+    error_type: carry-not-chained
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L05-add4.json
+  steps:
+    - 'Split A into sa and B into sb. Add 4 FA chips f0 to f3 and a 4-bit merger ms.'
+    - 'Connect sa.oi to fi.A and sb.oi to fi.B for each bit i.'
+    - 'Connect CIN to f0.CIN. Connect each fi.COUT to the next CIN. Connect f3.COUT to COUT.'
+    - 'Connect each fi.S to ms.ii. Connect ms to S.'
+  why: 'Each FA chip adds one column. The carry moves left, one column at a time, as on paper.'
+  gate_count_note: '4 FA chips. With 9-NAND full adders, 36 NANDs.'
+  wrong_answers:
+    - {
+        circuit: wrong/L05-add4-not-chained.json,
+        why_wrong: 'Each bit gets CIN as its carry-in. The carry from the bit below is lost.',
+      }
+why_it_works: 'Column addition in base 2: each column gives one sum bit and a carry for the next column.'
+real_world: 'Small, slow adders in chips are ripple-carry. Fast adders compute the carries in parallel.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L05-ripple-def, L05-critical-def]

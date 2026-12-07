@@ -1,0 +1,112 @@
+level: L21
+cards:
+  - id: L21-shift-add
+    type: definition
+    front: 'How does a shift-and-add multiplier work?'
+    back: "For each 1 bit of B, it adds A shifted left by that bit's place."
+    tags: [ai, arithmetic]
+  - id: L21-mul-predict
+    type: predict
+    front: '5 × 3 in shift-and-add: which shifted copies of 5 are added?'
+    back: '3 = 0011: 5 << 0 and 5 << 1, so 5 + 10 = 15.'
+    tags: [ai, arithmetic]
+  - id: L21-mac-def
+    type: definition
+    front: 'What is a MAC?'
+    back: 'Multiply-accumulate: ACC = ACC + A × B. A dot product is a chain of MACs.'
+    tags: [ai]
+  - id: L21-dot-predict
+    type: predict
+    front: 'Dot product of (1, 2, 3) and (4, 5, 6)?'
+    back: '1×4 + 2×5 + 3×6 = 32.'
+    tags: [ai]
+  - id: L21-neuron-def
+    type: definition
+    front: 'What does one neuron compute?'
+    back: 'A dot product of its inputs and weights, then an activation function such as ReLU.'
+    tags: [ai]
+  - id: L21-relu-def
+    type: definition
+    front: 'What is ReLU?'
+    back: 'An activation function: negative values become 0, others stay the same.'
+    tags: [ai]
+  - id: L21-signed-add
+    type: why
+    front: 'Why can your CPU add a negative weight with the normal ADD?'
+    back: "Two's complement addition wraps: adding 0xFF is the same as subtracting 1."
+    tags: [ai, numbers]
+  - id: L21-quant-def
+    type: definition
+    front: 'What is quantization?'
+    back: 'Storing numbers with fewer bits, for example weights as INT8 integers with a scale.'
+    tags: [ai, numbers]
+  - id: L21-formats
+    type: compare
+    front: 'FP32, FP16, BF16 and INT8: how many bytes each?'
+    back: 'FP32: 4. FP16 and BF16: 2. INT8: 1.'
+    tags: [ai, numbers]
+  - id: L21-quant-predict
+    type: predict
+    front: 'scale = 0.02. Quantize w = 0.5.'
+    back: 'q = round(0.5 ÷ 0.02) = 25.'
+    tags: [ai, numbers]
+  - id: L21-model-size
+    type: predict
+    front: 'A 13-billion-parameter model in FP16: how many GB?'
+    back: '13 × 2 = 26 GB.'
+    tags: [ai]
+  - id: L21-tps
+    type: why
+    front: 'Why does memory bandwidth limit the tokens per second of a language model?'
+    back: 'Each token reads all the weights once, so tokens per second ≈ bandwidth ÷ model size.'
+    tags: [ai, memory]
+  - id: L21-hbm-def
+    type: definition
+    front: 'What is HBM?'
+    back: 'High-bandwidth memory: DRAM stacked next to the chip, with a very wide bus.'
+    tags: [ai, memory]
+  - id: L21-matmul-cost
+    type: predict
+    front: 'How many multiply-adds does a 100 × 100 matrix product need?'
+    back: '100³ = 1,000,000.'
+    tags: [ai]
+  - id: L21-gpu-why
+    type: why
+    front: 'Why is a GPU fast at matrix math?'
+    back: 'It has thousands of simple cores that do the same operation on many values at once.'
+    tags: [ai]
+  - id: L21-power
+    type: predict
+    front: 'Dynamic power ∝ C × V² × f. Halve the voltage. What happens to the power?'
+    back: 'It falls to a quarter.'
+    tags: [ai]
+  - id: L21-amdahl
+    type: definition
+    front: "What does Amdahl's law say?"
+    back: 'The serial part of a program limits its speedup: with 10% serial work, the speedup is at most 10.'
+    tags: [ai, parallelism]
+  - id: L21-systolic
+    type: definition
+    front: 'What is a systolic array?'
+    back: 'A grid of MAC units that pass values to their neighbours each cycle, as in a TPU.'
+    tags: [ai]
+  - id: L21-train-infer
+    type: compare
+    front: 'Training or inference: which one finds the weights?'
+    back: 'Training. Inference uses the fixed weights to compute answers.'
+    tags: [ai]
+  - id: L21-float
+    type: definition
+    front: 'What are the three fields of an IEEE 754 floating-point number?'
+    back: 'Sign, exponent and mantissa.'
+    tags: [ai, numbers]
+  - id: L21-leakage-def
+    type: definition
+    front: 'What is leakage power?'
+    back: 'Power that flows through transistors even when they do not switch. Only turning off the supply stops it.'
+    tags: [power]
+  - id: L21-dvfs-why
+    type: why
+    front: 'Why does lowering the voltage save so much power?'
+    back: 'Dynamic power goes with V², and a lower frequency allows a lower voltage.'
+    tags: [power]

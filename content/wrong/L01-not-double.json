@@ -1,0 +1,49 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "NOT-wrong-double",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "n1",
+      "type": "NAND"
+    },
+    {
+      "id": "n2",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "n1.a"
+    },
+    {
+      "from": "A",
+      "to": "n1.b"
+    },
+    {
+      "from": "n1.out",
+      "to": "n2.a"
+    },
+    {
+      "from": "n1.out",
+      "to": "n2.b"
+    },
+    {
+      "from": "n2.out",
+      "to": "OUT"
+    }
+  ]
+}

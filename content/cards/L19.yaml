@@ -1,0 +1,122 @@
+level: L19
+cards:
+  - id: L19-wall-def
+    type: definition
+    front: 'What is the memory wall?'
+    back: 'The gap between a fast CPU and slow RAM: a RAM access costs hundreds of CPU cycles.'
+    tags: [cache]
+  - id: L19-line-def
+    type: definition
+    front: 'What is a cache line?'
+    back: 'The block of bytes that a cache moves at one time, for example 64 bytes.'
+    tags: [cache]
+  - id: L19-split-predict
+    type: predict
+    front: 'A cache has 4 lines of 4 bytes. Split address 0x9E into tag, index and offset.'
+    back: '1001 11 10: tag 9, index 3, offset 2.'
+    tags: [cache]
+  - id: L19-direct-def
+    type: definition
+    front: 'What is a direct-mapped cache?'
+    back: 'A cache where each memory block can go into exactly one line, picked by the index.'
+    tags: [cache]
+  - id: L19-valid-why
+    type: why
+    front: 'Why does each cache line need a valid bit?'
+    back: 'At power-up the lines hold random tags. The valid bit says that a line holds real data.'
+    tags: [cache]
+  - id: L19-hit-def
+    type: definition
+    front: 'What is a cache hit?'
+    back: 'An access whose data is in the cache: the line is valid and its tag matches.'
+    tags: [cache]
+  - id: L19-miss-kinds
+    type: compare
+    front: 'Compulsory, capacity and conflict misses: what causes each?'
+    back: 'Compulsory: the first use of a block. Capacity: the cache is too small. Conflict: blocks fight for one line or set.'
+    tags: [cache]
+  - id: L19-locality
+    type: compare
+    front: 'Temporal and spatial locality: what is the difference?'
+    back: 'Temporal: the same data is used again soon. Spatial: data next to it is used soon.'
+    tags: [cache]
+  - id: L19-trace-predict
+    type: predict
+    front: 'A direct-mapped cache: 0x10 then 0x20, both index 0. Then 0x10 again. Hit or miss?'
+    back: 'Miss: 0x20 replaced 0x10 in line 0 (a conflict miss).'
+    tags: [cache]
+  - id: L19-vm-def
+    type: definition
+    front: 'What does virtual memory give each program?'
+    back: 'Its own address space; the MMU maps its pages to physical frames.'
+    tags: [memory]
+  - id: L19-tlb-def
+    type: definition
+    front: 'What is a TLB?'
+    back: 'A small cache of recent page table entries, so most address translations are fast.'
+    tags: [memory]
+  - id: L19-fault-def
+    type: definition
+    front: 'What is a page fault?'
+    back: 'An access to a page that is not in RAM; the operating system loads it from the disk.'
+    tags: [memory]
+  - id: L19-amat-def
+    type: definition
+    front: 'What is AMAT?'
+    back: 'Average memory access time = hit time + miss rate × miss penalty.'
+    tags: [cache]
+  - id: L19-ways-def
+    type: definition
+    front: 'What is a 2-way set-associative cache?'
+    back: 'A cache where each block can go into either of 2 lines (ways) of its set.'
+    tags: [cache]
+  - id: L19-writeback
+    type: compare
+    front: 'Write-through or write-back: which writes RAM on every store?'
+    back: 'Write-through. Write-back writes RAM only when a dirty line leaves the cache.'
+    tags: [cache]
+  - id: L19-levels
+    type: definition
+    front: 'Which cache levels does a modern core have?'
+    back: 'L1 (small, fast, split into L1i and L1d), L2 (larger, per core) and L3 (largest, shared: the last-level cache).'
+    tags: [cache]
+  - id: L19-mesi
+    type: definition
+    front: 'What do the four letters of MESI stand for?'
+    back: 'Modified, Exclusive, Shared, Invalid: the states of a cache line in a multicore cache.'
+    tags: [cache]
+  - id: L19-rows
+    type: why
+    front: 'Why is a loop over a 2D array by rows faster than by columns (row-major storage)?'
+    back: 'Rows read bytes next to each other, so each cache line is used fully before it leaves.'
+    tags: [cache]
+  - id: L19-latency-def
+    type: definition
+    front: 'What is read latency?'
+    back: 'The cycles from the address to the data in a memory read.'
+    tags: [memory]
+  - id: L19-latency-why
+    type: why
+    front: 'Why must a pipeline wait after a load from a clocked RAM?'
+    back: 'The data comes one or more cycles after the address, so an instruction that uses it must wait.'
+    tags: [memory]
+  - id: L19-consistency-def
+    type: compare
+    front: 'What is the difference between coherence and consistency?'
+    back: 'Coherence: all cores agree on the value of one address. Consistency: the order in which accesses to different addresses are seen.'
+    tags: [cache]
+  - id: L19-tso-why
+    type: why
+    front: 'Under TSO, why can a load of a core go before its own older store?'
+    back: 'The store waits in the store buffer, and the load reads the cache before the store gets there.'
+    tags: [cache]
+  - id: L19-walk-def
+    type: definition
+    front: 'What is a page table walk?'
+    back: 'The reads of the page table in RAM that the MMU makes to find a frame after a TLB miss.'
+    tags: [memory]
+  - id: L19-tlb-miss-why
+    type: why
+    front: 'Why is a TLB miss slow?'
+    back: 'The MMU must read the page table from RAM, which can take many cycles, or several reads with a multi-level table.'
+    tags: [memory]

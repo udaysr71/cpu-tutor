@@ -1,0 +1,670 @@
+# Known mistakes: one entry for each misconception error_type in the puzzle files.
+# `name` is shown in the error log. The card joins the review deck the first time the mistake
+# shows in one of your runs (one card per misconception).
+errors:
+  # L01
+  - id: no-inversion
+    name: 'No inversion'
+    front: 'What is wrong with this circuit? A NOT circuit gives OUT = A.'
+    back: 'It only copies A. NOT must give the opposite. Connect A to both inputs of one NAND.'
+  - id: forgot-final-not
+    name: 'Missing NOT at the output'
+    front: 'What is wrong with this circuit? An AND (or NOR) circuit gives 0 when the right answer is 1, and 1 when it is 0.'
+    back: 'The last NOT is missing. AND is NOT after NAND, and NOR is NOT after OR.'
+  - id: inverted-inputs-not-output
+    name: 'NOT on the inputs, not the output'
+    front: 'What is wrong with this circuit? An AND circuit made from NANDs gives A OR B.'
+    back: 'The NOTs are on the inputs. NAND(NOT A, NOT B) is A OR B. For AND, put one NOT after the NAND.'
+  - id: confused-nand-nor
+    name: 'NAND in place of NOR'
+    front: 'What is wrong with this circuit? A NOR circuit gives 1 when A = 1 and B = 0.'
+    back: 'It is a NAND. NOR gives 1 only when both inputs are 0.'
+  - id: no-input-inversion
+    name: 'Inputs not inverted'
+    front: 'What is wrong with this circuit? An OR circuit is one NAND with A and B as its inputs.'
+    back: 'NAND(A, B) is not OR. Put a NOT on each input: NAND(NOT A, NOT B) = A OR B.'
+  - id: one-input-inverted
+    name: 'Only one input inverted'
+    front: 'What is wrong with this circuit? An OR circuit gives 1 when A = 0 and B = 0.'
+    back: 'Only one input has a NOT. OR needs NAND(NOT A, NOT B): a NOT on each input.'
+  - id: inclusive-or
+    name: 'OR in place of XOR'
+    front: 'What is wrong with this circuit? An XOR circuit gives 1 when A = 1 and B = 1.'
+    back: 'It is an OR. XOR gives 1 only when the inputs are different, so 1 and 1 give 0.'
+  - id: inverted-output
+    name: 'One NOT too many'
+    front: 'What is wrong with this circuit? An XOR circuit gives 1 when A = 0 and B = 0.'
+    back: 'It is an XNOR: the output has one NOT too many. Remove the last NOT.'
+
+  # L02
+  - id: xnor-is-xor
+    name: 'XOR in place of XNOR'
+    front: 'What is wrong with this circuit? An XNOR circuit gives 0 when A = 0 and B = 0.'
+    back: 'It is an XOR. XNOR gives 1 when the inputs are equal. Add a NOT at the output.'
+  - id: equal-means-both-one
+    name: '"Equal" read as "both 1"'
+    front: 'What is wrong with this circuit? An XNOR circuit gives A AND B.'
+    back: 'Equal also means both 0. XNOR gives 1 for 0 0 and for 1 1.'
+  - id: xor-is-xnor
+    name: 'XNOR in place of XOR'
+    front: 'What is wrong with this circuit? An XOR circuit gives 0 when A = 0 and B = 1.'
+    back: 'It is an XNOR. XOR gives 1 when the inputs differ. Remove one NOT from the output.'
+  - id: forgot-input-nots
+    name: "De Morgan's NOTs missing"
+    front: 'What is wrong with this circuit? It must equal NAND(A, B), but it gives A OR B.'
+    back: 'De Morgan: NAND(A, B) = NOT A OR NOT B. Put a NOT on each input of the OR.'
+  - id: not-after-or
+    name: 'NOT after the OR, not on the inputs'
+    front: 'What is wrong with this circuit? It must equal NAND(A, B), but it gives A NOR B.'
+    back: 'The NOT is after the OR. The law puts a NOT on each input, before the OR.'
+  - id: at-least-not-exactly
+    name: '"At least 2" in place of "exactly 2"'
+    front: 'What is wrong with this circuit? An "exactly two of three" circuit gives 1 when A, B and C are all 1.'
+    back: 'It is a majority (2 or more). Exactly 2 must give 0 when all three inputs are 1.'
+  - id: odd-not-two
+    name: 'Odd count in place of exactly 2'
+    front: 'What is wrong with this circuit? An "exactly two of three" circuit gives 1 when only A is 1.'
+    back: 'It is A XOR B XOR C: 1 for an odd count. Exactly 2 needs one minterm for each pair.'
+  - id: majority-is-all
+    name: 'Majority read as "all"'
+    front: 'What is wrong with this circuit? A 3-input majority circuit gives 0 when A = 1, B = 1 and C = 0.'
+    back: 'It is A AND B AND C. Majority gives 1 when 2 or more inputs are 1.'
+  - id: majority-is-any
+    name: 'Majority read as "any"'
+    front: 'What is wrong with this circuit? A 3-input majority circuit gives 1 when only A is 1.'
+    back: 'It is A OR B OR C. Majority needs 2 or more inputs at 1.'
+  - id: parity-inverted
+    name: 'Parity bit inverted'
+    front: 'What is wrong with this circuit? An even-parity bit P is 1 when all four inputs are 0.'
+    back: 'With no 1s the count is already even, so P must be 0. Remove the extra NOT.'
+
+  # L03
+  - id: mux-select-swapped
+    name: 'MUX select reversed'
+    front: 'What is wrong with this circuit? A 2:1 MUX sends B to OUT when S = 0.'
+    back: 'S = 0 selects A, and S = 1 selects B. Swap the two data inputs.'
+  - id: mux-ignores-select
+    name: 'MUX ignores the select line'
+    front: 'What is wrong with this circuit? A 2:1 MUX gives A OR B.'
+    back: 'It never uses S. OUT = (A AND NOT S) OR (B AND S).'
+  - id: mux-select-order
+    name: 'Select bits in the wrong order'
+    front: 'What is wrong with this circuit? A 4:1 MUX sends D2 to OUT when S1 S0 = 0 1.'
+    back: 'S1 is the high bit. S1 S0 = 0 1 is the number 1, so D1 must go to OUT.'
+  - id: demux-select-swapped
+    name: 'DEMUX select reversed'
+    front: 'What is wrong with this circuit? A 1:2 DEMUX sends IN to Y1 when S = 0.'
+    back: 'S = 0 selects Y0. Y0 = IN AND NOT S, and Y1 = IN AND S.'
+  - id: demux-copies
+    name: 'DEMUX copies to every output'
+    front: 'What is wrong with this circuit? A 1:2 DEMUX gives Y0 = IN and Y1 = IN.'
+    back: 'Only the selected output gets IN. The other output must give 0.'
+  - id: decoder-ignores-enable
+    name: 'Decoder ignores enable'
+    front: 'What is wrong with this circuit? A 2-to-4 decoder sets an output to 1 when EN = 0.'
+    back: 'When EN = 0 the decoder is off, so every output is 0. AND each output with EN.'
+  - id: decoder-bit-order
+    name: 'Decoder bits in the wrong order'
+    front: 'What is wrong with this circuit? A 2-to-4 decoder sets Y1 when A1 A0 = 1 0.'
+    back: 'A1 is the high bit, so A1 A0 = 1 0 is the number 2. Y2 must be 1.'
+  - id: decoder-halves-swapped
+    name: 'Decoder halves swapped'
+    front: 'What is wrong with this circuit? A 3-to-8 decoder sets Y4 when A2 A1 A0 = 0 0 0.'
+    back: 'A2 picks the half: A2 = 0 enables the decoder for Y0 to Y3. Swap the two enables.'
+  - id: encoder-bit-order
+    name: 'Encoder bits in the wrong order'
+    front: 'What is wrong with this circuit? A 4-to-2 encoder gives Y1 Y0 = 1 0 when D1 = 1.'
+    back: 'D1 is the number 1, which is 0 1 in binary. Y0 is the low bit.'
+  - id: encoder-no-priority
+    name: 'Encoder without priority'
+    front: 'What is wrong with this circuit? A priority encoder gives the number 3 when D2 and D1 are both 1.'
+    back: 'It ORs the numbers. The highest input wins: D2 has priority, so the number is 2.'
+  - id: valid-ignores-d0
+    name: 'Valid output ignores D0'
+    front: 'What is wrong with this circuit? A priority encoder gives V = 0 when only D0 is 1.'
+    back: 'V = 1 when any input is 1. D0 = 1 is the number 0, and it is valid.'
+  # L04
+  - id: msb-lsb-swapped
+    name: 'MSB and LSB swapped'
+    front: 'What is wrong with this circuit? It gives MSB = 1 when A = 1.'
+    back: 'Bit 0 is the LSB, with the value 1. Bit 7 is the MSB, with the value 128.'
+  - id: extension-at-wrong-end
+    name: 'Bits added at the wrong end'
+    front: 'What is wrong with this circuit? It extends the 4-bit 0001 to the 8-bit 0001 0000.'
+    back: 'The new bits go at the top. 0001 0000 is 16, not 1.'
+  - id: reversed-not-swapped
+    name: 'Bits reversed, not swapped'
+    front: 'What is wrong with this circuit? A nibble swap of 0000 0001 gives 1000 0000.'
+    back: 'It reverses all bits. A swap moves each nibble as a block: the answer is 0001 0000.'
+  - id: zero-not-sign-extension
+    name: 'Zero extension of a signed number'
+    front: 'What is wrong with this circuit? A sign extender changes 1111 (−1) to 0000 1111.'
+    back: '0000 1111 is +15. Copy the MSB into the new bits: −1 is 1111 1111.'
+  - id: sign-bit-is-lsb
+    name: 'LSB used as the sign'
+    front: 'What is wrong with this circuit? It says that +1 is negative.'
+    back: "The sign bit of a two's complement number is the MSB, not bit 0."
+  # L05
+  - id: sum-uses-or
+    name: 'OR for the sum'
+    front: 'What is wrong with this half adder? It gives S = 1 when A = 1 and B = 1.'
+    back: '1 + 1 = 10 in binary. The sum bit is 0, so S = A XOR B, not A OR B.'
+  - id: carry-in-ignored
+    name: 'Carry-in ignored'
+    front: 'What is wrong with this full adder? 1 + 0 + 1 gives COUT = 0.'
+    back: 'A carry also comes from CIN plus one input. COUT = (A AND B) OR (CIN AND (A XOR B)).'
+  - id: carry-not-chained
+    name: 'Carries not chained'
+    front: 'What is wrong with this adder? 0001 + 0001 gives 0000.'
+    back: 'The carry of each bit must go to the carry-in of the next bit.'
+  - id: plus-one-twice
+    name: 'Plus one twice'
+    front: 'What is wrong with this incrementer? It gives 2 when A = 0.'
+    back: 'B = 1 and a carry-in of 1 each add 1. Set B = 0.'
+  - id: sub-missing-plus-one
+    name: 'Subtraction without + 1'
+    front: 'What is wrong with this subtractor? 5 − 3 gives 1.'
+    back: 'NOT B is −B − 1. Set the carry-in to 1 when SUB = 1.'
+  - id: carry-as-overflow
+    name: 'Carry used as overflow'
+    front: 'What is wrong with this overflow flag? 100 + 100 gives V = 0.'
+    back: 'C is for unsigned numbers. 200 is −56 as a signed byte, so V must be 1.'
+  - id: signed-compared-unsigned
+    name: 'Signed numbers compared as unsigned'
+    front: 'What is wrong with this comparator? It says that −128 (0x80) is not less than 1.'
+    back: 'Signed less-than is N XOR V, not NOT C.'
+  # L06
+  - id: shift-wrong-way
+    name: 'Shift the wrong way'
+    front: 'What is wrong with this shift left? 0000 0001 gives 0000 0000.'
+    back: 'It shifts right. In a shift left, bit i goes to bit i + 1.'
+  - id: carry-wrong-end
+    name: 'Carry from the wrong end'
+    front: 'What is wrong with this shift right? 0000 0001 gives C = 0.'
+    back: 'A shift right pushes out bit 0, so C = bit 0.'
+  - id: asr-zero-fill
+    name: 'Arithmetic shift with a 0'
+    front: 'What is wrong with this arithmetic shift? −4 (1111 1100) gives 126.'
+    back: 'Bit 7 must keep the sign. Copy bit 7, so −4 gives −2 (1111 1110).'
+  - id: rotate-drops-bit
+    name: 'Rotate that drops a bit'
+    front: 'What is wrong with this rotate? 1000 0000 gives 0000 0000.'
+    back: 'A rotate puts bit 7 back into bit 0. The answer is 0000 0001.'
+  - id: op-bits-swapped
+    name: 'Op code bits swapped'
+    front: 'What is wrong with this logic unit? OP = 1 gives XOR, not OR.'
+    back: 'OP bit 0 must drive the first MUX level, and bit 1 the last. Here they are swapped.'
+  # L07
+  - id: latch-no-feedback
+    name: 'Latch with no feedback'
+    front: 'What is wrong with this latch? Q goes to 1 with S = 1, and back to 0 when S goes to 0.'
+    back: 'There is no loop. The output of each NAND must go back into the other NAND, so the circuit keeps Q.'
+  - id: latch-no-enable
+    name: 'Latch with no enable'
+    front: 'What is wrong with this D latch? Q changes when D changes, also when E = 0.'
+    back: 'E must close the latch. Use S = D AND E and R = (NOT D) AND E, so E = 0 holds Q.'
+  - id: latch-enable-one-side
+    name: 'Enable on one input only'
+    front: 'What is wrong with this D latch? With E = 0, D = 0 resets Q to 0.'
+    back: 'E must control both S and R. Use R = (NOT D) AND E, not R = NOT D.'
+  - id: latch-not-flip-flop
+    name: 'Latch in place of a flip-flop'
+    front: 'What is wrong with this flip-flop? While CLK = 1, Q follows D.'
+    back: 'One latch is open for all of CLK = 1. Use two latches: a master open at CLK = 0 and a slave open at CLK = 1.'
+  - id: falling-edge
+    name: 'Falling edge, not rising edge'
+    front: 'What is wrong with this flip-flop? Q changes when CLK goes from 1 to 0.'
+    back: 'The latches are swapped. The master must be open while CLK = 0, so the slave copies it at the rising edge.'
+  - id: load-clears
+    name: 'Load that clears'
+    front: 'What is wrong with this register bit? With LOAD = 0, Q becomes 0 at the next edge.'
+    back: 'D AND LOAD gives 0. With LOAD = 0, the flip-flop must take its own Q. Use a MUX.'
+  - id: latch-in-counter
+    name: 'Latch in a counter'
+    front: 'What is wrong with this toggle circuit? It oscillates while CLK = 1.'
+    back: 'A latch is open for all of CLK = 1, so NOT Q runs around the loop. A flip-flop takes it once per edge.'
+  - id: counter-bits-same
+    name: 'Counter bits flip together'
+    front: 'What is wrong with this 2-bit counter? It counts 00, 11, 00, 11.'
+    back: 'Bit 1 must flip only when bit 0 is 1. Use D1 = Q1 XOR Q0.'
+  # L08
+  - id: bits-reversed
+    name: 'Bits in reverse order'
+    front: 'What is wrong with this register? It loads 0x35 and shows 0xAC.'
+    back: 'Bit i of D goes to bit 7 − i of Q. Connect each bit to the same place.'
+  - id: sipo-wrong-end
+    name: 'Shift in the wrong direction'
+    front: 'What is wrong with this shift register? Bits 1, 0, 1, 1 come in and it shows 1101.'
+    back: 'SIN enters bit 3 and the bits move down. SIN must enter bit 0, and each bit moves up.'
+  - id: counter-ignores-enable
+    name: 'Counter with no enable'
+    front: 'What is wrong with this counter? It counts with EN = 0.'
+    back: 'The carry-in is always 1. Connect EN to the carry-in, so the counter adds EN.'
+  - id: sel-bits-swapped
+    name: 'Select bits swapped'
+    front: 'What is wrong with this bus? SEL = 1 puts C on the bus, not B.'
+    back: 'SEL bit 0 must pick inside each pair, and bit 1 must pick the pair.'
+  - id: reset-needs-load
+    name: 'Reset that does not load'
+    front: 'What is wrong with this PC? RST = 1 with INC = 0 does not make it 0.'
+    back: 'The register must load when RST = 1. Use LOAD = INC OR RST.'
+  - id: priority-swapped
+    name: 'Priority in the wrong order'
+    front: 'What is wrong with this PC? With LOAD = 1 and INC = 1, it counts instead of jumping.'
+    back: 'LOAD must select the MUX that picks D or PC + 1, so LOAD wins over INC.'
+  # L09
+  - id: gray-is-binary
+    name: 'Binary in place of Gray code'
+    front: 'What is wrong with this Gray counter? It goes 00, 01, 10, 11.'
+    back: 'That is binary. Gray code changes one bit at a time: 00, 01, 11, 10.'
+  - id: one-hot-no-hot
+    name: 'One-hot reset with no 1'
+    front: 'What is wrong with this one-hot ring? After reset, all outputs stay 0.'
+    back: 'Reset must set the bit of the reset state to 1. A ring of zeros has no state to move.'
+  - id: transition-order
+    name: 'Transitions in the wrong order'
+    front: 'What is wrong with this traffic light? It goes RED, YELLOW, GREEN.'
+    back: 'Each state must take the state before it in the diagram: GREEN after RED, YELLOW after GREEN.'
+  - id: detector-too-short
+    name: 'Pattern detector that checks too few bits'
+    front: 'What is wrong with this 101 detector? After reset, 0 then 1 gives Z = 1.'
+    back: 'Z checks only the last two bits. It must check all three: Z = q2 AND NOT q1 AND q0.'
+  # L10
+  - id: write-without-enable
+    name: 'Write with no write enable'
+    front: 'What is wrong with this RAM? Reading a byte with WE = 0 changes it.'
+    back: 'The decoder is always on. Connect WE to the EN input of the decoder.'
+  - id: read-ports-shared
+    name: 'Read ports share one address'
+    front: 'What is wrong with this register file? B always shows the same register as A.'
+    back: 'The second read port must select with RB, not RA.'
+  - id: write-all-blocks
+    name: 'Write to every block'
+    front: 'What is wrong with this 16-byte RAM? A write at address 4 changes address 0.'
+    back: 'WE must go only to the block that the high address bits select. Use a decoder.'
+  - id: map-range-wide
+    name: 'Address range too wide'
+    front: 'What is wrong with this memory map? Address 0xE0 selects I/O, not RAM.'
+    back: 'I/O starts at 0xF0: the top four bits must all be 1, not three.'
+  # L11
+  - id: alu-b-from-a
+    name: 'Both ALU inputs from one port'
+    front: 'What is wrong with this datapath? R2 ← R0 + R1 gives R0 + R0.'
+    back: 'alu.B must come from read port B of the register file, not from port A.'
+  - id: no-immediate-path
+    name: 'No path for the immediate value'
+    front: 'What is wrong with this datapath? No register ever gets a first value.'
+    back: 'Add a MUX in front of the write port, so ISEL = 1 writes IMM.'
+  - id: fetch-next-byte
+    name: 'Fetch from PC + 1'
+    front: 'What is wrong with this fetch unit? After reset, IR gets the second byte.'
+    back: 'The ROM address must be PC, not PC + 1. The PC moves on at the same edge.'
+  - id: wrong-op-code
+    name: 'Wrong op code'
+    front: 'What is wrong with this control word? R2 ← R0 + R1 gives R0 − R1.'
+    back: 'OP = 5 is SUB. ADD is OP = 4.'
+  - id: write-wrong-register
+    name: 'Write to the wrong register'
+    front: 'What is wrong with this control word? The sum lands in R0, not R2.'
+    back: 'WA selects the register that is written. Set WA = 2.'
+  - id: micro-steps-swapped
+    name: 'Micro-steps in the wrong order'
+    front: 'What is wrong with these two steps? R1 ← R1 + R3 runs before R3 ← 1.'
+    back: 'A step can only use a value that an earlier step wrote. Load R3 first.'
+  # L12
+  - id: mov-reads-rd
+    name: 'MOV reads the wrong register'
+    front: 'What is wrong with this decoder? MOV R1, R2 keeps R1.'
+    back: 'For MOV and NOT, read port A must read RS, not RD.'
+  - id: register-fields-swapped
+    name: 'Register fields swapped'
+    front: 'What is wrong with this decoder? The result goes into the source register.'
+    back: 'Bits 4–3 are RD and go to WA. Bits 2–1 are RS.'
+  - id: halt-any-step
+    name: 'HALT in a fetch step'
+    front: 'What is wrong with this control unit? It stops during a fetch.'
+    back: 'Gate HALT with T: only in an execute step is IR the instruction that runs now.'
+  - id: halt-does-not-stop
+    name: 'HALT does not stop'
+    front: 'What is wrong with this control unit? H = 1, but T still changes.'
+    back: 'H must hold T at 0: next T = NOR(RST, H, T).'
+  - id: encode-fields-swapped
+    name: 'Fields swapped in the encoding'
+    front: 'What is wrong with this byte for ADD R0, R1? It is 0x88.'
+    back: '0x88 is ADD R1, R0. RD goes in bits 4–3 and RS in bits 2–1: 0x82.'
+  - id: halt-is-not-zero
+    name: 'HALT is not byte 0'
+    front: 'What is wrong with this program? It ends with 0x00, and the CPU does not stop.'
+    back: 'In this ISA, 0x00 is AND R0, R0. HALT is opcode 7: 0xE0.'
+  - id: write-in-fetch
+    name: 'Write in a fetch step'
+    front: 'What is wrong with this CPU? ADD R0, R1 adds two times.'
+    back: 'Write the register file only when T = 1: dp.WE = dec.WE AND T.'
+  - id: pc-every-cycle
+    name: 'PC moves in every cycle'
+    front: 'What is wrong with this CPU? It skips every second instruction.'
+    back: 'Load PC and IR only in a fetch step: LOAD = RST OR NOR(T, H).'
+  # L13
+  - id: jz-jnz-swapped
+    name: 'JZ and JNZ swapped'
+    front: 'What is wrong with this branch unit? JZ jumps when the result is not zero.'
+    back: 'JZ jumps when Z = 1. JNZ jumps when Z = 0.'
+  - id: branch-wrong-flag
+    name: 'Branch reads the wrong flag'
+    front: 'What is wrong with this branch unit? JC jumps on a negative result.'
+    back: 'JC reads the carry flag C, not the negative flag N.'
+  - id: branch-inverted
+    name: 'Branch condition inverted'
+    front: 'What is wrong with this loop? It runs once and stops.'
+    back: 'The jump back must happen while the counter is not 0: JNZ, not JZ.'
+  - id: loop-target-wrong
+    name: 'Jump to the wrong address'
+    front: 'What is wrong with this loop? The CPU never stops.'
+    back: 'The jump goes to itself. It must go to the first instruction of the loop.'
+  - id: loop-test-at-end
+    name: 'Loop test at the end'
+    front: 'What is wrong with this loop? A count of 0 runs it 256 times.'
+    back: 'Test the counter at the top of the loop, before the body runs.'
+  - id: max-gives-min
+    name: 'Compare branch inverted'
+    front: 'What is wrong with this program? It stores the smaller number.'
+    back: 'After CMP R0, R1, JC jumps when R0 ≥ R1. JNC jumps when R0 < R1.'
+  - id: lost-last-value
+    name: 'Last value lost'
+    front: 'What is wrong with this Fibonacci program? 233 is missing.'
+    back: 'When b overflows, a still fits. Store a before HALT.'
+  - id: off-by-one-compare
+    name: 'Off by one in a compare'
+    front: 'What is wrong with this division? 20 / 4 gives 4 remainder 4.'
+    back: 'Subtract while a ≥ b, not while a > b: JNC after CMP a, b.'
+  # L14
+  - id: stack-grows-up
+    name: 'Stack grows the wrong way'
+    front: 'What is wrong with this stack pointer? PUSH makes SP larger.'
+    back: 'This stack grows down: PUSH subtracts 1 and POP adds 1.'
+  - id: sp-reset-zero
+    name: 'Stack starts at 0'
+    front: 'What is wrong with this stack pointer? The first PUSH writes at FF.'
+    back: 'RST must set SP = F0, the top of RAM, below the I/O ports.'
+  - id: pointer-not-moved
+    name: 'Pointer does not move'
+    front: 'What is wrong with this copy loop? Every byte lands at the same address.'
+    back: 'Add 1 to each pointer in each pass of the loop.'
+  - id: stack-not-balanced
+    name: 'PUSH without POP'
+    front: 'What is wrong with this program? SP is not F0 at HALT.'
+    back: 'Every PUSH needs its POP. Count them on each path through the code.'
+  - id: address-not-value
+    name: 'Address used as the value'
+    front: 'What is wrong with this array sum? It adds 81, 82, 83.'
+    back: 'Load the byte at the address (LD R3, [R1]), not the address itself.'
+  - id: caller-not-saved
+    name: 'Value lost across a call'
+    front: 'What is wrong with this program? The first product is lost.'
+    back: 'Save a value that you need after a CALL: PUSH it before and POP it after.'
+  - id: ret-wrong-address
+    name: 'RET with a value still on the stack'
+    front: 'What is wrong with this subroutine? RET jumps to a wrong address.'
+    back: 'POP everything the subroutine pushed before RET, so the return address is on top.'
+  # L15
+  - id: loop-runs-short
+    name: 'Loop runs one time too few'
+    front: 'What is wrong with this bit count? 0xFF gives 7.'
+    back: 'A byte has 8 bits: the loop must run 8 times.'
+  - id: counts-zeros
+    name: 'Counts the 0 bits'
+    front: 'What is wrong with this bit count? 0xFF gives 0.'
+    back: 'Skip the count when C = 0 (JNC), and count when C = 1.'
+  - id: counted-instructions
+    name: 'Addresses counted in instructions'
+    front: 'What is wrong with this symbol table? The label after two LDI lines is at 02.'
+    back: 'Addresses count bytes. Two LDI lines take 4 bytes, so the label is at 04.'
+  - id: disasm-fields-swapped
+    name: 'Registers swapped when you decode'
+    front: 'What is wrong? 41 was read as ADD R1, R0.'
+    back: 'Bits 3–2 are RD (written) and bits 1–0 are RS: 41 = ADD R0, R1.'
+  # L16
+  - id: segment-order-swapped
+    name: 'Segment bits in the wrong order'
+    front: 'What is wrong with this display decoder? The digits look mirrored.'
+    back: 'Bit 0 is bar a (the top) and bit 6 is bar g (the middle).'
+  - id: digit-looks-same
+    name: 'Two digits look the same'
+    front: 'What is wrong with this display decoder? B looks like 8.'
+    back: 'Show b and d in lower case, so that they differ from 8 and 0.'
+  - id: wrong-port
+    name: 'Wrong I/O address'
+    front: 'What is wrong with this program? The LEDs never change.'
+    back: 'The LEDs are at F1. F0 is the switch port, and F2 is the display.'
+  - id: no-busy-wait
+    name: 'No wait for the device'
+    front: 'What is wrong with this program? It shows the switches before the button is pressed.'
+    back: 'Read the switches in a loop until switch 7 is on (polling).'
+  - id: mask-missing
+    name: 'Mask missing'
+    front: 'What is wrong with this program? The display shows 87 in place of 07.'
+    back: 'AND the value with 0x7F to keep only switches 6 to 0.'
+  - id: no-change-detect
+    name: 'Same value shown again and again'
+    front: 'What is wrong with this program? The display gets 00 many times.'
+    back: 'Keep the last value and write the display only when the new value is different.'
+  - id: return-to-same-instruction
+    name: 'Return to the interrupted instruction'
+    front: 'What is wrong? After the ISR, the CPU returns to the ADD that already ran.'
+    back: 'The return address is the next instruction: the CPU ends the current one before the interrupt.'
+  # L17
+  - id: first-item-skipped
+    name: 'First item skipped'
+    front: 'What is wrong with this program? 200, 100, 50 gives 100.'
+    back: 'Start the pointer at the first item, 81.'
+  - id: time-from-instructions
+    name: 'Time from instructions, not cycles'
+    front: 'What is wrong? 77 instructions at 1 MHz gives 77 µs.'
+    back: 'Each instruction takes CPI cycles. Time = instructions × CPI × clock period.'
+  - id: sort-wrong-order
+    name: 'Sorted the wrong way'
+    front: 'What is wrong with this sort? The numbers go from large to small.'
+    back: 'Swap a pair only when the first byte is larger than the second.'
+  - id: one-pass-only
+    name: 'One pass is not enough'
+    front: 'What is wrong with this bubble sort? Only the largest number is in place.'
+    back: 'Repeat the pass: 8 items need 7 passes.'
+  - id: load-store-confused
+    name: 'Load-store confused'
+    front: 'What is wrong? "My CPU is not load-store."'
+    back: 'Load-store means only loads and stores use memory. Your ADD uses only registers, so it is load-store.'
+  # L18
+  - id: no-overlap
+    name: 'No overlap counted'
+    front: 'What is wrong? 5 instructions on a 5-stage pipeline take 25 cycles.'
+    back: 'In a pipeline the instructions overlap: n + 4 cycles, so 9.'
+  - id: hazard-type-confused
+    name: 'Hazard type confused'
+    front: 'What is wrong? A register that is not written yet is called a control hazard.'
+    back: 'Waiting for data is a data hazard. A control hazard comes from a jump.'
+  - id: forward-without-write
+    name: 'Forwarding with no write'
+    front: 'What is wrong with this forwarding unit? It forwards when EXWE = 0.'
+    back: 'Forward only when the instruction in EX writes a register: EXWE = 1.'
+  - id: compare-one-bit
+    name: 'Register numbers compared on one bit'
+    front: 'What is wrong with this forwarding unit? R1 and R3 match.'
+    back: 'Compare both bits of the register numbers.'
+  - id: one-bit-predictor
+    name: 'Predictor keeps one bit'
+    front: 'What is wrong with this predictor? One miss flips its guess.'
+    back: 'A 2-bit counter needs two misses in a row to change its guess.'
+  - id: counter-wraps
+    name: 'Counter wraps around'
+    front: 'What is wrong with this predictor? 3 + 1 gives 0.'
+    back: 'A saturating counter stays at 3 when it counts up, and at 0 when it counts down.'
+  - id: load-use-no-stall
+    name: 'Load-use without a stall'
+    front: 'What is wrong? The ADD after a load uses its data in the next cycle.'
+    back: 'Load data is ready at the end of MEM, so the next instruction waits one cycle.'
+  # L19
+  - id: index-offset-swapped
+    name: 'Index and offset swapped'
+    front: 'What is wrong? The index of 0x6B is given as 3.'
+    back: 'The offset is the lowest bits (1–0); the index is the next bits (3–2).'
+  - id: valid-bit-ignored
+    name: 'Valid bit ignored'
+    front: 'What is wrong with this cache? An empty line gives a hit.'
+    back: 'A hit needs the valid bit too: HIT = valid AND the tags match.'
+  - id: conflict-ignored
+    name: 'Conflict miss missed'
+    front: 'What is wrong? 0x10 is a hit after 0x20 used the same line.'
+    back: 'In a direct-mapped cache, 0x20 replaced 0x10: a conflict miss.'
+  - id: no-translation
+    name: 'Address not translated'
+    front: 'What is wrong? The physical address is the virtual address.'
+    back: 'Replace the page number with its frame from the page table; keep the offset.'
+  - id: miss-kind-confused
+    name: 'Miss kinds confused'
+    front: 'What is wrong? A 2-way cache of the same size is said to remove capacity misses.'
+    back: 'The same size gives the same capacity. More ways remove conflict misses.'
+  - id: amat-no-rates
+    name: 'AMAT without miss rates'
+    front: 'What is wrong? AMAT = 4 + 12 + 8 = 24 cycles.'
+    back: 'Weight each level by how often an access reaches it: AMAT = hit time + miss rate × miss penalty.'
+  - id: locality-ignored
+    name: 'Locality ignored'
+    front: 'What is wrong? "Column order is faster for a row-major array."'
+    back: 'Row order reads bytes next to each other, so it uses each cache line fully.'
+  # L20
+  - id: dep-one-source
+    name: 'One source register checked'
+    front: 'What is wrong with this dual-issue check? It misses a use of RD1 as RT2.'
+    back: 'Compare RD1 with both registers that I2 reads.'
+  - id: dep-without-write
+    name: 'Dependency with no write'
+    front: 'What is wrong with this dual-issue check? It stops I2 when I1 writes no register.'
+    back: 'Only a write makes a dependency: AND the compare with WE1.'
+  - id: false-dependency-as-true
+    name: 'False dependency taken as true'
+    front: 'What is wrong? I2 writes a register that I1 reads, and this is called RAW.'
+    back: 'That is WAR (write after read), a false dependency that renaming removes.'
+  - id: threads-counted-wrong
+    name: 'Threads counted on every core'
+    front: 'What is wrong? 6 P-cores with SMT and 8 E-cores give 28 logical processors.'
+    back: 'Only cores with SMT have 2 threads: 6 × 2 + 8 = 20.'
+  - id: smt-doubles-one-thread
+    name: 'SMT as two copies of one thread'
+    front: 'What is wrong? With SMT the slots used are counted as 2 × thread A.'
+    back: "Add the other thread's instructions, at most the issue width per cycle."
+  - id: one-channel-only
+    name: 'One memory channel counted'
+    front: 'What is wrong? 2 channels of DDR5-5600 give 44.8 GB/s.'
+    back: 'Each channel gives 44.8 GB/s; two channels give 89.6 GB/s.'
+  # L21
+  - id: partial-product-not-shifted
+    name: 'Partial products not shifted'
+    front: 'What is wrong with this multiplier? 3 × 2 gives 3.'
+    back: 'Shift A left by i for bit i of B before you add it.'
+  - id: partials-ored
+    name: 'Partial products ORed'
+    front: 'What is wrong with this multiplier? 3 × 3 gives 7.'
+    back: 'Add the partial products; OR loses the carries.'
+  - id: mac-no-accumulate
+    name: 'MAC does not accumulate'
+    front: 'What is wrong with this MAC? ACC shows only the last product.'
+    back: 'Feed ACC back into the adder: ACC = ACC + A × B.'
+  - id: mac-clear-ignored
+    name: 'CLR does not clear'
+    front: 'What is wrong with this MAC? CLR = 1 does not give 0.'
+    back: 'When CLR = 1, load 0 into the accumulator.'
+  - id: relu-missing
+    name: 'ReLU missing'
+    front: 'What is wrong with this neuron? A negative sum is stored as F6.'
+    back: 'ReLU turns a negative sum into 0: test N, and store 0 when it is 1.'
+  - id: bits-as-bytes
+    name: 'Bits counted as bytes'
+    front: 'What is wrong? 8 FP32 weights take 8 bytes.'
+    back: 'FP32 is 32 bits = 4 bytes per weight: 32 bytes.'
+  - id: bytes-per-parameter
+    name: 'Wrong bytes per parameter'
+    front: 'What is wrong? 7 billion FP16 parameters take 7 GB.'
+    back: 'FP16 is 2 bytes per parameter: 14 GB.'
+  - id: matmul-n-squared
+    name: 'n² in place of n³'
+    front: 'What is wrong? A 1000 × 1000 matrix product needs 10⁶ MACs.'
+    back: 'Each of the 10⁶ results needs 1000 MACs: 10⁹.'
+  - id: voltage-not-squared
+    name: 'Voltage not squared'
+    front: 'What is wrong? 0.8 V and 3/4 of the clock give 0.6 of the power.'
+    back: 'Power scales with V²: 0.64 × 0.75 = 0.48.'
+  # L22
+  - id: mux-sides-swapped
+    name: 'MUX sides swapped'
+    front: 'What is wrong? y = op ? a + b : a & b gives a & b when op = 1.'
+    back: 'cond ? x : y gives x when cond is 1.'
+  - id: float-added-as-integers
+    name: 'Floats added as integers'
+    front: 'What is wrong? 0x48 + 0x20 as floats gives 0x68.'
+    back: 'Align the exponents, add the mantissas, then normalize.'
+  - id: hit-miss-time-confused
+    name: 'Hit and miss times confused'
+    front: 'What is wrong? "A fast read is a cache miss."'
+    back: 'A hit is fast; a miss goes to RAM and is slow.'
+  - id: mode-switch-skipped
+    name: 'Mode switch skipped'
+    front: 'What is wrong? The kernel runs before the CPU leaves user mode.'
+    back: 'SYSCALL switches to kernel mode first; then the kernel code runs.'
+  - id: review-assumed-spec
+    name: 'Review assumed the spec'
+    front: 'What is wrong? The prediction for the AI code starts at 0.'
+    back: 'Predict what the code does, not what the spec says: this reset sets 1.'
+  # L00
+  - id: series-as-parallel
+    name: 'Series read as parallel'
+    front: 'What is wrong? In series, the lamp lights with A = 0 and B = 1.'
+    back: 'In series the current passes both switches: an open A stops it.'
+  - id: off-by-one-range
+    name: 'Count of patterns used as the largest value'
+    front: 'What is wrong? The largest 4-bit value is called 16.'
+    back: '4 bits give 16 patterns, 0 to 15: the largest is 15.'
+  - id: pmos-nmos-confused
+    name: 'pMOS and nMOS confused'
+    front: 'What is wrong? A CMOS NAND gives 1 for A = 1, B = 1.'
+    back: 'pMOS closes on 0 and nMOS on 1: with both inputs 1, OUT goes to ground.'
+  # Architect side quests
+  - id: lookahead-missing-cin
+    name: 'Lookahead without CIN'
+    front: 'What is wrong? A carry-lookahead adder gives 0001 + 0000 + CIN 1 = 0001.'
+    back: 'Each carry formula needs a last term: all propagate signals below it AND CIN.'
+  - id: pushed-current-pc
+    name: 'Interrupted instruction pushed'
+    front: 'What is wrong? An IRQ comes during the instruction at 0x20, and the CPU pushes 0x20.'
+    back: 'The CPU ends that instruction first and pushes the next address. Otherwise the instruction runs two times.'
+  - id: missed-ripple-carry
+    name: 'Missed carry path'
+    front: 'What is wrong? A test plan says only 2 + 2 checks the carry from bit 1 to bit 2.'
+    back: '15 + 1 sends a carry through every bit, so it checks that carry too.'
+  - id: read-not-registered
+    name: 'Clocked read not registered'
+    front: 'What is wrong? A clocked RAM shows a new byte in the same cycle as its address.'
+    back: 'A clocked RAM holds the read byte in a register: the data comes after the next edge.'
+  - id: store-buffer-ignored
+    name: 'Store buffer ignored'
+    front: 'What is wrong? "Under TSO, two cores that each store and then load can never both read 0."'
+    back: 'Each store can wait in its store buffer while both loads read the old values.'
+  - id: oldest-store-forwarded
+    name: 'Oldest store forwarded'
+    front: 'What is wrong? Two older stores write 0x40, and a load of 0x40 gets the value of the first one.'
+    back: 'A load must get the value of the newest older store to its address.'
+  - id: load-passed-store
+    name: 'Load passed a store to its address'
+    front: 'What is wrong? A load runs before an older store to the same address and keeps the old value.'
+    back: 'The core must check the store address and run the load again when they match.'
+  - id: btb-tag-ignored
+    name: 'BTB address not checked'
+    front: 'What is wrong? Fetch of 0x35 takes the target of the branch at 0x31, because both use index 1.'
+    back: 'The index only finds the entry. The stored branch address must match too, or it is a miss.'
+  - id: tlb-eviction-missed
+    name: 'TLB eviction missed'
+    front: 'What is wrong? A 2-entry TLB is said to still hold a page after two other pages were used.'
+    back: 'A full TLB drops the entry used least recently when a new page comes in.'
+  - id: retired-past-exception
+    name: 'Retired after a fault'
+    front: 'What is wrong? An instruction after a faulting store retires before the handler runs.'
+    back: 'Younger instructions never retire past a fault: the core throws them away.'

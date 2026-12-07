@@ -1,0 +1,84 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "SHL-right",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    },
+    {
+      "name": "C",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "sa",
+      "type": "SPLIT",
+      "width": 8
+    },
+    {
+      "id": "m",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "z",
+      "type": "CONST",
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sa.in"
+    },
+    {
+      "from": "sa.o1",
+      "to": "m.i0"
+    },
+    {
+      "from": "sa.o2",
+      "to": "m.i1"
+    },
+    {
+      "from": "sa.o3",
+      "to": "m.i2"
+    },
+    {
+      "from": "sa.o4",
+      "to": "m.i3"
+    },
+    {
+      "from": "sa.o5",
+      "to": "m.i4"
+    },
+    {
+      "from": "sa.o6",
+      "to": "m.i5"
+    },
+    {
+      "from": "sa.o7",
+      "to": "m.i6"
+    },
+    {
+      "from": "z.out",
+      "to": "m.i7"
+    },
+    {
+      "from": "m.out",
+      "to": "OUT"
+    },
+    {
+      "from": "sa.o0",
+      "to": "C"
+    }
+  ]
+}

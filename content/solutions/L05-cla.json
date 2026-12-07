@@ -1,0 +1,1256 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "CLA4",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 4
+    },
+    {
+      "name": "B",
+      "width": 4
+    },
+    {
+      "name": "CIN",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "S",
+      "width": 4
+    },
+    {
+      "name": "COUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "sa",
+      "type": "SPLIT",
+      "width": 4
+    },
+    {
+      "id": "sb",
+      "type": "SPLIT",
+      "width": 4
+    },
+    {
+      "id": "ms",
+      "type": "MERGE",
+      "width": 4
+    },
+    {
+      "id": "n0",
+      "type": "NAND"
+    },
+    {
+      "id": "n1",
+      "type": "NAND"
+    },
+    {
+      "id": "n2",
+      "type": "NAND"
+    },
+    {
+      "id": "n3",
+      "type": "NAND"
+    },
+    {
+      "id": "n4",
+      "type": "NAND"
+    },
+    {
+      "id": "n5",
+      "type": "NAND"
+    },
+    {
+      "id": "n6",
+      "type": "NAND"
+    },
+    {
+      "id": "n7",
+      "type": "NAND"
+    },
+    {
+      "id": "n8",
+      "type": "NAND"
+    },
+    {
+      "id": "n9",
+      "type": "NAND"
+    },
+    {
+      "id": "n10",
+      "type": "NAND"
+    },
+    {
+      "id": "n11",
+      "type": "NAND"
+    },
+    {
+      "id": "n12",
+      "type": "NAND"
+    },
+    {
+      "id": "n13",
+      "type": "NAND"
+    },
+    {
+      "id": "n14",
+      "type": "NAND"
+    },
+    {
+      "id": "n15",
+      "type": "NAND"
+    },
+    {
+      "id": "n16",
+      "type": "NAND"
+    },
+    {
+      "id": "n17",
+      "type": "NAND"
+    },
+    {
+      "id": "n18",
+      "type": "NAND"
+    },
+    {
+      "id": "n19",
+      "type": "NAND"
+    },
+    {
+      "id": "n20",
+      "type": "NAND"
+    },
+    {
+      "id": "n21",
+      "type": "NAND"
+    },
+    {
+      "id": "n22",
+      "type": "NAND"
+    },
+    {
+      "id": "n23",
+      "type": "NAND"
+    },
+    {
+      "id": "n24",
+      "type": "NAND"
+    },
+    {
+      "id": "n25",
+      "type": "NAND"
+    },
+    {
+      "id": "n26",
+      "type": "NAND"
+    },
+    {
+      "id": "n27",
+      "type": "NAND"
+    },
+    {
+      "id": "n28",
+      "type": "NAND"
+    },
+    {
+      "id": "n29",
+      "type": "NAND"
+    },
+    {
+      "id": "n30",
+      "type": "NAND"
+    },
+    {
+      "id": "n31",
+      "type": "NAND"
+    },
+    {
+      "id": "n32",
+      "type": "NAND"
+    },
+    {
+      "id": "n33",
+      "type": "NAND"
+    },
+    {
+      "id": "n34",
+      "type": "NAND"
+    },
+    {
+      "id": "n35",
+      "type": "NAND"
+    },
+    {
+      "id": "n36",
+      "type": "NAND"
+    },
+    {
+      "id": "n37",
+      "type": "NAND"
+    },
+    {
+      "id": "n38",
+      "type": "NAND"
+    },
+    {
+      "id": "n39",
+      "type": "NAND"
+    },
+    {
+      "id": "n40",
+      "type": "NAND"
+    },
+    {
+      "id": "n41",
+      "type": "NAND"
+    },
+    {
+      "id": "n42",
+      "type": "NAND"
+    },
+    {
+      "id": "n43",
+      "type": "NAND"
+    },
+    {
+      "id": "n44",
+      "type": "NAND"
+    },
+    {
+      "id": "n45",
+      "type": "NAND"
+    },
+    {
+      "id": "n46",
+      "type": "NAND"
+    },
+    {
+      "id": "n47",
+      "type": "NAND"
+    },
+    {
+      "id": "n48",
+      "type": "NAND"
+    },
+    {
+      "id": "n49",
+      "type": "NAND"
+    },
+    {
+      "id": "n50",
+      "type": "NAND"
+    },
+    {
+      "id": "n51",
+      "type": "NAND"
+    },
+    {
+      "id": "n52",
+      "type": "NAND"
+    },
+    {
+      "id": "n53",
+      "type": "NAND"
+    },
+    {
+      "id": "n54",
+      "type": "NAND"
+    },
+    {
+      "id": "n55",
+      "type": "NAND"
+    },
+    {
+      "id": "n56",
+      "type": "NAND"
+    },
+    {
+      "id": "n57",
+      "type": "NAND"
+    },
+    {
+      "id": "n58",
+      "type": "NAND"
+    },
+    {
+      "id": "n59",
+      "type": "NAND"
+    },
+    {
+      "id": "n60",
+      "type": "NAND"
+    },
+    {
+      "id": "n61",
+      "type": "NAND"
+    },
+    {
+      "id": "n62",
+      "type": "NAND"
+    },
+    {
+      "id": "n63",
+      "type": "NAND"
+    },
+    {
+      "id": "n64",
+      "type": "NAND"
+    },
+    {
+      "id": "n65",
+      "type": "NAND"
+    },
+    {
+      "id": "n66",
+      "type": "NAND"
+    },
+    {
+      "id": "n67",
+      "type": "NAND"
+    },
+    {
+      "id": "n68",
+      "type": "NAND"
+    },
+    {
+      "id": "n69",
+      "type": "NAND"
+    },
+    {
+      "id": "n70",
+      "type": "NAND"
+    },
+    {
+      "id": "n71",
+      "type": "NAND"
+    },
+    {
+      "id": "n72",
+      "type": "NAND"
+    },
+    {
+      "id": "n73",
+      "type": "NAND"
+    },
+    {
+      "id": "n74",
+      "type": "NAND"
+    },
+    {
+      "id": "n75",
+      "type": "NAND"
+    },
+    {
+      "id": "n76",
+      "type": "NAND"
+    },
+    {
+      "id": "n77",
+      "type": "NAND"
+    },
+    {
+      "id": "n78",
+      "type": "NAND"
+    },
+    {
+      "id": "n79",
+      "type": "NAND"
+    },
+    {
+      "id": "n80",
+      "type": "NAND"
+    },
+    {
+      "id": "n81",
+      "type": "NAND"
+    },
+    {
+      "id": "n82",
+      "type": "NAND"
+    },
+    {
+      "id": "n83",
+      "type": "NAND"
+    },
+    {
+      "id": "n84",
+      "type": "NAND"
+    },
+    {
+      "id": "n85",
+      "type": "NAND"
+    },
+    {
+      "id": "n86",
+      "type": "NAND"
+    },
+    {
+      "id": "n87",
+      "type": "NAND"
+    },
+    {
+      "id": "n88",
+      "type": "NAND"
+    },
+    {
+      "id": "n89",
+      "type": "NAND"
+    },
+    {
+      "id": "n90",
+      "type": "NAND"
+    },
+    {
+      "id": "n91",
+      "type": "NAND"
+    },
+    {
+      "id": "n92",
+      "type": "NAND"
+    },
+    {
+      "id": "n93",
+      "type": "NAND"
+    },
+    {
+      "id": "n94",
+      "type": "NAND"
+    },
+    {
+      "id": "n95",
+      "type": "NAND"
+    },
+    {
+      "id": "n96",
+      "type": "NAND"
+    },
+    {
+      "id": "n97",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sa.in"
+    },
+    {
+      "from": "B",
+      "to": "sb.in"
+    },
+    {
+      "from": "ms.out",
+      "to": "S"
+    },
+    {
+      "from": "sa.o0",
+      "to": "n0.a"
+    },
+    {
+      "from": "sb.o0",
+      "to": "n0.b"
+    },
+    {
+      "from": "sa.o1",
+      "to": "n1.a"
+    },
+    {
+      "from": "sb.o1",
+      "to": "n1.b"
+    },
+    {
+      "from": "sa.o2",
+      "to": "n2.a"
+    },
+    {
+      "from": "sb.o2",
+      "to": "n2.b"
+    },
+    {
+      "from": "sa.o3",
+      "to": "n3.a"
+    },
+    {
+      "from": "sb.o3",
+      "to": "n3.b"
+    },
+    {
+      "from": "n0.out",
+      "to": "n4.a"
+    },
+    {
+      "from": "n0.out",
+      "to": "n4.b"
+    },
+    {
+      "from": "n1.out",
+      "to": "n5.a"
+    },
+    {
+      "from": "n1.out",
+      "to": "n5.b"
+    },
+    {
+      "from": "n2.out",
+      "to": "n6.a"
+    },
+    {
+      "from": "n2.out",
+      "to": "n6.b"
+    },
+    {
+      "from": "n3.out",
+      "to": "n7.a"
+    },
+    {
+      "from": "n3.out",
+      "to": "n7.b"
+    },
+    {
+      "from": "sa.o0",
+      "to": "n8.a"
+    },
+    {
+      "from": "sa.o0",
+      "to": "n8.b"
+    },
+    {
+      "from": "sb.o0",
+      "to": "n9.a"
+    },
+    {
+      "from": "sb.o0",
+      "to": "n9.b"
+    },
+    {
+      "from": "n8.out",
+      "to": "n10.a"
+    },
+    {
+      "from": "n9.out",
+      "to": "n10.b"
+    },
+    {
+      "from": "sa.o1",
+      "to": "n11.a"
+    },
+    {
+      "from": "sa.o1",
+      "to": "n11.b"
+    },
+    {
+      "from": "sb.o1",
+      "to": "n12.a"
+    },
+    {
+      "from": "sb.o1",
+      "to": "n12.b"
+    },
+    {
+      "from": "n11.out",
+      "to": "n13.a"
+    },
+    {
+      "from": "n12.out",
+      "to": "n13.b"
+    },
+    {
+      "from": "sa.o2",
+      "to": "n14.a"
+    },
+    {
+      "from": "sa.o2",
+      "to": "n14.b"
+    },
+    {
+      "from": "sb.o2",
+      "to": "n15.a"
+    },
+    {
+      "from": "sb.o2",
+      "to": "n15.b"
+    },
+    {
+      "from": "n14.out",
+      "to": "n16.a"
+    },
+    {
+      "from": "n15.out",
+      "to": "n16.b"
+    },
+    {
+      "from": "sa.o3",
+      "to": "n17.a"
+    },
+    {
+      "from": "sa.o3",
+      "to": "n17.b"
+    },
+    {
+      "from": "sb.o3",
+      "to": "n18.a"
+    },
+    {
+      "from": "sb.o3",
+      "to": "n18.b"
+    },
+    {
+      "from": "n17.out",
+      "to": "n19.a"
+    },
+    {
+      "from": "n18.out",
+      "to": "n19.b"
+    },
+    {
+      "from": "sa.o0",
+      "to": "n20.a"
+    },
+    {
+      "from": "sb.o0",
+      "to": "n20.b"
+    },
+    {
+      "from": "sa.o0",
+      "to": "n21.a"
+    },
+    {
+      "from": "n20.out",
+      "to": "n21.b"
+    },
+    {
+      "from": "sb.o0",
+      "to": "n22.a"
+    },
+    {
+      "from": "n20.out",
+      "to": "n22.b"
+    },
+    {
+      "from": "n21.out",
+      "to": "n23.a"
+    },
+    {
+      "from": "n22.out",
+      "to": "n23.b"
+    },
+    {
+      "from": "sa.o1",
+      "to": "n24.a"
+    },
+    {
+      "from": "sb.o1",
+      "to": "n24.b"
+    },
+    {
+      "from": "sa.o1",
+      "to": "n25.a"
+    },
+    {
+      "from": "n24.out",
+      "to": "n25.b"
+    },
+    {
+      "from": "sb.o1",
+      "to": "n26.a"
+    },
+    {
+      "from": "n24.out",
+      "to": "n26.b"
+    },
+    {
+      "from": "n25.out",
+      "to": "n27.a"
+    },
+    {
+      "from": "n26.out",
+      "to": "n27.b"
+    },
+    {
+      "from": "sa.o2",
+      "to": "n28.a"
+    },
+    {
+      "from": "sb.o2",
+      "to": "n28.b"
+    },
+    {
+      "from": "sa.o2",
+      "to": "n29.a"
+    },
+    {
+      "from": "n28.out",
+      "to": "n29.b"
+    },
+    {
+      "from": "sb.o2",
+      "to": "n30.a"
+    },
+    {
+      "from": "n28.out",
+      "to": "n30.b"
+    },
+    {
+      "from": "n29.out",
+      "to": "n31.a"
+    },
+    {
+      "from": "n30.out",
+      "to": "n31.b"
+    },
+    {
+      "from": "sa.o3",
+      "to": "n32.a"
+    },
+    {
+      "from": "sb.o3",
+      "to": "n32.b"
+    },
+    {
+      "from": "sa.o3",
+      "to": "n33.a"
+    },
+    {
+      "from": "n32.out",
+      "to": "n33.b"
+    },
+    {
+      "from": "sb.o3",
+      "to": "n34.a"
+    },
+    {
+      "from": "n32.out",
+      "to": "n34.b"
+    },
+    {
+      "from": "n33.out",
+      "to": "n35.a"
+    },
+    {
+      "from": "n34.out",
+      "to": "n35.b"
+    },
+    {
+      "from": "n10.out",
+      "to": "n36.a"
+    },
+    {
+      "from": "CIN",
+      "to": "n36.b"
+    },
+    {
+      "from": "n0.out",
+      "to": "n37.a"
+    },
+    {
+      "from": "n36.out",
+      "to": "n37.b"
+    },
+    {
+      "from": "n13.out",
+      "to": "n38.a"
+    },
+    {
+      "from": "n4.out",
+      "to": "n38.b"
+    },
+    {
+      "from": "n13.out",
+      "to": "n39.a"
+    },
+    {
+      "from": "n10.out",
+      "to": "n39.b"
+    },
+    {
+      "from": "n39.out",
+      "to": "n40.a"
+    },
+    {
+      "from": "n39.out",
+      "to": "n40.b"
+    },
+    {
+      "from": "n40.out",
+      "to": "n41.a"
+    },
+    {
+      "from": "CIN",
+      "to": "n41.b"
+    },
+    {
+      "from": "n1.out",
+      "to": "n42.a"
+    },
+    {
+      "from": "n38.out",
+      "to": "n42.b"
+    },
+    {
+      "from": "n42.out",
+      "to": "n43.a"
+    },
+    {
+      "from": "n42.out",
+      "to": "n43.b"
+    },
+    {
+      "from": "n43.out",
+      "to": "n44.a"
+    },
+    {
+      "from": "n41.out",
+      "to": "n44.b"
+    },
+    {
+      "from": "n16.out",
+      "to": "n45.a"
+    },
+    {
+      "from": "n5.out",
+      "to": "n45.b"
+    },
+    {
+      "from": "n16.out",
+      "to": "n46.a"
+    },
+    {
+      "from": "n13.out",
+      "to": "n46.b"
+    },
+    {
+      "from": "n46.out",
+      "to": "n47.a"
+    },
+    {
+      "from": "n46.out",
+      "to": "n47.b"
+    },
+    {
+      "from": "n47.out",
+      "to": "n48.a"
+    },
+    {
+      "from": "n4.out",
+      "to": "n48.b"
+    },
+    {
+      "from": "n16.out",
+      "to": "n49.a"
+    },
+    {
+      "from": "n13.out",
+      "to": "n49.b"
+    },
+    {
+      "from": "n49.out",
+      "to": "n50.a"
+    },
+    {
+      "from": "n49.out",
+      "to": "n50.b"
+    },
+    {
+      "from": "n10.out",
+      "to": "n51.a"
+    },
+    {
+      "from": "CIN",
+      "to": "n51.b"
+    },
+    {
+      "from": "n51.out",
+      "to": "n52.a"
+    },
+    {
+      "from": "n51.out",
+      "to": "n52.b"
+    },
+    {
+      "from": "n50.out",
+      "to": "n53.a"
+    },
+    {
+      "from": "n52.out",
+      "to": "n53.b"
+    },
+    {
+      "from": "n2.out",
+      "to": "n54.a"
+    },
+    {
+      "from": "n45.out",
+      "to": "n54.b"
+    },
+    {
+      "from": "n54.out",
+      "to": "n55.a"
+    },
+    {
+      "from": "n54.out",
+      "to": "n55.b"
+    },
+    {
+      "from": "n48.out",
+      "to": "n56.a"
+    },
+    {
+      "from": "n53.out",
+      "to": "n56.b"
+    },
+    {
+      "from": "n56.out",
+      "to": "n57.a"
+    },
+    {
+      "from": "n56.out",
+      "to": "n57.b"
+    },
+    {
+      "from": "n55.out",
+      "to": "n58.a"
+    },
+    {
+      "from": "n57.out",
+      "to": "n58.b"
+    },
+    {
+      "from": "n19.out",
+      "to": "n59.a"
+    },
+    {
+      "from": "n6.out",
+      "to": "n59.b"
+    },
+    {
+      "from": "n19.out",
+      "to": "n60.a"
+    },
+    {
+      "from": "n16.out",
+      "to": "n60.b"
+    },
+    {
+      "from": "n60.out",
+      "to": "n61.a"
+    },
+    {
+      "from": "n60.out",
+      "to": "n61.b"
+    },
+    {
+      "from": "n61.out",
+      "to": "n62.a"
+    },
+    {
+      "from": "n5.out",
+      "to": "n62.b"
+    },
+    {
+      "from": "n19.out",
+      "to": "n63.a"
+    },
+    {
+      "from": "n16.out",
+      "to": "n63.b"
+    },
+    {
+      "from": "n63.out",
+      "to": "n64.a"
+    },
+    {
+      "from": "n63.out",
+      "to": "n64.b"
+    },
+    {
+      "from": "n13.out",
+      "to": "n65.a"
+    },
+    {
+      "from": "n4.out",
+      "to": "n65.b"
+    },
+    {
+      "from": "n65.out",
+      "to": "n66.a"
+    },
+    {
+      "from": "n65.out",
+      "to": "n66.b"
+    },
+    {
+      "from": "n64.out",
+      "to": "n67.a"
+    },
+    {
+      "from": "n66.out",
+      "to": "n67.b"
+    },
+    {
+      "from": "n19.out",
+      "to": "n68.a"
+    },
+    {
+      "from": "n16.out",
+      "to": "n68.b"
+    },
+    {
+      "from": "n68.out",
+      "to": "n69.a"
+    },
+    {
+      "from": "n68.out",
+      "to": "n69.b"
+    },
+    {
+      "from": "n69.out",
+      "to": "n70.a"
+    },
+    {
+      "from": "n13.out",
+      "to": "n70.b"
+    },
+    {
+      "from": "n70.out",
+      "to": "n71.a"
+    },
+    {
+      "from": "n70.out",
+      "to": "n71.b"
+    },
+    {
+      "from": "n10.out",
+      "to": "n72.a"
+    },
+    {
+      "from": "CIN",
+      "to": "n72.b"
+    },
+    {
+      "from": "n72.out",
+      "to": "n73.a"
+    },
+    {
+      "from": "n72.out",
+      "to": "n73.b"
+    },
+    {
+      "from": "n71.out",
+      "to": "n74.a"
+    },
+    {
+      "from": "n73.out",
+      "to": "n74.b"
+    },
+    {
+      "from": "n3.out",
+      "to": "n75.a"
+    },
+    {
+      "from": "n59.out",
+      "to": "n75.b"
+    },
+    {
+      "from": "n75.out",
+      "to": "n76.a"
+    },
+    {
+      "from": "n75.out",
+      "to": "n76.b"
+    },
+    {
+      "from": "n76.out",
+      "to": "n77.a"
+    },
+    {
+      "from": "n62.out",
+      "to": "n77.b"
+    },
+    {
+      "from": "n77.out",
+      "to": "n78.a"
+    },
+    {
+      "from": "n77.out",
+      "to": "n78.b"
+    },
+    {
+      "from": "n67.out",
+      "to": "n79.a"
+    },
+    {
+      "from": "n74.out",
+      "to": "n79.b"
+    },
+    {
+      "from": "n79.out",
+      "to": "n80.a"
+    },
+    {
+      "from": "n79.out",
+      "to": "n80.b"
+    },
+    {
+      "from": "n78.out",
+      "to": "n81.a"
+    },
+    {
+      "from": "n80.out",
+      "to": "n81.b"
+    },
+    {
+      "from": "n23.out",
+      "to": "n82.a"
+    },
+    {
+      "from": "CIN",
+      "to": "n82.b"
+    },
+    {
+      "from": "n23.out",
+      "to": "n83.a"
+    },
+    {
+      "from": "n82.out",
+      "to": "n83.b"
+    },
+    {
+      "from": "CIN",
+      "to": "n84.a"
+    },
+    {
+      "from": "n82.out",
+      "to": "n84.b"
+    },
+    {
+      "from": "n83.out",
+      "to": "n85.a"
+    },
+    {
+      "from": "n84.out",
+      "to": "n85.b"
+    },
+    {
+      "from": "n85.out",
+      "to": "ms.i0"
+    },
+    {
+      "from": "n27.out",
+      "to": "n86.a"
+    },
+    {
+      "from": "n37.out",
+      "to": "n86.b"
+    },
+    {
+      "from": "n27.out",
+      "to": "n87.a"
+    },
+    {
+      "from": "n86.out",
+      "to": "n87.b"
+    },
+    {
+      "from": "n37.out",
+      "to": "n88.a"
+    },
+    {
+      "from": "n86.out",
+      "to": "n88.b"
+    },
+    {
+      "from": "n87.out",
+      "to": "n89.a"
+    },
+    {
+      "from": "n88.out",
+      "to": "n89.b"
+    },
+    {
+      "from": "n89.out",
+      "to": "ms.i1"
+    },
+    {
+      "from": "n31.out",
+      "to": "n90.a"
+    },
+    {
+      "from": "n44.out",
+      "to": "n90.b"
+    },
+    {
+      "from": "n31.out",
+      "to": "n91.a"
+    },
+    {
+      "from": "n90.out",
+      "to": "n91.b"
+    },
+    {
+      "from": "n44.out",
+      "to": "n92.a"
+    },
+    {
+      "from": "n90.out",
+      "to": "n92.b"
+    },
+    {
+      "from": "n91.out",
+      "to": "n93.a"
+    },
+    {
+      "from": "n92.out",
+      "to": "n93.b"
+    },
+    {
+      "from": "n93.out",
+      "to": "ms.i2"
+    },
+    {
+      "from": "n35.out",
+      "to": "n94.a"
+    },
+    {
+      "from": "n58.out",
+      "to": "n94.b"
+    },
+    {
+      "from": "n35.out",
+      "to": "n95.a"
+    },
+    {
+      "from": "n94.out",
+      "to": "n95.b"
+    },
+    {
+      "from": "n58.out",
+      "to": "n96.a"
+    },
+    {
+      "from": "n94.out",
+      "to": "n96.b"
+    },
+    {
+      "from": "n95.out",
+      "to": "n97.a"
+    },
+    {
+      "from": "n96.out",
+      "to": "n97.b"
+    },
+    {
+      "from": "n97.out",
+      "to": "ms.i3"
+    },
+    {
+      "from": "n81.out",
+      "to": "COUT"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+id: L07-dffe
+content_version: 8
+world: 3
+level: L07
+type: build
+title: Flip-flop with load
+brief: >-
+  Add a LOAD input to your flip-flop. At a rising edge of CLK, Q takes D when LOAD = 1, and keeps
+  its value when LOAD = 0. Each test row is one clock cycle. Use **Tick CLK** (K) to try it.
+concepts: [flip-flop, enable, mux]
+terms: [clock period, frequency, hertz, duty cycle]
+requires: [L07-dff]
+allowed_parts: [NAND, NOT, AND, OR, MUX, DFF]
+pins:
+  inputs: [{ name: D, width: 1 }, { name: LOAD, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: Q, width: 1 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { D: 1, LOAD: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, LOAD: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, LOAD: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, LOAD: 1 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, LOAD: 0 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, LOAD: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, LOAD: 0 }, expected: { Q: 1 } }
+stars: { gates: [16, 14, 13] }
+hints:
+  - { cost: 0, text: 'With LOAD = 0, the flip-flop must take its own Q again at the edge.' }
+  - { cost: 5, text: 'A MUX picks between Q and D. LOAD is its select line.' }
+  - {
+      cost: 10,
+      text: 'mx.A from f.Q, mx.B from D, mx.S from LOAD. mx.OUT goes to f.D. CLK goes to f.CLK.',
+    }
+unlocks_part: DFFE
+misconceptions:
+  - match: { circuit_equals: wrong/L07-dffe-and.json }
+    hint: 'Load a 1, then set LOAD = 0 for one cycle. Q must stay 1. What does your circuit feed into D?'
+    error_type: load-clears
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L07-dffe.json
+  steps:
+    - 'Add a MUX chip mx and a DFF chip f.'
+    - 'Connect f.Q to mx.A, D to mx.B and LOAD to mx.S. Connect mx.OUT to f.D.'
+    - 'Connect CLK to f.CLK and f.Q to Q.'
+  why: 'At each edge the flip-flop takes the MUX output: D when LOAD = 1, its own Q when LOAD = 0.'
+  gate_count_note: '13 NANDs: a 4-NAND MUX and a 9-NAND flip-flop.'
+  wrong_answers:
+    - {
+        circuit: wrong/L07-dffe-and.json,
+        why_wrong: 'D AND LOAD gives 0 when LOAD = 0, so the flip-flop clears instead of holding.',
+      }
+why_it_works: 'The feedback from Q through the MUX keeps the bit on every clock edge until LOAD = 1.'
+real_world: 'A CPU register bit is exactly this: one flip-flop and a MUX with a load signal.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L07-dffe-why, L07-freq-def, L07-duty-def]

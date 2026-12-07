@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/netlist.schema.json",
+  "title": "CPU Tutor netlist, version 1",
+  "description": "A circuit as data: pins, parts and wires. See src/engine/netlist.ts for the meaning of each field. The engine checks the rules a schema cannot express (endpoints exist, widths match, one driver per input, no loops, no chip inside itself).",
+  "type": "object",
+  "required": ["format", "version", "name", "inputs", "outputs", "parts", "wires"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "cpu-tutor/netlist" },
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "inputs": { "$ref": "#/$defs/pinList" },
+    "outputs": { "$ref": "#/$defs/pinList" },
+    "parts": { "$ref": "#/$defs/partList" },
+    "wires": { "$ref": "#/$defs/wireList" },
+    "chips": {
+      "description": "Packed chips that parts of type CHIP can use, by chip name.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ident" },
+      "additionalProperties": { "$ref": "#/$defs/circuitDef" }
+    }
+  },
+  "$defs": {
+    "ident": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "width": { "type": "integer", "minimum": 1, "maximum": 32 },
+    "pin": {
+      "type": "object",
+      "required": ["name", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/ident" },
+        "width": { "$ref": "#/$defs/width" }
+      }
+    },
+    "pinList": { "type": "array", "items": { "$ref": "#/$defs/pin" } },
+    "endpoint": {
+      "description": "A circuit pin (\"A\") or a part pin (\"n1.out\").",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$"
+    },
+    "wire": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" }
+      }
+    },
+    "wireList": { "type": "array", "items": { "$ref": "#/$defs/wire" } },
+    "part": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "type": { "enum": ["NAND", "CONST", "SPLIT", "MERGE", "CHIP"] }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "id": true,
+            "type": { "const": "NAND" },
+            "width": { "$ref": "#/$defs/width" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["value"],
+          "properties": {
+            "id": true,
+            "type": { "const": "CONST" },
+            "width": { "$ref": "#/$defs/width" },
+            "value": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["width"],
+          "properties": {
+            "id": true,
+            "type": { "enum": ["SPLIT", "MERGE"] },
+            "width": { "type": "integer", "minimum": 2, "maximum": 32 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["chip"],
+          "properties": {
+            "id": true,
+            "type": { "const": "CHIP" },
+            "chip": { "$ref": "#/$defs/ident" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "partList": { "type": "array", "items": { "$ref": "#/$defs/part" } },
+    "circuitDef": {
+      "type": "object",
+      "required": ["inputs", "outputs", "parts", "wires"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": { "$ref": "#/$defs/pinList" },
+        "outputs": { "$ref": "#/$defs/pinList" },
+        "parts": { "$ref": "#/$defs/partList" },
+        "wires": { "$ref": "#/$defs/wireList" }
+      }
+    }
+  }
+}

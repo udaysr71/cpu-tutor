@@ -1,0 +1,86 @@
+id: L20-rename
+content_version: 21
+world: 6
+level: L20
+type: trace
+title: Register renaming
+brief: >-
+  **Out-of-order execution** runs instructions when their inputs are ready, not in program order.
+  Only RAW (read after write) is a true dependency. WAR and WAW come from reusing a register name;
+  **register renaming** gives each new value its own hidden register and removes them. Each
+  instruction reads both of its registers and writes the first.
+concepts: [parallelism]
+terms: [out-of-order execution, register renaming, reorder buffer]
+requires: [L20-dual]
+worksheet:
+  figure: |-
+    I1: ADD R1, R2
+    I2: MOV R2, R3
+    I3: ADD R1, R3
+    I4: MOV R3, R0
+  fields:
+    - {
+        id: raw,
+        label: 'Which pair has a true (RAW) dependency? Write it as I1-I3.',
+        kind: text,
+        answer: 'I1-I3',
+        accept: ['I1 I3', 'I1, I3', 'I1 AND I3'],
+      }
+    - {
+        id: kind12,
+        label: 'Dependency between I1 and I2: RAW, WAR or WAW?',
+        kind: text,
+        answer: 'WAR',
+      }
+    - {
+        id: kind13,
+        label: 'Besides RAW, what else links I1 and I3: WAR or WAW?',
+        kind: text,
+        answer: 'WAW',
+      }
+    - {
+        id: first,
+        label: 'After renaming, how many instructions can start in cycle 1?',
+        kind: number,
+        answer: 3,
+      }
+    - {
+        id: cycles,
+        label: 'Cycles for all four on a 4-wide core with renaming (1 cycle each)',
+        kind: number,
+        answer: 2,
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'For each pair, ask: does the later one read what the earlier one writes (RAW)? Write what it reads (WAR)? Write the same register (WAW)?',
+    }
+  - {
+      cost: 5,
+      text: "I1 reads R2, and I2 writes R2 later: WAR. I1 and I3 both write R1: WAW. I3 reads I1's R1: RAW.",
+    }
+  - {
+      cost: 10,
+      text: 'With renaming only I1 → I3 remains. I1, I2 and I4 start in cycle 1; I3 starts in cycle 2.',
+    }
+misconceptions:
+  - match: { field_equals: { field: kind12, value: 'RAW' } }
+    hint: 'Does I2 read a value that I1 writes, or write a register that I1 reads?'
+    error_type: false-dependency-as-true
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'I1 → I3: RAW on R1 (and WAW on R1). I1 → I2: WAR on R2. I2, I3 → I4: WAR on R3.'
+    - 'Renaming removes WAR and WAW. Only I3 waits for I1.'
+    - 'Cycle 1: I1, I2, I4. Cycle 2: I3. Two cycles.'
+  why: 'WAR and WAW are name conflicts, not data flow: with more names, they go away.'
+  wrong_answers:
+    - {
+        answers: { kind12: 'RAW' },
+        why_wrong: 'I2 writes R2, which I1 reads: write after read, a false dependency.',
+      }
+why_it_works: 'The reorder buffer keeps the results in program order, so the program sees them as if they ran one by one.'
+real_world: 'A modern core has about 200 to 300 physical registers behind its 16 or 32 architectural ones.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L20-ooo-def, L20-rename-def, L20-false-deps, L20-rob-def]

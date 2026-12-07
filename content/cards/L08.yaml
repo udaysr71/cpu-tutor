@@ -1,0 +1,52 @@
+level: L08
+cards:
+  - id: L08-reg-def
+    type: definition
+    front: 'What is a register?'
+    back: 'A group of flip-flops on one clock and one load signal. It stores a bus value, for example one byte.'
+    tags: [register]
+  - id: L08-sync-def
+    type: why
+    front: 'Why does a synchronous design use one clock for all flip-flops?'
+    back: 'All flip-flops change at the same edge, from values that were stable before it. The timing is the same everywhere.'
+    tags: [register, clock]
+  - id: L08-shift-def
+    type: predict
+    front: 'A 4-bit shift-left register holds 0011. SIN = 1 at the next edge. What does it hold?'
+    back: '0111. Every bit moves one place up, and SIN enters bit 0.'
+    tags: [shift-register]
+  - id: L08-serial-def
+    type: definition
+    front: 'What is the difference between serial and parallel data?'
+    back: 'Serial data moves one bit at a time on one wire. Parallel data moves all bits at once on many wires.'
+    tags: [serial]
+  - id: L08-counter-def
+    type: definition
+    front: 'What are the two parts of a synchronous counter?'
+    back: 'A register that holds the count, and next-state logic (an adder) that computes count + 1.'
+    tags: [counter]
+  - id: L08-ripple-why
+    type: why
+    front: 'Why is a ripple counter slower than a synchronous counter?'
+    back: 'In a ripple counter each bit clocks the next one, so the delays add up. In a synchronous counter all bits change at one edge.'
+    tags: [counter]
+  - id: L08-tristate-def
+    type: definition
+    front: 'What does a tri-state buffer do?'
+    back: 'With enable = 1 it drives its input onto the wire. With enable = 0 it does not drive the wire: high impedance (Z).'
+    tags: [bus]
+  - id: L08-contention-def
+    type: why
+    front: 'Why must only one tri-state buffer drive a bus at a time?'
+    back: 'Two drivers with different values short the wire. The value is not known and the chip can get hot. This is bus contention.'
+    tags: [bus]
+  - id: L08-pc-def
+    type: definition
+    front: 'What does the program counter (PC) do in each instruction?'
+    back: 'It holds the address of the next instruction. It increments, or loads a new address for a jump.'
+    tags: [program-counter]
+  - id: L08-priority-why
+    type: why
+    front: 'In the PC, RST, LOAD and INC can be 1 at the same time. How does the circuit decide?'
+    back: 'A chain of MUXes. The MUX nearest the register wins, so the reset MUX is last in the chain.'
+    tags: [program-counter, mux]

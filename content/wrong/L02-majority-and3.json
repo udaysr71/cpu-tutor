@@ -1,0 +1,142 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MAJ-wrong-and3",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    },
+    {
+      "name": "B",
+      "width": 1
+    },
+    {
+      "name": "C",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "a2",
+      "type": "CHIP",
+      "chip": "AND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "a1.A"
+    },
+    {
+      "from": "B",
+      "to": "a1.B"
+    },
+    {
+      "from": "a1.OUT",
+      "to": "a2.A"
+    },
+    {
+      "from": "C",
+      "to": "a2.B"
+    },
+    {
+      "from": "a2.OUT",
+      "to": "OUT"
+    }
+  ],
+  "chips": {
+    "AND": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        },
+        {
+          "id": "inv",
+          "type": "CHIP",
+          "chip": "NOT"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "B",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "inv.A"
+        },
+        {
+          "from": "inv.OUT",
+          "to": "OUT"
+        }
+      ]
+    },
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

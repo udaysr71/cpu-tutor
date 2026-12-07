@@ -1,0 +1,47 @@
+id: L04-msb
+content_version: 4
+world: 2
+level: L04
+type: build
+title: The ends of a byte
+brief: >-
+  A **byte** is 8 bits. Bit 0 is the **LSB** (least significant bit). Bit 7 is the **MSB** (most
+  significant bit). Use a splitter to give MSB and LSB of the byte A.
+concepts: [bit-order, bus]
+terms: [byte, MSB, LSB]
+requires: [L03-boss]
+allowed_parts: [NAND, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: MSB, width: 1 }, { name: LSB, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'MSB = bit(A, 7); LSB = bit(A, 0)'
+hints:
+  - { cost: 0, text: 'A splitter (SPLIT) turns the 8-bit bus A into 8 wires, o0 to o7.' }
+  - {
+      cost: 5,
+      text: 'o0 carries bit 0, which has the value 1. o7 carries bit 7, which has the value 128.',
+    }
+  - { cost: 10, text: 'Connect o7 to MSB and o0 to LSB. You need no gates.' }
+misconceptions:
+  - match: { formula_equals: 'MSB = bit(A, 0); LSB = bit(A, 7)' }
+    hint: 'Set A = 1. Only one bit is 1. Is it the most or the least significant bit?'
+    error_type: msb-lsb-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L04-msb.json
+  steps:
+    - 'Connect A to the input of an 8-bit splitter sp.'
+    - 'Connect sp.o7 to MSB. Connect sp.o0 to LSB.'
+  why: 'The splitter gives bit i on output oi. Bit 7 has the highest value, 128. Bit 0 has the lowest value, 1.'
+  wrong_answers:
+    - {
+        circuit: wrong/L04-msb-swapped.json,
+        why_wrong: 'This connects bit 0 to MSB. Bit 0 is the least significant bit.',
+      }
+why_it_works: 'Each wire of a bus has a place value. The splitter output number is the bit number, and bit i has the value 2 to the power i.'
+real_world: 'In a signed byte, the MSB is the sign bit. A CPU copies it to its N (negative) flag.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L04-msb-def, L04-byte-def]

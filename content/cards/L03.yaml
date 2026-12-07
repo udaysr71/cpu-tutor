@@ -1,0 +1,73 @@
+level: L03
+cards:
+  - id: L03-mux-def
+    type: definition
+    front: 'What does a multiplexer (MUX) do?'
+    back: 'It connects one of its data inputs to its output. The select lines choose the input.'
+    tags: [mux]
+  - id: L03-mux-predict
+    type: predict
+    front: '2:1 MUX: A = 1, B = 0, S = 1. What is the output?'
+    back: '0. S = 1 selects B.'
+    tags: [mux]
+  - id: L03-demux-def
+    type: definition
+    front: 'What does a demultiplexer (DEMUX) do?'
+    back: 'It sends one input to the output that the select lines choose. The other outputs are 0.'
+    tags: [demux]
+  - id: L03-decoder-def
+    type: definition
+    front: 'What does a 2-to-4 decoder do?'
+    back: 'It sets the output whose number is on the inputs to 1. The other outputs are 0.'
+    tags: [decoder]
+  - id: L03-onehot-def
+    type: definition
+    front: 'What is a one-hot signal?'
+    back: 'A group of wires where exactly one wire is 1.'
+    tags: [one-hot]
+  - id: L03-enable-predict
+    type: predict
+    front: '2-to-4 decoder: EN = 0, A1 A0 = 1 1. Which outputs are 1?'
+    back: 'None. EN = 0 sets all outputs to 0.'
+    tags: [decoder, enable]
+  - id: L03-encoder-def
+    type: definition
+    front: 'What does a 4-to-2 encoder do?'
+    back: 'It gives the number of its one-hot input as 2 bits. It is the opposite of a decoder.'
+    tags: [encoder]
+  - id: L03-mux4-predict
+    type: predict
+    front: '4:1 MUX: S1 S0 = 1 1. Which data input goes to OUT?'
+    back: 'D3. 1 1 in binary is 3.'
+    tags: [mux]
+  - id: L03-prio-def
+    type: why
+    front: 'Why does a priority encoder need a V output?'
+    back: 'Y1 Y0 = 0 0 for both "only D0 is 1" and "no input is 1". V = 1 tells them apart.'
+    tags: [priority-encoder]
+  - id: L03-bus-def
+    type: definition
+    front: 'What is a bus?'
+    back: 'A group of wires that carry one number. The bus width is the number of wires.'
+    tags: [bus]
+  - id: L03-combinational-def
+    type: definition
+    front: 'What is combinational logic?'
+    back: 'Logic whose outputs depend only on its present inputs. It has no memory.'
+    tags: [combinational-logic]
+  - id: L03-drill-route-which
+    type: drill
+    front: 'MUX or DEMUX?'
+    drill: { family: route, format: which }
+  - id: L03-drill-route-predict
+    type: drill
+    front: 'Select lines'
+    drill: { family: route, format: predict }
+  - id: L03-drill-decode-row
+    type: drill
+    front: 'Decoder rows'
+    drill: { family: decode2, format: row }
+  - id: L03-drill-decode-which
+    type: drill
+    front: 'Which decoder output?'
+    drill: { family: decode2, format: which }

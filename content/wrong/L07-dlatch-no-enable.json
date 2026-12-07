@@ -1,0 +1,28 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "DLATCH-no-enable",
+  "inputs": [
+    {
+      "name": "D",
+      "width": 1
+    },
+    {
+      "name": "E",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "width": 1
+    }
+  ],
+  "parts": [],
+  "wires": [
+    {
+      "from": "D",
+      "to": "Q"
+    }
+  ]
+}

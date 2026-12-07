@@ -1,0 +1,82 @@
+level: L07
+cards:
+  - id: L07-seq-def
+    type: definition
+    front: 'What is the difference between combinational logic and sequential logic?'
+    back: 'Combinational outputs come only from the inputs now. Sequential outputs also come from a stored state.'
+    tags: [state]
+  - id: L07-sr-hold
+    type: predict
+    front: 'An SR latch has Q = 1. S goes to 0 and R stays 0. What is Q?'
+    back: 'Q stays 1. With S = 0 and R = 0, the latch holds its state.'
+    tags: [latch, state]
+  - id: L07-forbidden
+    type: why
+    front: 'Why must S and R of an SR latch not be 1 at the same time?'
+    back: 'Q and QN are both 1. When S and R go to 0 together, the next state is not known. The latch can oscillate.'
+    tags: [latch]
+  - id: L07-feedback-why
+    type: why
+    front: 'How does a pair of NANDs keep one bit?'
+    back: 'Each NAND reads the output of the other. With both other inputs at 1, they are two NOTs in a loop, which keep their value.'
+    tags: [feedback, latch]
+  - id: L07-dlatch-def
+    type: definition
+    front: 'What does a D latch do when E = 1, and when E = 0?'
+    back: 'E = 1: Q follows D. E = 0: Q keeps the last value of D.'
+    tags: [latch, enable]
+  - id: L07-transparent
+    type: predict
+    front: 'A D latch has E = 1. D goes 0, 1, 0. What does Q do?'
+    back: 'Q goes 0, 1, 0 with D. The latch is transparent while E = 1.'
+    tags: [latch]
+  - id: L07-ff-def
+    type: definition
+    front: 'What is the difference between a latch and a flip-flop?'
+    back: 'A latch follows D for as long as it is enabled. A flip-flop takes D only at a clock edge.'
+    tags: [flip-flop, latch]
+  - id: L07-edge-def
+    type: definition
+    front: 'What is a rising edge?'
+    back: 'The moment a signal goes from 0 to 1. Most flip-flops change at the rising edge of the clock.'
+    tags: [clock, edge]
+  - id: L07-ms-why
+    type: why
+    front: 'Why does a master-slave flip-flop change only at the clock edge?'
+    back: 'The two latches are never open at the same time. D passes the master only before the edge, and the slave only after it.'
+    tags: [flip-flop]
+  - id: L07-dffe-why
+    type: why
+    front: 'How does a flip-flop with LOAD keep its value when LOAD = 0?'
+    back: 'A MUX feeds Q back into D. At each edge the flip-flop takes its own value again.'
+    tags: [flip-flop, mux]
+  - id: L07-freq-def
+    type: predict
+    front: 'A clock period is 2 ns. What is the frequency?'
+    back: '1 / 2 ns = 500 MHz.'
+    tags: [clock]
+  - id: L07-duty-def
+    type: definition
+    front: 'What is the duty cycle of a clock?'
+    back: 'The part of each period in which the clock is 1. A square clock has a 50% duty cycle.'
+    tags: [clock]
+  - id: L07-latch-counter
+    type: why
+    front: 'Why must a counter use flip-flops, not latches?'
+    back: 'A latch stays open while the clock is 1. The new count goes around the loop many times and the counter oscillates.'
+    tags: [flip-flop, counter]
+  - id: L07-setup-def
+    type: definition
+    front: 'What is setup time?'
+    back: 'The time that D must be stable before the clock edge.'
+    tags: [clock]
+  - id: L07-hold-def
+    type: definition
+    front: 'What is hold time?'
+    back: 'The time that D must stay stable after the clock edge.'
+    tags: [clock]
+  - id: L07-meta-def
+    type: definition
+    front: 'What is metastability?'
+    back: 'A flip-flop output between 0 and 1 for a short time, when D changes too near the clock edge.'
+    tags: [flip-flop]

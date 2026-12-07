@@ -1,0 +1,57 @@
+id: L01-or
+content_version: 1
+world: 1
+level: L01
+type: build
+title: OR from NAND
+brief: >-
+  An **OR** gate gives 1 when one or both of its inputs are 1. You have NAND and your
+  NOT chip. How do you make OR?
+concepts: [universal-gate, de-morgan]
+terms: [OR]
+requires: [L01-not]
+allowed_parts: [NAND, NOT]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = A OR B'
+stars: { gates: [5, 4, 3], depth: [4, 3, 2] }
+hints:
+  - {
+      cost: 0,
+      text: 'NAND gives 1 when at least one input is 0. OR gives 1 when at least one input is 1. What is the difference?',
+    }
+  - { cost: 5, text: 'What happens if you invert each input before the NAND?' }
+  - { cost: 10, text: 'Put a NOT on A and a NOT on B. Connect both NOT outputs to one NAND.' }
+misconceptions:
+  - match: { truth_table_equals: 'NAND(A,B)' }
+    hint: 'Set A = 0 and B = 0. What must OR give? What does your circuit give?'
+    error_type: no-input-inversion
+  - match: { truth_table_equals: 'NAND(NOT A, B)' }
+    hint: 'Set A = 0 and B = 0. Did you invert both inputs?'
+    error_type: one-input-inverted
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-or.json
+  steps:
+    - 'Connect A to a NOT chip, and B to a second NOT chip.'
+    - 'Connect both NOT outputs to the inputs of one NAND.'
+    - 'Connect the NAND output to OUT.'
+  why: 'NAND(NOT A, NOT B) = NOT(NOT A AND NOT B). By De Morgan, this is A OR B.'
+  gate_count_note: '2 NOTs (1 NAND each) + 1 NAND = 3 NANDs.'
+  wrong_answers:
+    - {
+        expression: 'NAND(A,B)',
+        why_wrong: 'Without the NOTs, the circuit gives 1 when A = 0 and B = 0.',
+      }
+    - { expression: 'NAND(NOT A, B)', why_wrong: 'Only A is inverted. Both inputs need a NOT.' }
+why_it_works: >-
+  **De Morgan's law**: NOT(X AND Y) = (NOT X) OR (NOT Y). Put X = NOT A and Y = NOT B,
+  and the NAND gives A OR B.
+real_world: 'A CMOS OR gate is a NOR gate followed by a NOT. It costs 6 transistors.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-or-why, L01-or-predict]
+unlocks_part: OR

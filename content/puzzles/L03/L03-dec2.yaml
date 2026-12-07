@@ -1,0 +1,79 @@
+id: L03-dec2
+content_version: 1
+world: 1
+level: L03
+type: build
+title: The 2-to-4 decoder
+brief: >-
+  A **decoder** sets one output to 1 for each input number. Only one output is 1 at a time.
+  This is **one-hot**. Make a 2-to-4 decoder: A1 A0 = 2 sets Y2. An **enable** input EN = 0
+  sets all outputs to 0.
+concepts: [decoder, one-hot, enable]
+terms: [decoder, one-hot, enable]
+requires: [L03-demux2]
+allowed_parts: [NAND, NOT, AND, OR, MUX, DEMUX]
+pins:
+  inputs: [{ name: EN, width: 1 }, { name: A1, width: 1 }, { name: A0, width: 1 }]
+  outputs:
+    [{ name: Y0, width: 1 }, { name: Y1, width: 1 }, { name: Y2, width: 1 }, { name: Y3, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: >-
+    Y0 = EN AND NOT A1 AND NOT A0; Y1 = EN AND NOT A1 AND A0;
+    Y2 = EN AND A1 AND NOT A0; Y3 = EN AND A1 AND A0
+stars: { gates: [22, 18, 14], depth: [7, 6, 5] }
+hints:
+  - { cost: 0, text: 'Write the four rows for EN = 1. Which output is 1 in each row?' }
+  - { cost: 5, text: 'Y2 = EN AND A1 AND NOT A0. Write the other three outputs the same way.' }
+  - {
+      cost: 10,
+      text: 'Make EN AND NOT A1 one time and EN AND A1 one time. Each feeds two outputs.',
+    }
+misconceptions:
+  - match:
+      truth_table_equals: >-
+        Y0 = NOT A1 AND NOT A0; Y1 = NOT A1 AND A0; Y2 = A1 AND NOT A0; Y3 = A1 AND A0
+    hint: 'Set EN = 0. The decoder is off. What must every output give?'
+    error_type: decoder-ignores-enable
+  - match:
+      truth_table_equals: >-
+        Y0 = EN AND NOT A1 AND NOT A0; Y1 = EN AND A1 AND NOT A0;
+        Y2 = EN AND NOT A1 AND A0; Y3 = EN AND A1 AND A0
+    hint: 'Set EN = 1, A1 = 1 and A0 = 0. The number is 2. Which output must be 1?'
+    error_type: decoder-bit-order
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L03-dec2.json
+  steps:
+    - 'Make NOT A1 and NOT A0 with two NOT chips.'
+    - 'Make lo = EN AND NOT A1, and hi = EN AND A1.'
+    - 'Y0 = lo AND NOT A0. Y1 = lo AND A0.'
+    - 'Y2 = hi AND NOT A0. Y3 = hi AND A0.'
+  why: 'Each output is one minterm of A1 and A0, ANDed with EN. lo and hi share the EN AND.'
+  gate_count_note: '2 NOT + 6 AND = 2 + 12 = 14 NANDs. Four separate 3-input ANDs need 2 + 16 = 18.'
+  wrong_answers:
+    - {
+        circuit: wrong/L03-dec2-no-enable.json,
+        why_wrong: 'EN = 0 must set all outputs to 0. Here one output stays 1.',
+      }
+    - {
+        expression: 'Y0 = NOT A1 AND NOT A0; Y1 = NOT A1 AND A0; Y2 = A1 AND NOT A0; Y3 = A1 AND A0',
+        why_wrong: 'This decoder has no enable. EN = 0 must set all outputs to 0.',
+      }
+    - {
+        expression: 'Y0 = EN AND NOT A1 AND NOT A0; Y1 = EN AND A1 AND NOT A0; Y2 = EN AND NOT A1 AND A0; Y3 = EN AND A1 AND A0',
+        why_wrong: 'A1 and A0 are swapped. A1 A0 = 0 1 is the number 1, but here it sets Y2.',
+      }
+why_it_works: 'The 4 minterms of two inputs are 1 in different rows. So exactly one output is 1.'
+real_world: 'A CPU decodes the op code of an instruction to turn on one unit.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards:
+  [
+    L03-decoder-def,
+    L03-onehot-def,
+    L03-enable-predict,
+    L03-drill-decode-row,
+    L03-drill-decode-which,
+  ]
+unlocks_part: DEC2

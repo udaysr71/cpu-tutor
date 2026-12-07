@@ -1,0 +1,70 @@
+level: L05
+cards:
+  - id: L05-half-def
+    type: definition
+    front: 'What are the two outputs of a half adder, and what gives each one?'
+    back: 'The sum S = A XOR B and the carry C = A AND B.'
+    tags: [half-adder]
+  - id: L05-full-def
+    type: definition
+    front: 'What does a full adder add, and what does it give?'
+    back: 'It adds A, B and a carry-in. It gives a sum bit and a carry-out.'
+    tags: [full-adder]
+  - id: L05-full-carry
+    type: predict
+    front: 'A full adder gets A = 1, B = 0 and CIN = 1. What are S and COUT?'
+    back: 'S = 0 and COUT = 1. 1 + 0 + 1 = 2, which is 10 in binary.'
+    tags: [full-adder]
+  - id: L05-ripple-def
+    type: definition
+    front: 'What is a ripple-carry adder?'
+    back: 'A chain of full adders. The carry-out of each bit goes to the carry-in of the next bit.'
+    tags: [ripple-carry]
+  - id: L05-critical-def
+    type: why
+    front: 'Why is the critical path of a ripple-carry adder long?'
+    back: 'The carry of bit 0 can change the carry of every bit above it, one full adder after the other.'
+    tags: [ripple-carry, critical-path]
+  - id: L05-chain-why
+    type: why
+    front: 'You join two 4-bit adders into an 8-bit adder. Where does the carry-out of the low adder go?'
+    back: 'To the carry-in of the high adder. The high nibble is the next 4 columns.'
+    tags: [ripple-carry]
+  - id: L05-inc-def
+    type: definition
+    front: 'How does an adder make A + 1?'
+    back: 'Set B = 0 and the carry-in to 1.'
+    tags: [incrementer]
+  - id: L05-sub-why
+    type: why
+    front: 'How does an adder subtract B from A?'
+    back: "It adds NOT B and a carry-in of 1. NOT B + 1 is −B in two's complement."
+    tags: [subtraction, twos-complement]
+  - id: L05-flags-def
+    type: definition
+    front: 'What is the difference between the carry flag C and the overflow flag V?'
+    back: 'C shows that an unsigned result does not fit. V shows that a signed result does not fit.'
+    tags: [overflow]
+  - id: L05-cmp-why
+    type: why
+    front: 'A − B gives no carry. What does that tell you about A and B as unsigned numbers?'
+    back: 'A < B. A subtraction with A ≥ B always gives a carry.'
+    tags: [comparator]
+  - id: L05-drill-fa-predict
+    type: drill
+    front: 'Adder outputs'
+    drill: { family: add3, format: predict }
+  - id: L05-drill-fa-which
+    type: drill
+    front: 'Which adder output?'
+    drill: { family: add3, format: which }
+  - id: L05-cla-def
+    type: definition
+    front: 'What does a carry-lookahead adder do?'
+    back: 'It computes every carry at the same time from the generate and propagate signals, so no carry waits for the carry below it.'
+    tags: [carry-lookahead]
+  - id: L05-cla-why
+    type: why
+    front: 'Why is a ripple-carry adder slow?'
+    back: 'The carry of each bit waits for the carry of the bit below it, so the critical path goes through every bit.'
+    tags: [carry-lookahead]

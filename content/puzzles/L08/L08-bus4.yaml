@@ -1,0 +1,62 @@
+id: L08-bus4
+content_version: 9
+world: 3
+level: L08
+type: build
+title: 'Bus of four sources'
+brief: >-
+  Four registers share one **bus**. SEL picks which one drives it: 0 = A, 1 = B, 2 = C, 3 = D.
+  Real chips often use **tri-state buffers** for this. Here a MUX tree picks one source, so two
+  sources can never drive the bus at the same time.
+concepts: [bus, mux]
+terms: [tri-state buffer, high impedance (Z), bus contention]
+requires: [L08-reg8]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8]
+pins:
+  inputs:
+    - { name: A, width: 8 }
+    - { name: B, width: 8 }
+    - { name: C, width: 8 }
+    - { name: D, width: 8 }
+    - { name: SEL, width: 2 }
+  outputs: [{ name: BUS, width: 8 }]
+tests:
+  mode: seeded_random
+  formula: 'BUS = SEL == 0 ? A : SEL == 1 ? B : SEL == 2 ? C : D'
+  seed: 8401
+  count: 200
+  edge_cases:
+    - { A: 1, B: 2, C: 4, D: 8, SEL: 0 }
+    - { A: 1, B: 2, C: 4, D: 8, SEL: 1 }
+    - { A: 1, B: 2, C: 4, D: 8, SEL: 2 }
+    - { A: 1, B: 2, C: 4, D: 8, SEL: 3 }
+hints:
+  - { cost: 0, text: 'This is a 4:1 MUX, as in L03, but on 8-bit buses.' }
+  - {
+      cost: 5,
+      text: 'Split SEL. Two MUX8 chips pick with bit 0: A or B, and C or D. A third picks with bit 1.',
+    }
+  - { cost: 10, text: 'm0 = MUX8(A, B, s0), m1 = MUX8(C, D, s0), BUS = MUX8(m0, m1, s1).' }
+unlocks_part: BUS4
+misconceptions:
+  - match: { formula_equals: 'BUS = SEL == 0 ? A : SEL == 1 ? C : SEL == 2 ? B : D' }
+    hint: 'Set SEL = 1, which is 01. Bit 0 is 1. Which MUX level does bit 0 drive?'
+    error_type: sel-bits-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L08-bus4.json
+  steps:
+    - 'Split SEL into ss. Add three MUX8 chips.'
+    - 'm0: A, B, S from ss.o0. m1: C, D, S from ss.o0.'
+    - 'm2: m0.OUT, m1.OUT, S from ss.o1. Connect m2 to BUS.'
+  why: 'Bit 0 of SEL picks inside each pair, and bit 1 picks the pair. Exactly one source reaches the bus.'
+  wrong_answers:
+    - {
+        circuit: wrong/L08-bus4-swapped.json,
+        why_wrong: 'The SEL bits are swapped: SEL = 1 gives C and SEL = 2 gives B.',
+      }
+why_it_works: 'A MUX bus has one driver by design. A tri-state bus needs control logic that never enables two drivers.'
+real_world: 'Inside a CPU, buses are MUX trees. Between chips, such as a memory bus, tri-state drivers share the wires.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L08-tristate-def, L08-contention-def]

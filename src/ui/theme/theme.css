@@ -1,0 +1,318 @@
+/*
+ * Theme tokens and base styles.
+ * Dark = Darcula-style grey. Light = the maker's bench. Both use one set of token names.
+ * Do not type a hex value in a component; add a token here and in theme.ts (canvas) instead.
+ */
+.theme.dark {
+  /* Darcula-style: neutral greys, warm yellow and orange accents. */
+  color-scheme: dark;
+  --bg: #2b2b2b;
+  --bg-deep: #1e1f22;
+  --raised: #3c3f41;
+  --mat: #2b2b2b;
+  --mat-grid: #3c3f41;
+  --line: #43454a;
+  --line2: #5e6366;
+  --ink: #dfe1e5;
+  --muted: #a1a8b0;
+  --card: #ecebe6;
+  --cink: #1e1f22;
+  --sig: #ffc66d;
+  --sig-text: #ffc66d;
+  --wire: #ffc66d;
+  --off: #6b7075;
+  --cu: #cc7832;
+  --cu-text: #e8a066;
+  --cu-fill: #45362a;
+  --hot: #ff6b68;
+  --hot-ink: #1e1f22;
+  --ok: #a5c25c;
+  --crit: #9876aa;
+  --locked: #9aa0a6;
+  --stamp: #d8361a;
+  --stk: inset 0 0 0 1px var(--line2);
+  --press: 0 5px 0 #141517;
+}
+.theme.light {
+  color-scheme: light;
+  --bg: #fdf6e3;
+  --bg-deep: #eee8d5;
+  --raised: #fffbef;
+  --mat: #e3f1e2;
+  --mat-grid: #b7d6bd;
+  --line: #e2d8bb;
+  --line2: #cdbf98;
+  --ink: #073642;
+  --muted: #52676e;
+  --card: #ffffff;
+  --cink: #073642;
+  --sig: #ffc11a;
+  --sig-text: #8f5f00;
+  --wire: #e8590c;
+  --off: #93a1a1;
+  --cu: #cb4b16;
+  --cu-text: #b23d0c;
+  --cu-fill: #fbe3d3;
+  --hot: #c42a74;
+  --hot-ink: #ffffff;
+  --ok: #4d6400;
+  --crit: #268bd2;
+  --locked: #5c7178;
+  --stamp: #d8361a;
+  --stk: 4px 4px 0 #073642, 0 0 0 2px #073642;
+  --press: 0 5px 0 #073642;
+}
+
+/* Old token names, kept so every screen follows the theme. */
+.theme {
+  --panel: var(--raised);
+  --on: var(--ok);
+  --accent: var(--sig-text);
+  --bad: var(--hot);
+  --warn: var(--cu-text);
+
+  --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-quick: cubic-bezier(0.5, 0, 0.75, 0);
+  --ride: cubic-bezier(0.65, 0, 0.35, 1);
+
+  font-family: var(--font-text);
+  color: var(--ink);
+  /* A plain ground on every screen: text never sits on a pattern.
+     The circuit canvas draws its own cutting-mat grid. */
+  background-color: var(--bg);
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+html {
+  height: 100%;
+}
+body {
+  height: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+button {
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  border: 1.5px solid var(--line2);
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 14px;
+  /* Targets: 44 px or more. */
+  min-height: 44px;
+  cursor: pointer;
+  transition:
+    transform 0.47s var(--spring),
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+button:hover:not(:disabled) {
+  border-color: var(--sig-text);
+  transform: translateY(-2px);
+}
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: var(--cink);
+  box-shadow: var(--press);
+}
+button.primary:hover:not(:disabled) {
+  border-color: var(--sig);
+}
+button.primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--cink);
+}
+button.link {
+  min-height: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  color: var(--sig-text);
+  text-decoration: underline;
+}
+button.link:hover {
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid var(--sig);
+  outline-offset: 2px;
+}
+.theme.light :focus-visible {
+  outline-color: var(--ink);
+}
+a {
+  color: var(--sig-text);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1.5px solid var(--line2);
+  border-radius: 8px;
+}
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* The theme switch: a pill with a sliding knob and the theme's name. */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--bg-deep);
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.theme-switch .track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+}
+.theme-switch .knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sig);
+  transition: transform 0.47s var(--spring);
+}
+.theme.light .theme-switch .knob {
+  transform: translateX(18px);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.theme-switch .label {
+  min-width: 5ch;
+  text-align: left;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Motion vocabulary. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift-y {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes drift-r {
+  50% {
+    rotate: 4deg;
+  }
+}
+@keyframes pulse-sig {
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--sig) 25%, transparent),
+      var(--press);
+  }
+}
+@keyframes float-up {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Settings: less motion on request, as with the system setting above. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Settings: colour-blind-safe palette (Okabe–Ito). Values also show as 0 and 1 text. */
+.theme.dark.palette-cb {
+  --wire: #56b4e9;
+  --hot: #e69f00;
+}
+.theme.light.palette-cb {
+  --wire: #0072b2;
+  --hot: #d55e00;
+}

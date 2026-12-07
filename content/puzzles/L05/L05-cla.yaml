@@ -1,0 +1,59 @@
+id: L05-cla
+content_version: 27
+world: 2
+level: L05
+type: optimize
+side_quest: true
+title: Carry-lookahead adder
+brief: >-
+  Your ripple-carry adder is slow: the carry must pass through every bit. Make a 4-bit adder with a
+  smaller depth. A **carry-lookahead adder** computes every carry at the same time. Bit i
+  **generates** a carry when A and B are both 1. It **propagates** a carry when A or B is 1.
+concepts: [carry-lookahead, addition, depth]
+terms: [carry-lookahead adder, generate, propagate, critical path]
+requires: [L05-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, FA]
+pins:
+  inputs: [{ name: A, width: 4 }, { name: B, width: 4 }, { name: CIN, width: 1 }]
+  outputs: [{ name: S, width: 4 }, { name: COUT, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'S = A + B + CIN; COUT = (A + B + CIN) >> 4'
+stars: { depth: [18, 14, 11] }
+hints:
+  - {
+      cost: 0,
+      text: 'Write c1 to c4 as formulas of g, p and CIN only. No carry may use the carry below it.',
+    }
+  - {
+      cost: 5,
+      text: 'c1 = g0 + p0·CIN. c2 = g1 + p1·g0 + p1·p0·CIN. Find c3 and c4 in the same way.',
+    }
+  - {
+      cost: 10,
+      text: 'An AND-then-OR is a NAND of NANDs. Use NAND gates directly, and pair the inputs in balanced trees.',
+    }
+misconceptions:
+  - match: { circuit_equals: wrong/L05-cla-no-cin.json }
+    hint: 'Set A = 0001, B = 0000 and CIN = 1. Where does the term for CIN go?'
+    error_type: lookahead-missing-cin
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L05-cla.json
+  steps:
+    - 'For each bit: ng = NAND(A, B), g = NOT ng, t = A OR B for the carries, p = A XOR B for the sum.'
+    - 'For each carry, make one NAND for each product term, for example NAND(t1, g0).'
+    - 'NAND the terms together with ng of the bit below. That is the AND-OR of the carry, in NANDs.'
+    - 'S bit i = p_i XOR c_i. COUT = c4.'
+  why: 'Each carry is a two-level formula of the inputs, so no carry waits for the carry below it.'
+  gate_count_note: 'About 98 NANDs, against 36 for the ripple-carry adder: speed costs area.'
+  wrong_answers:
+    - {
+        circuit: wrong/L05-cla-no-cin.json,
+        why_wrong: 'The carries leave out the CIN term, so an addition with CIN = 1 can be wrong.',
+      }
+why_it_works: 'Carry i is 1 if some bit below generates a carry and every bit between them propagates it.'
+real_world: 'Fast CPUs use prefix adders, such as Kogge-Stone, a carry-lookahead tree with a depth of log2(n) steps.'
+points: { pass: 10, star: 5, side_quest: 10 }
+cards: [L05-cla-def, L05-cla-why]

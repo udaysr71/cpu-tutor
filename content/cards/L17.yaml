@@ -1,0 +1,57 @@
+level: L17
+cards:
+  - id: L17-regression-def
+    type: definition
+    front: 'What is a regression test?'
+    back: 'A test that runs again after every change, to show that old features still work.'
+    tags: [performance]
+  - id: L17-edge-cases
+    type: why
+    front: 'Why test a largest-item program with one item and with all items equal?'
+    back: 'Edge cases find the bugs that a normal input hides, such as a wrong start value.'
+    tags: [performance]
+  - id: L17-cpi-def
+    type: definition
+    front: 'What is CPI?'
+    back: 'Clock cycles per instruction: cycles divided by instructions.'
+    tags: [performance]
+  - id: L17-iron-law
+    type: definition
+    front: 'What is the iron law of performance?'
+    back: 'Time = instruction count × CPI × clock period.'
+    tags: [performance]
+  - id: L17-iron-predict
+    type: predict
+    front: '500 instructions, CPI 2, clock 1 MHz. How long?'
+    back: '500 × 2 × 1 µs = 1,000 µs = 1 ms.'
+    tags: [performance]
+  - id: L17-bubble
+    type: why
+    front: 'Why does bubble sort need n − 1 passes for n items?'
+    back: 'Each pass moves the largest remaining item to its place; after n − 1 passes, the last item is in place too.'
+    tags: [performance]
+  - id: L17-layers
+    type: definition
+    front: 'Name the layers that ADD R0, R1 passes through in your CPU.'
+    back: 'Memory, IR, decoder, control unit, register file, ALU, adders, NAND gates.'
+    tags: [isa]
+  - id: L17-risc-yours
+    type: why
+    front: 'Why is your CPU a small RISC?'
+    back: 'It has fixed fields, register operands, and only loads, stores and the stack use memory.'
+    tags: [isa]
+  - id: L17-throughput
+    type: compare
+    front: 'Throughput or latency: which one does a faster clock improve?'
+    back: 'Both, for your CPU. A pipeline (L18) improves throughput, but not the latency of one instruction.'
+    tags: [performance]
+  - id: L17-coverage-def
+    type: definition
+    front: 'What is test coverage?'
+    back: 'The part of the behavior of a design that a set of tests checks.'
+    tags: [verification]
+  - id: L17-corner-why
+    type: why
+    front: 'Why test corner cases such as 15 + 15?'
+    back: 'A bug can hide on a path that only the largest or smallest inputs use.'
+    tags: [verification]

@@ -1,0 +1,178 @@
+id: L21-boss
+content_version: 22
+world: 6
+level: L21
+type: boss
+title: 'L21 boss: why AI needs new hardware'
+brief: >-
+  Estimate a matrix product on your CPU and on a GPU. Then work out power and parallel speedup.
+  Then answer five questions. Pass four of the five.
+concepts: [ai, parallelism]
+terms:
+  [
+    floating point,
+    IEEE 754,
+    sign,
+    exponent,
+    mantissa,
+    Flynn's taxonomy,
+    Amdahl's law,
+    VRAM,
+    AI accelerator,
+    ASIC,
+    TPU,
+    systolic array,
+    NPU,
+    FPGA,
+    training,
+    inference,
+    batch size,
+    dynamic power,
+    Moore's law,
+    Dennard scaling,
+    performance per watt,
+    heterogeneous computing,
+    SoC,
+  ]
+requires: [L21-memory]
+hints:
+  - {
+      cost: 0,
+      text: 'Count the multiply-adds first; time follows from cycles per MAC and the clock.',
+    }
+  - { cost: 5, text: 'A GPU does many MACs in each cycle; divide the work by its MACs per second.' }
+  - {
+      cost: 10,
+      text: 'Power ∝ C × V² × f. Amdahl: speedup = 1 ÷ (serial part + parallel part ÷ cores).',
+    }
+sections:
+  - id: matmul
+    title: A matrix product
+    brief: >-
+      Multiplying two n × n matrices takes n³ multiply-adds. Estimate the time for n = 1000.
+    worksheet:
+      figure: |-
+        Your CPU: about 70 cycles per MAC (your neuron program), clock 1 MHz
+        Example GPU: 10,000 MAC units at 1 GHz, 1 MAC per unit per cycle
+      fields:
+        - { id: macs, label: 'MACs for n = 1000 (all digits)', kind: number, answer: 1000000000 }
+        - {
+            id: cycles,
+            label: 'Cycles on your CPU (all digits)',
+            kind: number,
+            answer: 70000000000,
+          }
+        - { id: hours, label: 'Hours on your CPU (nearest whole number)', kind: number, answer: 19 }
+        - { id: gpu, label: 'Time on the example GPU, in microseconds', kind: number, answer: 100 }
+    hints:
+      - { cost: 0, text: '1000³ = 10⁹.' }
+      - { cost: 5, text: '70 × 10⁹ cycles at 10⁶ per second = 70,000 seconds.' }
+      - { cost: 10, text: 'The GPU does 10⁴ × 10⁹ = 10¹³ MACs per second: 10⁹ ÷ 10¹³ s = 100 µs.' }
+    misconceptions:
+      - match: { field_equals: { field: macs, value: 1000000 } }
+        hint: 'That is n². Each of the n² results needs n multiply-adds.'
+        error_type: matmul-n-squared
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'n³ = 10⁹ MACs. × 70 cycles = 7 × 10¹⁰ cycles.'
+        - 'At 1 MHz: 70,000 s ≈ 19.4 hours.'
+        - 'GPU: 10⁹ ÷ (10,000 × 10⁹ per second) = 10⁻⁴ s = 100 µs.'
+      why: 'The GPU is not a better CPU: it is ten thousand simple MAC units doing the same thing at once.'
+      wrong_answers:
+        - {
+            answers: { macs: 1000000 },
+            why_wrong: '10⁶ is the number of results; each result is a dot product of 1000 MACs.',
+          }
+  - id: power
+    title: Power and parallel speedup
+    brief: >-
+      **Dynamic power** ∝ C × V² × f. **Amdahl's law**: if a part p of a program runs in parallel
+      on N cores, speedup = 1 ÷ ((1 − p) + p ÷ N).
+    worksheet:
+      figure: |-
+        A chip runs at 1.0 V and 4 GHz.
+        A program is 80% parallel (p = 0.8).
+      fields:
+        - {
+            id: power,
+            label: 'At 0.8 V and 3 GHz, the power as a fraction of the old power',
+            kind: number,
+            answer: 0.48,
+          }
+        - { id: four, label: 'Amdahl speedup on 4 cores', kind: number, answer: 2.5 }
+        - {
+            id: limit,
+            label: 'Amdahl speedup on very many cores (the limit)',
+            kind: number,
+            answer: 5,
+          }
+    hints:
+      - { cost: 0, text: 'Power scales with V² and with f. Compute each factor alone.' }
+      - { cost: 5, text: '0.8² = 0.64 and 3 ÷ 4 = 0.75.' }
+      - { cost: 10, text: '4 cores: 1 ÷ (0.2 + 0.8 ÷ 4). Very many cores: 1 ÷ 0.2.' }
+    misconceptions:
+      - match: { field_equals: { field: power, value: 0.6 } }
+        hint: 'Voltage counts squared. What is 0.8²?'
+        error_type: voltage-not-squared
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'Power: 0.8² × 0.75 = 0.64 × 0.75 = 0.48.'
+        - '4 cores: 1 ÷ (0.2 + 0.2) = 2.5. Very many cores: 1 ÷ 0.2 = 5.'
+      why: 'Lower voltage saves power fast, and the serial part of a program limits what more cores can give.'
+      wrong_answers:
+        - {
+            answers: { power: 0.6 },
+            why_wrong: '0.8 × 0.75 = 0.6 forgets that voltage counts squared.',
+          }
+mastery_check:
+  - id: q1
+    question: 'Why does a GPU win at matrix math but lose at code with many branches?'
+    choices:
+      - 'Its many simple cores run the same instruction on many values; branches make groups of cores wait.'
+      - 'It has a faster clock than a CPU.'
+      - 'It has no memory.'
+      - 'It cannot add.'
+    answer: 0
+    concept: ai
+  - id: q2
+    question: 'What does a systolic array do?'
+    choices:
+      - 'It passes values from MAC unit to MAC unit in a grid, so each value is read from memory once.'
+      - 'It sorts numbers.'
+      - 'It predicts branches.'
+      - 'It stores the model on disk.'
+    answer: 0
+    concept: ai
+  - id: q3
+    question: 'What is the difference between training and inference?'
+    choices:
+      - 'Training finds the weights from data; inference uses fixed weights to compute answers.'
+      - 'They are the same.'
+      - 'Inference needs more memory than training.'
+      - 'Training runs only on CPUs.'
+    answer: 0
+    concept: ai
+  - id: q4
+    question: 'Why did the industry move to multicore chips and then to accelerators?'
+    choices:
+      - 'Dennard scaling ended: faster clocks used too much power, so chips added cores and special units instead.'
+      - 'Transistors became larger.'
+      - 'Software became simpler.'
+      - 'Memory became faster than the CPU.'
+    answer: 0
+    concept: ai
+  - id: q5
+    question: 'IEEE 754 floating point stores a number as which three parts?'
+    choices:
+      ['Sign, exponent, mantissa', 'Tag, index, offset', 'Opcode, RD, RS', 'Base, offset, page']
+    answer: 0
+    concept: ai
+why_it_works: 'From a NAND gate to a neuron: every AI chip is built from the same gates, adders and registers as yours, arranged for massive parallel MACs.'
+real_world: 'The chips that train large models are mostly MAC arrays fed by HBM; the hard part is moving the data, not the math.'
+points: { pass: 40, section: 15, star: 5 }
+cards:
+  [L21-matmul-cost, L21-gpu-why, L21-power, L21-amdahl, L21-systolic, L21-train-infer, L21-float]

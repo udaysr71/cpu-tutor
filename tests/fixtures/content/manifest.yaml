@@ -1,0 +1,6 @@
+content_version: 1
+solution_salt: test-salt
+# Points not tied to one puzzle . Tune after playtests.
+economy:
+  start_points: 30 # cushion for World 1
+  rebuild: 10 # rebuild an assisted puzzle from a blank canvas

@@ -1,0 +1,71 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "SWAP-reversed",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "sp",
+      "type": "SPLIT",
+      "width": 8
+    },
+    {
+      "id": "m",
+      "type": "MERGE",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sp.in"
+    },
+    {
+      "from": "sp.o0",
+      "to": "m.i7"
+    },
+    {
+      "from": "sp.o1",
+      "to": "m.i6"
+    },
+    {
+      "from": "sp.o2",
+      "to": "m.i5"
+    },
+    {
+      "from": "sp.o3",
+      "to": "m.i4"
+    },
+    {
+      "from": "sp.o4",
+      "to": "m.i3"
+    },
+    {
+      "from": "sp.o5",
+      "to": "m.i2"
+    },
+    {
+      "from": "sp.o6",
+      "to": "m.i1"
+    },
+    {
+      "from": "sp.o7",
+      "to": "m.i0"
+    },
+    {
+      "from": "m.out",
+      "to": "OUT"
+    }
+  ]
+}

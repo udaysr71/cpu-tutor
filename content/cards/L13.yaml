@@ -1,0 +1,77 @@
+level: L13
+cards:
+  - id: L13-branch-def
+    type: definition
+    front: 'What is a conditional branch?'
+    back: 'A jump that happens only when a condition on the flags is true, for example JZ: jump if Z = 1.'
+    tags: [branches]
+  - id: L13-flags-link
+    type: why
+    front: 'Why do branches read flags and not registers?'
+    back: 'The flags hold the result of the last compare or ALU operation. They link the ALU to the control unit.'
+    tags: [branches, flags]
+  - id: L13-cc-predict
+    type: predict
+    front: 'CMP R0, R1 with R0 = 4 and R1 = 4. Which jumps go: JZ, JNZ, JC, JNC?'
+    back: 'JZ and JC. 4 − 4 = 0, so Z = 1, and there is no borrow, so C = 1.'
+    tags: [branches, flags]
+  - id: L13-loop-def
+    type: definition
+    front: 'What is a loop counter?'
+    back: 'A register that counts the passes of a loop. The loop stops when it reaches a limit, often 0.'
+    tags: [loops]
+  - id: L13-review-why
+    type: why
+    front: 'Why step through code that an AI wrote before you trust it?'
+    back: 'It can look right and still be wrong. Stepping shows each value, so you see where it differs from what you expect.'
+    tags: [review]
+  - id: L13-cmp-def
+    type: definition
+    front: 'What does CMP A, B do?'
+    back: 'It computes A − B and sets the flags, but it does not store the result.'
+    tags: [branches]
+  - id: L13-test-top
+    type: why
+    front: 'Why test the loop counter at the top of the loop?'
+    back: 'Then a count of 0 runs the loop 0 times. A test at the end always runs the body once.'
+    tags: [loops]
+  - id: L13-handasm-def
+    type: definition
+    front: 'What is hand assembly?'
+    back: 'Writing the bytes of each instruction yourself, from its opcode and fields.'
+    tags: [loops]
+  - id: L13-carry-ge
+    type: predict
+    front: 'CMP R0, R1 with R0 = 200 and R1 = 100. What are C and Z?'
+    back: 'C = 1 (200 ≥ 100, no borrow) and Z = 0 (the result 100 is not 0).'
+    tags: [branches, flags]
+  - id: L13-abs-rel
+    type: compare
+    front: 'Absolute address or PC-relative address: what is the difference?'
+    back: 'An absolute address is the target itself. A PC-relative address is an offset added to the PC.'
+    tags: [branches]
+  - id: L13-if-shape
+    type: why
+    front: 'How does a CPU do "if" with no "if" instruction?'
+    back: 'A compare sets the flags, and a conditional jump skips the code that must not run.'
+    tags: [branches]
+  - id: L13-trace-def
+    type: definition
+    front: 'What is a trace table?'
+    back: 'A table with one row per step of a program and one column per register or variable.'
+    tags: [loops]
+  - id: L13-mul-loop
+    type: predict
+    front: 'Multiply by repeated addition: how many passes of the loop for 6 × 3, with 3 as the counter?'
+    back: 'Three passes: 0 + 6, + 6, + 6 = 18.'
+    tags: [loops]
+  - id: L13-div-loop
+    type: predict
+    front: 'Divide 17 by 5 by repeated subtraction. What are the quotient and the remainder?'
+    back: 'Quotient 3 (17 → 12 → 7 → 2), remainder 2.'
+    tags: [loops]
+  - id: L13-carry-stop
+    type: why
+    front: 'Why can the carry flag stop a Fibonacci loop?'
+    back: 'C = 1 after ADD means the sum did not fit in 8 bits. The next number would be wrong.'
+    tags: [loops, flags]

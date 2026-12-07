@@ -1,0 +1,75 @@
+id: L07-dff
+content_version: 8
+world: 3
+level: L07
+type: build
+title: D flip-flop
+brief: >-
+  A **clock** is an input that goes 0, 1, 0, 1 at a fixed rate. Build a **flip-flop**: Q takes
+  the value of D only at the **rising edge** of CLK, when CLK goes from 0 to 1. At all other times
+  Q holds. Use two D latches: a **master-slave** pair.
+concepts: [flip-flop, clock, edge]
+terms: [flip-flop, clock, rising edge, falling edge, edge-triggered, master-slave, timing diagram]
+requires: [L07-dlatch]
+allowed_parts: [NAND, NOT, AND, OR, SR, DLATCH]
+pins:
+  inputs: [{ name: D, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: Q, width: 1 }]
+tests:
+  mode: clocked
+  vectors:
+    - { inputs: { D: 1, CLK: 0 }, expected: {} }
+    - { inputs: { D: 1, CLK: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, CLK: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, CLK: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, CLK: 1 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, CLK: 1 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, CLK: 0 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, CLK: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, CLK: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, CLK: 1 }, expected: { Q: 0 } }
+stars: { gates: [11, 10, 9] }
+hints:
+  - {
+      cost: 0,
+      text: 'A D latch is open for all of CLK = 1. A flip-flop must take D at one moment only.',
+    }
+  - {
+      cost: 5,
+      text: 'Use two latches in a row. The first is open while CLK = 0. The second is open while CLK = 1.',
+    }
+  - {
+      cost: 10,
+      text: 'Master m: D from D, E from NOT CLK. Slave s: D from m.Q, E from CLK. Q is s.Q.',
+    }
+unlocks_part: DFF
+misconceptions:
+  - match: { circuit_equals: wrong/L07-dff-latch.json }
+    hint: 'Set CLK = 1, then change D. Q must not change until the next rising edge.'
+    error_type: latch-not-flip-flop
+  - match: { circuit_equals: wrong/L07-dff-falling.json }
+    hint: 'Q changes when CLK goes from 1 to 0. Which latch must be open while CLK = 0?'
+    error_type: falling-edge
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L07-dff.json
+  steps:
+    - 'Add a NOT chip nc on CLK and two DLATCH chips, m (master) and s (slave).'
+    - 'Connect D to m.D and nc.OUT to m.E. The master is open while CLK = 0.'
+    - 'Connect m.Q to s.D and CLK to s.E. The slave is open while CLK = 1. Connect s.Q to Q.'
+  why: 'While CLK = 0, the master follows D and the slave holds. At the rising edge the master closes with the last D, and the slave opens and copies it. While CLK = 1, D cannot pass the closed master.'
+  gate_count_note: '9 NANDs: two 4-NAND latches and 1 NOT.'
+  wrong_answers:
+    - {
+        circuit: wrong/L07-dff-latch.json,
+        why_wrong: 'One latch is open for all of CLK = 1, so Q follows D during that time.',
+      }
+    - {
+        circuit: wrong/L07-dff-falling.json,
+        why_wrong: 'The latches are swapped. Q changes at the falling edge, not at the rising edge.',
+      }
+why_it_works: 'The two latches are never open at the same time, so D gets through only at the edge.'
+real_world: 'Every register in a CPU is made of edge-triggered flip-flops on one clock.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L07-ff-def, L07-edge-def, L07-ms-why]

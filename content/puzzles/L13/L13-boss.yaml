@@ -1,0 +1,229 @@
+id: L13-boss
+content_version: 14
+world: 5
+level: L13
+type: boss
+title: 'L13 boss: three programs in hex'
+brief: >-
+  Write three programs in machine code: multiply by repeated addition, the Fibonacci numbers, and
+  division by repeated subtraction. Then answer five questions. Pass four of the five.
+concepts: [loops, branches]
+terms: [trace table]
+requires: [L13-max]
+hints:
+  - { cost: 0, text: 'Write the pseudocode, then a trace table for a small input, then the bytes.' }
+  - {
+      cost: 5,
+      text: 'Keep one register for each variable. A loop needs a counter, a test and a jump back.',
+    }
+  - { cost: 10, text: 'CMP then JZ, JC or JNC is the test. JMP goes back to the top of the loop.' }
+sections:
+  - id: mul
+    title: Multiply
+    brief: >-
+      R0 = [80] × [81], and store it at address 82. Add the first number to R0 as many times as
+      the second number says. The tests keep the product below 256 and give 1,000 clock cycles.
+    program_tests:
+      format: hex
+      cpu: references/cpu.json
+      max_cycles: 1000
+      cases:
+        - {
+            name: '3 × 4',
+            data: [{ at: 0x80, bytes: [3, 4] }],
+            expect: { R0: 12, mem: [{ at: 0x82, bytes: [12] }] },
+          }
+        - {
+            name: '7 × 0',
+            data: [{ at: 0x80, bytes: [7, 0] }],
+            expect: { R0: 0, mem: [{ at: 0x82, bytes: [0] }] },
+          }
+        - {
+            name: '0 × 5',
+            data: [{ at: 0x80, bytes: [0, 5] }],
+            expect: { R0: 0, mem: [{ at: 0x82, bytes: [0] }] },
+          }
+        - {
+            name: '15 × 17',
+            data: [{ at: 0x80, bytes: [15, 17] }],
+            expect: { R0: 255, mem: [{ at: 0x82, bytes: [255] }] },
+          }
+    hints:
+      - {
+          cost: 0,
+          text: 'Which number is the loop counter? What happens when it is 0 at the start?',
+        }
+      - {
+          cost: 5,
+          text: 'R1 = a, R3 = b, R0 = 0. Loop: test R3, add R1 to R0, subtract 1 from R3.',
+        }
+      - {
+          cost: 10,
+          text: 'CMP R3, R2 with R2 = 0 is AE. SUB R3, R2 with R2 = 1 is 5E. ADD R0, R1 is 41.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L13-boss-mul-end-test.hex }
+        hint: '7 × 0 runs out of time. Does the loop add once before it tests the counter?'
+        error_type: loop-test-at-end
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L13-boss-mul.hex
+      steps:
+        - 'R1 = [80], R3 = [81], R0 = 0.'
+        - 'Loop: R2 = 0, CMP R3, R2, JZ to the end. ADD R0, R1. R2 = 1, SUB R3, R2. JMP to the loop.'
+        - 'End: R2 = 0x82, ST [R2], R0, HALT.'
+      why: 'Multiplication is repeated addition: b passes of the loop add a, b times.'
+      wrong_answers:
+        - {
+            program: programs/L13-boss-mul-end-test.hex,
+            why_wrong: 'The test is at the end, so b = 0 runs the loop 256 times: far too slow.',
+          }
+  - id: fib
+    title: Fibonacci
+    brief: >-
+      Store the Fibonacci numbers 1, 1, 2, 3, 5, … from address 80, one byte each. Stop before a
+      number that does not fit in 8 bits: the carry flag tells you.
+    program_tests:
+      format: hex
+      cpu: references/cpu.json
+      max_cycles: 3000
+      cases:
+        - {
+            name: 'All that fit',
+            expect:
+              { mem: [{ at: 0x80, bytes: [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 0] }] },
+          }
+    hints:
+      - { cost: 0, text: 'After 144 and 233, the next number is 377. What does ADD do with it?' }
+      - {
+          cost: 5,
+          text: 'Keep a in R0 and b in R1. Store both, then a = a + b and b = b + a. JC stops the loop.',
+        }
+      - {
+          cost: 10,
+          text: 'R2 is the address and R3 = 1. ST [R2], R0 is D8; ADD R2, R3 is 4B. When b overflows, a still fits: store it.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L13-boss-fib-lost.hex }
+        hint: '233 is missing. When b overflows, does a still fit?'
+        error_type: lost-last-value
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L13-boss-fib.hex
+      steps:
+        - 'R0 = 1, R1 = 1, R2 = 0x80, R3 = 1.'
+        - 'Loop: store R0 and R1, each followed by R2 = R2 + 1.'
+        - 'ADD R0, R1; JC to HALT. ADD R1, R0; JNC to the loop.'
+        - 'If R1 overflowed, R0 is still good: store it, then HALT.'
+      why: 'The carry flag is the ninth bit of the sum. C = 1 means the true result is larger than 255.'
+      wrong_answers:
+        - {
+            program: programs/L13-boss-fib-lost.hex,
+            why_wrong: 'It stops when b overflows and forgets a = 233, which still fits.',
+          }
+  - id: div
+    title: Divide
+    brief: >-
+      Divide [80] by [81] with repeated subtraction. Put the quotient in R0 and at address 82,
+      and the remainder in R1 and at address 83. The divisor is never 0.
+    program_tests:
+      format: hex
+      cpu: references/cpu.json
+      max_cycles: 8000
+      cases:
+        - {
+            name: '17 / 5',
+            data: [{ at: 0x80, bytes: [17, 5] }],
+            expect: { R0: 3, R1: 2, mem: [{ at: 0x82, bytes: [3, 2] }] },
+          }
+        - {
+            name: '20 / 4',
+            data: [{ at: 0x80, bytes: [20, 4] }],
+            expect: { R0: 5, R1: 0, mem: [{ at: 0x82, bytes: [5, 0] }] },
+          }
+        - {
+            name: '3 / 7',
+            data: [{ at: 0x80, bytes: [3, 7] }],
+            expect: { R0: 0, R1: 3, mem: [{ at: 0x82, bytes: [0, 3] }] },
+          }
+        - {
+            name: '255 / 1',
+            data: [{ at: 0x80, bytes: [255, 1] }],
+            expect: { R0: 255, R1: 0, mem: [{ at: 0x82, bytes: [255, 0] }] },
+          }
+    hints:
+      - { cost: 0, text: 'How many times can you take 5 from 17 before less than 5 is left?' }
+      - {
+          cost: 5,
+          text: 'Loop while a ≥ b: a = a − b and quotient = quotient + 1. CMP a, b sets C = 1 when a ≥ b.',
+        }
+      - {
+          cost: 10,
+          text: 'CMP R1, R3 is A7. JNC leaves the loop. SUB R1, R3 is 57. ADD R0, R2 with R2 = 1 is 42.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L13-boss-div-off.hex }
+        hint: '20 / 4 gives 4 remainder 4. Must the loop run once more when a = b?'
+        error_type: off-by-one-compare
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L13-boss-div.hex
+      steps:
+        - 'R1 = a, R3 = b, R0 = 0, R2 = 1.'
+        - 'Loop: CMP R1, R3. JNC to the end. SUB R1, R3. ADD R0, R2. JMP to the loop.'
+        - 'End: store R0 at 82 and R1 at 83. HALT.'
+      why: 'The loop stops at the first a < b. Then a is the remainder, and the loop count is the quotient.'
+      wrong_answers:
+        - {
+            program: programs/L13-boss-div-off.hex,
+            why_wrong: 'It stops when a ≤ b, so a = b is never subtracted: 20 / 4 gives 4 remainder 4.',
+          }
+mastery_check:
+  - id: q1
+    question: 'R0 = 0 and R1 = 3. The loop is: R0 = R0 + R1, R1 = R1 − 1, jump back if R1 is not 0. What is R0 at the end?'
+    choices: ['3', '6', '9', '0']
+    answer: 1
+    concept: loops
+  - id: q2
+    question: 'What does CMP R0, R1 change?'
+    choices:
+      - 'Only the flags. R0 and R1 stay the same.'
+      - 'R0 becomes R0 − R1.'
+      - 'R1 becomes 0.'
+      - 'The PC.'
+    answer: 0
+    concept: branches
+  - id: q3
+    question: 'A jump uses a PC-relative address with offset −4. Where does it go?'
+    choices:
+      - 'To the address of the next instruction minus 4.'
+      - 'To address 4.'
+      - 'To address −4.'
+      - 'Back 4 instructions, whatever their size.'
+    answer: 0
+    concept: branches
+  - id: q4
+    question: 'A loop never stops. What is the most likely cause?'
+    choices:
+      - 'The loop counter never reaches the value that the test waits for.'
+      - 'The program has a HALT.'
+      - 'The CPU has too few registers.'
+      - 'The clock is too slow.'
+    answer: 0
+    concept: loops
+  - id: q5
+    question: 'What is a trace table?'
+    choices:
+      - 'A table with one row per step and one column per register or variable.'
+      - 'The list of opcodes.'
+      - 'A truth table of the ALU.'
+      - 'The memory map.'
+    answer: 0
+    concept: loops
+why_it_works: 'Three small loops do real arithmetic. With a compare and a branch, a few instructions can compute anything that fits in memory.'
+real_world: 'Early CPUs such as the 6502 had no multiply or divide instruction. Programs did it with loops like yours.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L13-trace-def, L13-mul-loop, L13-div-loop, L13-carry-stop]

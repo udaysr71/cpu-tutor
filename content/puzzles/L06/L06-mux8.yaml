@@ -1,0 +1,61 @@
+id: L06-mux8
+content_version: 6
+world: 2
+level: L06
+type: build
+title: 8-bit MUX from bus gates
+brief: >-
+  Make an 8-bit 2:1 MUX: OUT = A when S = 0, and OUT = B when S = 1. Your 1-bit MUX picked one bit.
+  This select line picks a whole bus. Use NANDs of width 8 to work on all 8 bits at one time.
+concepts: [mux, bus]
+terms: []
+requires: [L06-rol]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX]
+pins:
+  inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: S, width: 1 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: seeded_random
+  formula: 'OUT = S ? B : A'
+  seed: 6005
+  count: 100
+  edge_cases:
+    - { A: 0, B: 255, S: 0 }
+    - { A: 0, B: 255, S: 1 }
+    - { A: 170, B: 85, S: 0 }
+    - { A: 170, B: 85, S: 1 }
+stars: { gates: [40, 32, 25] }
+hints:
+  - {
+      cost: 0,
+      text: 'Your 1-bit MUX was NAND(NAND(A, NOT S), NAND(B, S)). The same works for 8 bits.',
+    }
+  - {
+      cost: 5,
+      text: 'An 8-bit NAND needs S on all 8 bits. Select S and an 8-bit merger and press Shift+W.',
+    }
+  - {
+      cost: 10,
+      text: 'For 3 stars, make NOT S once with a 1-bit NAND. Then merge S and NOT S to 8 bits each.',
+    }
+unlocks_part: MUX8
+misconceptions:
+  - match: { formula_equals: 'OUT = S ? A : B' }
+    hint: 'Set S = 0. OUT must be A. Which input does your circuit give?'
+    error_type: mux-select-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L06-mux8.json
+  steps:
+    - 'Make ns = NAND(S, S): NOT S on 1 bit.'
+    - 'Merge S to 8 bits in ms, and NOT S to 8 bits in mn.'
+    - 'With NANDs of width 8: p = NAND(A, mn), q = NAND(B, ms), OUT = NAND(p, q).'
+  why: 'Each bit of the 8-bit NANDs is one 1-bit MUX. All 8 use the same select line.'
+  gate_count_note: '25 NANDs: 1 for NOT S and 3 × 8 for the bus.'
+  wrong_answers:
+    - { circuit: wrong/L06-mux8-swapped.json, why_wrong: 'A and B are swapped. S = 0 gives B.' }
+why_it_works: 'A bus MUX is 8 bit MUXes side by side with one shared select line.'
+real_world: 'The ALU picks one result from all its operations with a bus MUX. The op code is the select.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L06-mux8-why]

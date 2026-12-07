@@ -1,0 +1,13 @@
+; Tests the counter at the end of the loop.
+98 80   ; 00  LDI R2, 0x80
+C6      ; 02  LD R1, [R2]
+98 81   ; 03  LDI R2, 0x81
+CE      ; 05  LD R3, [R2]
+90 00   ; 06  LDI R0, 0
+98 01   ; 08  LDI R2, 1
+41      ; 0A  ADD R0, R1     loop
+5E      ; 0B  SUB R3, R2
+B2 0A   ; 0C  JNZ 0A
+98 82   ; 0E  LDI R2, 0x82
+D8      ; 10  ST [R2], R0
+F0      ; 11  HALT

@@ -1,0 +1,51 @@
+level: L02
+cards:
+  - id: L02-xnor-def
+    type: definition
+    front: 'When does an XNOR gate give 1?'
+    back: 'When its inputs are equal. XNOR = NOT(A XOR B).'
+    tags: [xnor]
+  - id: L02-xnor-predict
+    type: predict
+    front: 'XNOR gate: A = 1, B = 1. What is the output?'
+    back: '1. The inputs are equal.'
+    tags: [xnor]
+  - id: L02-demorgan-def
+    type: definition
+    front: "Write De Morgan's two laws."
+    back: 'NOT(A AND B) = (NOT A) OR (NOT B). NOT(A OR B) = (NOT A) AND (NOT B).'
+    tags: [de-morgan]
+  - id: L02-demorgan-apply
+    type: why
+    front: 'Which gate is (NOT A) AND (NOT B)?'
+    back: "NOR. By De Morgan's law, (NOT A) AND (NOT B) = NOT(A OR B)."
+    tags: [de-morgan, nor]
+  - id: L02-minterm-def
+    type: definition
+    front: 'What is a minterm?'
+    back: 'An AND term that has each input once, plain or inverted. It is 1 in exactly one row of the truth table.'
+    tags: [minterm]
+  - id: L02-sop-def
+    type: definition
+    front: 'What is a sum of products (SOP)?'
+    back: 'An OR of AND terms. The OR of all the minterms of a truth table is its canonical SOP.'
+    tags: [sop]
+  - id: L02-pos-def
+    type: definition
+    front: 'What is a product of sums (POS)?'
+    back: 'An AND of OR terms. Each OR term (a maxterm) is 0 in exactly one row of the truth table.'
+    tags: [pos, maxterm]
+  - id: L02-majority-predict
+    type: predict
+    front: '3-input majority: A = 1, B = 0, C = 1. What is the output?'
+    back: '1. Two of the three inputs are 1.'
+    tags: [majority]
+  - id: L02-parity-def
+    type: definition
+    front: 'What does an even parity bit do?'
+    back: 'It makes the number of 1s even. For data bits A, B, C, D it is A XOR B XOR C XOR D.'
+    tags: [parity, xor]
+  - id: L02-drill-gates-row
+    type: drill
+    front: 'Truth table rows'
+    drill: { family: gates2, format: row }

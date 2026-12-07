@@ -1,0 +1,140 @@
+id: L04-boss
+content_version: 4
+world: 2
+level: L04
+type: boss
+title: 'L04 boss: signed numbers'
+brief: >-
+  Build two parts for signed numbers, one section at a time. Then answer five questions. Pass four
+  of the five to finish L04.
+concepts: [twos-complement, sign-extension, signed]
+terms: [signed, "two's complement", sign extension, range]
+requires: [L04-swap]
+hints:
+  - { cost: 0, text: "In two's complement, the MSB has a negative value. In 4 bits it is −8." }
+  - {
+      cost: 5,
+      text: 'A negative number has MSB = 1. A copy of the MSB keeps the value when the number gets wider.',
+    }
+  - {
+      cost: 10,
+      text: 'ZERO is NOT (b0 OR b1 OR b2 OR b3). Make it from NANDs, or with OR and NOT chips.',
+    }
+sections:
+  - id: sext
+    title: Sign extender, 4 to 8 bits
+    brief: >-
+      In **two's complement**, the MSB has a negative value: in 4 bits, 1010 is −8 + 2 = −6.
+      **Sign extension** makes a signed number wider and keeps its value. Make the 8-bit OUT
+      with the same signed value as the 4-bit A.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE]
+    pins:
+      inputs: [{ name: A, width: 4 }]
+      outputs: [{ name: OUT, width: 8 }]
+    tests:
+      mode: exhaustive
+      formula: 'OUT = signed(A, 4)'
+    hints:
+      - {
+          cost: 0,
+          text: 'Find the 8-bit form of −1 (1111 in 4 bits). Then find the 8-bit form of 7 (0111).',
+        }
+      - {
+          cost: 5,
+          text: '−1 is 1111 1111 in 8 bits. 7 is 0000 0111. Which bit of A decides the high nibble?',
+        }
+      - {
+          cost: 10,
+          text: 'Connect bits 0 to 3 of A to merger inputs i0 to i3. Connect bit 3 of A to i4, i5, i6 and i7.',
+        }
+    misconceptions:
+      - match: { formula_equals: 'OUT = A' }
+        hint: 'Set A = 1111, which is −1. In 8 bits, −1 is 1111 1111. What does OUT give?'
+        error_type: zero-not-sign-extension
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L04-boss--sext.json
+      steps:
+        - 'Connect A to a 4-bit splitter sp. Add an 8-bit merger m.'
+        - 'Connect sp.o0 to sp.o3 to m.i0 to m.i3.'
+        - 'Connect sp.o3, the sign bit, to m.i4, m.i5, m.i6 and m.i7. Connect m to OUT.'
+      why: 'For a negative number, the new 1 bits add 16 + 32 + 64 and the MSB changes from −8 to −128. The sum is the same.'
+      wrong_answers:
+        - {
+            circuit: wrong/L04-sext-zero.json,
+            why_wrong: 'This is zero extension. It changes −6 (1010) to 10 (0000 1010).',
+          }
+  - id: sign
+    title: Sign and zero test
+    brief: >-
+      A is a 4-bit signed number. Give NEG = 1 when A is negative. Give ZERO = 1 when A is 0. A
+      CPU uses these two outputs as its N and Z flags.
+    allowed_parts: [NAND, NOT, AND, OR, CONST, SPLIT, MERGE]
+    pins:
+      inputs: [{ name: A, width: 4 }]
+      outputs: [{ name: NEG, width: 1 }, { name: ZERO, width: 1 }]
+    tests:
+      mode: exhaustive
+      formula: 'NEG = signed(A, 4) < 0; ZERO = A == 0'
+    stars: { gates: [14, 12, 10], depth: [7, 6, 5] }
+    hints:
+      - { cost: 0, text: "Which one bit tells you that a two's complement number is negative?" }
+      - { cost: 5, text: 'NEG is the MSB. ZERO is 1 only when all 4 bits are 0.' }
+      - {
+          cost: 10,
+          text: 'Invert each bit with a NAND. Then AND the 4 inverted bits: ZERO = NOT b0 AND NOT b1 AND NOT b2 AND NOT b3.',
+        }
+    misconceptions:
+      - match: { formula_equals: 'NEG = bit(A, 0); ZERO = A == 0' }
+        hint: 'Set A = 0001, which is +1. Is +1 negative? Which bit is the sign bit?'
+        error_type: sign-bit-is-lsb
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L04-boss--sign.json
+      steps:
+        - 'Connect A to a 4-bit splitter sp. Connect sp.o3 to NEG.'
+        - 'Make n0 to n3 = NAND(bi, bi): the inverted bits.'
+        - 'Make a1 = AND(n0, n1) and a2 = AND(n2, n3) from 2 NANDs each.'
+        - 'Make ZERO = AND(a1, a2) from 2 NANDs.'
+      why: 'The MSB is 1 for each negative number from −8 to −1. ZERO is the AND of the inverted bits.'
+      gate_count_note: '10 NANDs: 4 to invert, then 3 ANDs of 2 NANDs each.'
+      wrong_answers:
+        - {
+            circuit: wrong/L04-sign-lsb.json,
+            why_wrong: 'This uses bit 0 as the sign. Bit 0 only tells odd from even.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is the 8-bit pattern 1111 1110 as a signed number?'
+    choices: ['254', '−2', '−126', '−1']
+    answer: 1
+    concept: twos-complement
+  - id: q2
+    question: 'What is the range of an 8-bit signed number?'
+    choices: ['0 to 255', '−127 to 127', '−128 to 127', '−256 to 255']
+    answer: 2
+    concept: signed
+  - id: q3
+    question: 'What is 0xC8 as an unsigned number?'
+    choices: ['200', '128', '−56', '212']
+    answer: 0
+    concept: unsigned
+  - id: q4
+    question: 'Sign-extend the 4-bit number 1001 to 8 bits.'
+    choices: ['0000 1001', '1000 1001', '1111 1001', '1001 0000']
+    answer: 2
+    concept: sign-extension
+  - id: q5
+    question: 'Why can one adder add both signed and unsigned numbers?'
+    choices:
+      - 'The bits of the sum are the same. Only the reading of the bits is different.'
+      - 'The adder has a mode input for signed numbers.'
+      - 'Signed numbers use only 7 bits, so they never overflow.'
+    answer: 0
+    concept: twos-complement
+why_it_works: "Two's complement gives the MSB a negative value. So the same bits and the same adder work for signed and unsigned numbers."
+real_world: "Neural networks often store INT8 numbers in two's complement. Sign extension makes them 32 bits wide to add them."
+points: { pass: 30, section: 15, star: 5 }
+cards: [L04-twos-def, L04-range, L04-sext-why, L04-drill-convert8, L04-drill-convert4]

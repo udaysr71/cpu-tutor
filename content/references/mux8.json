@@ -1,0 +1,304 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MUX8-reference",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    },
+    {
+      "name": "B",
+      "width": 8
+    },
+    {
+      "name": "S",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "sa",
+      "type": "SPLIT",
+      "width": 8
+    },
+    {
+      "id": "sb",
+      "type": "SPLIT",
+      "width": 8
+    },
+    {
+      "id": "mo",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "m0",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m1",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m2",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m3",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m4",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m5",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m6",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "m7",
+      "type": "CHIP",
+      "chip": "MUX"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sa.in"
+    },
+    {
+      "from": "B",
+      "to": "sb.in"
+    },
+    {
+      "from": "mo.out",
+      "to": "OUT"
+    },
+    {
+      "from": "sa.o0",
+      "to": "m0.A"
+    },
+    {
+      "from": "sb.o0",
+      "to": "m0.B"
+    },
+    {
+      "from": "S",
+      "to": "m0.S"
+    },
+    {
+      "from": "m0.OUT",
+      "to": "mo.i0"
+    },
+    {
+      "from": "sa.o1",
+      "to": "m1.A"
+    },
+    {
+      "from": "sb.o1",
+      "to": "m1.B"
+    },
+    {
+      "from": "S",
+      "to": "m1.S"
+    },
+    {
+      "from": "m1.OUT",
+      "to": "mo.i1"
+    },
+    {
+      "from": "sa.o2",
+      "to": "m2.A"
+    },
+    {
+      "from": "sb.o2",
+      "to": "m2.B"
+    },
+    {
+      "from": "S",
+      "to": "m2.S"
+    },
+    {
+      "from": "m2.OUT",
+      "to": "mo.i2"
+    },
+    {
+      "from": "sa.o3",
+      "to": "m3.A"
+    },
+    {
+      "from": "sb.o3",
+      "to": "m3.B"
+    },
+    {
+      "from": "S",
+      "to": "m3.S"
+    },
+    {
+      "from": "m3.OUT",
+      "to": "mo.i3"
+    },
+    {
+      "from": "sa.o4",
+      "to": "m4.A"
+    },
+    {
+      "from": "sb.o4",
+      "to": "m4.B"
+    },
+    {
+      "from": "S",
+      "to": "m4.S"
+    },
+    {
+      "from": "m4.OUT",
+      "to": "mo.i4"
+    },
+    {
+      "from": "sa.o5",
+      "to": "m5.A"
+    },
+    {
+      "from": "sb.o5",
+      "to": "m5.B"
+    },
+    {
+      "from": "S",
+      "to": "m5.S"
+    },
+    {
+      "from": "m5.OUT",
+      "to": "mo.i5"
+    },
+    {
+      "from": "sa.o6",
+      "to": "m6.A"
+    },
+    {
+      "from": "sb.o6",
+      "to": "m6.B"
+    },
+    {
+      "from": "S",
+      "to": "m6.S"
+    },
+    {
+      "from": "m6.OUT",
+      "to": "mo.i6"
+    },
+    {
+      "from": "sa.o7",
+      "to": "m7.A"
+    },
+    {
+      "from": "sb.o7",
+      "to": "m7.B"
+    },
+    {
+      "from": "S",
+      "to": "m7.S"
+    },
+    {
+      "from": "m7.OUT",
+      "to": "mo.i7"
+    }
+  ],
+  "chips": {
+    "MUX": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        },
+        {
+          "name": "S",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "ns",
+          "type": "NAND"
+        },
+        {
+          "id": "pa",
+          "type": "NAND"
+        },
+        {
+          "id": "pb",
+          "type": "NAND"
+        },
+        {
+          "id": "o",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "S",
+          "to": "ns.a"
+        },
+        {
+          "from": "S",
+          "to": "ns.b"
+        },
+        {
+          "from": "A",
+          "to": "pa.a"
+        },
+        {
+          "from": "ns.out",
+          "to": "pa.b"
+        },
+        {
+          "from": "B",
+          "to": "pb.a"
+        },
+        {
+          "from": "S",
+          "to": "pb.b"
+        },
+        {
+          "from": "pa.out",
+          "to": "o.a"
+        },
+        {
+          "from": "pb.out",
+          "to": "o.b"
+        },
+        {
+          "from": "o.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

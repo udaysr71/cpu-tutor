@@ -1,0 +1,24 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "ONES-copy",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [],
+  "wires": [
+    {
+      "from": "A",
+      "to": "OUT"
+    }
+  ]
+}

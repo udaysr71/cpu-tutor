@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/migrations.schema.json",
+  "title": "Id migrations",
+  "description": "content/migrations.yaml: puzzle and card ids that a content version renamed. Old saves read old ids as the new ones.",
+  "type": "object",
+  "required": ["migrations"],
+  "additionalProperties": false,
+  "properties": {
+    "migrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["content_version"],
+        "additionalProperties": false,
+        "properties": {
+          "content_version": { "type": "integer", "minimum": 2 },
+          "puzzles": { "$ref": "#/$defs/renames" },
+          "cards": { "$ref": "#/$defs/renames" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "renames": {
+      "description": "Old id → new id.",
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  }
+}

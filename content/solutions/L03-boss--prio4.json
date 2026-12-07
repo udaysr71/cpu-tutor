@@ -1,0 +1,266 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "PRIO4",
+  "inputs": [
+    {
+      "name": "D3",
+      "width": 1
+    },
+    {
+      "name": "D2",
+      "width": 1
+    },
+    {
+      "name": "D1",
+      "width": 1
+    },
+    {
+      "name": "D0",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Y1",
+      "width": 1
+    },
+    {
+      "name": "Y0",
+      "width": 1
+    },
+    {
+      "name": "V",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "hi",
+      "type": "CHIP",
+      "chip": "OR"
+    },
+    {
+      "id": "n2",
+      "type": "CHIP",
+      "chip": "NOT"
+    },
+    {
+      "id": "d1",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "y0",
+      "type": "CHIP",
+      "chip": "OR"
+    },
+    {
+      "id": "lo",
+      "type": "CHIP",
+      "chip": "OR"
+    },
+    {
+      "id": "v",
+      "type": "CHIP",
+      "chip": "OR"
+    }
+  ],
+  "wires": [
+    {
+      "from": "D3",
+      "to": "hi.A"
+    },
+    {
+      "from": "D2",
+      "to": "hi.B"
+    },
+    {
+      "from": "hi.OUT",
+      "to": "Y1"
+    },
+    {
+      "from": "D2",
+      "to": "n2.A"
+    },
+    {
+      "from": "D1",
+      "to": "d1.A"
+    },
+    {
+      "from": "n2.OUT",
+      "to": "d1.B"
+    },
+    {
+      "from": "D3",
+      "to": "y0.A"
+    },
+    {
+      "from": "d1.OUT",
+      "to": "y0.B"
+    },
+    {
+      "from": "y0.OUT",
+      "to": "Y0"
+    },
+    {
+      "from": "D1",
+      "to": "lo.A"
+    },
+    {
+      "from": "D0",
+      "to": "lo.B"
+    },
+    {
+      "from": "hi.OUT",
+      "to": "v.A"
+    },
+    {
+      "from": "lo.OUT",
+      "to": "v.B"
+    },
+    {
+      "from": "v.OUT",
+      "to": "V"
+    }
+  ],
+  "chips": {
+    "AND": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        },
+        {
+          "id": "inv",
+          "type": "CHIP",
+          "chip": "NOT"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "B",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "inv.A"
+        },
+        {
+          "from": "inv.OUT",
+          "to": "OUT"
+        }
+      ]
+    },
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "OR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "na",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "nb",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "na.A"
+        },
+        {
+          "from": "B",
+          "to": "nb.A"
+        },
+        {
+          "from": "na.OUT",
+          "to": "n.a"
+        },
+        {
+          "from": "nb.OUT",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

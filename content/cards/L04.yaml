@@ -1,0 +1,55 @@
+level: L04
+cards:
+  - id: L04-msb-def
+    type: definition
+    front: 'What are the MSB and the LSB of a byte?'
+    back: 'The MSB is bit 7, with the value 128. The LSB is bit 0, with the value 1.'
+    tags: [msb, lsb]
+  - id: L04-byte-def
+    type: definition
+    front: 'How many bits are in a nibble, a byte and a 16-bit word?'
+    back: '4, 8 and 16.'
+    tags: [byte, nibble]
+  - id: L04-nibble-def
+    type: why
+    front: 'Why does one hex digit stand for one nibble?'
+    back: 'A nibble has 4 bits, so 16 values. A hex digit also has 16 values: 0 to F.'
+    tags: [nibble, hex]
+  - id: L04-zext-def
+    type: predict
+    front: 'Zero-extend the 4-bit number 1010 to 8 bits.'
+    back: '0000 1010. The unsigned value stays 10.'
+    tags: [zero-extension]
+  - id: L04-ones-def
+    type: predict
+    front: "What is the one's complement of 0110 1100?"
+    back: '1001 0011. Each bit is inverted.'
+    tags: [ones-complement]
+  - id: L04-endian-def
+    type: definition
+    front: 'What is the difference between little-endian and big-endian?'
+    back: 'Little-endian stores the low byte at the lowest address. Big-endian stores the high byte there.'
+    tags: [endianness]
+  - id: L04-twos-def
+    type: why
+    front: "In 4-bit two's complement, why is 1010 equal to −6?"
+    back: 'The MSB has the value −8. −8 + 2 = −6.'
+    tags: [twos-complement]
+  - id: L04-range
+    type: definition
+    front: 'What is the range of an n-bit signed number? And of an n-bit unsigned number?'
+    back: 'Signed: −2^(n−1) to 2^(n−1) − 1. Unsigned: 0 to 2^n − 1.'
+    tags: [range, signed, unsigned]
+  - id: L04-sext-why
+    type: why
+    front: 'Why does sign extension copy the MSB, and not add 0 bits?'
+    back: 'A negative number has MSB = 1. Copies of 1 keep the value. 0 bits would make it a large positive number.'
+    tags: [sign-extension]
+  - id: L04-drill-convert8
+    type: drill
+    front: 'Number formats, 8 bits'
+    drill: { format: convert, width: 8 }
+  - id: L04-drill-convert4
+    type: drill
+    front: 'Number formats, 4 bits'
+    drill: { format: convert, width: 4 }

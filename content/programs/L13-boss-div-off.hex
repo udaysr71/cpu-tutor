@@ -1,0 +1,17 @@
+; [80] / [81]: quotient in R0 and [82], remainder in R1 and [83]. Repeated subtraction.
+98 80   ; 00  LDI R2, 0x80
+C6      ; 02  LD R1, [R2]    R1 = a (becomes the remainder)
+98 81   ; 03  LDI R2, 0x81
+CE      ; 05  LD R3, [R2]    R3 = b
+90 00   ; 06  LDI R0, 0      R0 = quotient
+98 01   ; 08  LDI R2, 1
+AD      ; 0A  CMP R3, R1     loop
+B3 11   ; 0B  JC 11
+57      ; 0D  SUB R1, R3
+42      ; 0E  ADD R0, R2
+B0 0A   ; 0F  JMP 0A
+98 82   ; 11  LDI R2, 0x82   done
+D8      ; 13  ST [R2], R0
+98 83   ; 14  LDI R2, 0x83
+D9      ; 16  ST [R2], R1
+F0      ; 17  HALT

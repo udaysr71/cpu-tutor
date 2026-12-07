@@ -1,0 +1,72 @@
+level: L14
+cards:
+  - id: L14-stack-def
+    type: definition
+    front: 'What is a stack?'
+    back: 'Memory used last in, first out: PUSH puts a value on top, and POP takes the top value back.'
+    tags: [stack]
+  - id: L14-sp-def
+    type: definition
+    front: 'What does the stack pointer (SP) hold?'
+    back: 'The address of the top of the stack. On your CPU it starts at F0.'
+    tags: [stack]
+  - id: L14-grow-down
+    type: predict
+    front: 'SP = F0. Your CPU runs PUSH R0. Where is R0 written, and what is SP after?'
+    back: 'At address EF, and SP = EF. The stack grows down.'
+    tags: [stack]
+  - id: L14-pointer-def
+    type: definition
+    front: 'What is a pointer?'
+    back: 'A value that is an address. In a register, it lets one instruction reach any byte of memory.'
+    tags: [memory]
+  - id: L14-modes
+    type: compare
+    front: 'Immediate, direct and register-indirect addressing: where is the operand?'
+    back: 'Immediate: in the instruction. Direct: at an address in the instruction. Register-indirect: at the address in a register.'
+    tags: [memory]
+  - id: L14-ea-def
+    type: definition
+    front: 'What is the effective address of an instruction?'
+    back: 'The address that it really uses after its addressing mode is applied.'
+    tags: [memory]
+  - id: L14-lifo
+    type: predict
+    front: 'PUSH 1, PUSH 2, PUSH 3, then three POPs. In which order do the values come out?'
+    back: '3, 2, 1: last in, first out.'
+    tags: [stack]
+  - id: L14-balance
+    type: why
+    front: 'Why must every PUSH in a subroutine have a POP before RET?'
+    back: 'RET pops the return address from the top of the stack. An extra value on top becomes a wrong return address.'
+    tags: [stack]
+  - id: L14-overflow-def
+    type: definition
+    front: 'What is a stack overflow?'
+    back: 'A stack that grows past its space into memory that something else uses.'
+    tags: [stack]
+  - id: L14-call-def
+    type: definition
+    front: 'What does CALL do?'
+    back: 'It pushes the return address (the address of the next instruction), then jumps to the subroutine.'
+    tags: [stack]
+  - id: L14-ret-def
+    type: definition
+    front: 'What does RET do?'
+    back: 'It pops the return address from the stack into the PC.'
+    tags: [stack]
+  - id: L14-convention
+    type: compare
+    front: 'Caller-saved or callee-saved: who keeps the value?'
+    back: 'Caller-saved: the caller saves it before the call if it needs it. Callee-saved: the subroutine saves it and gives it back.'
+    tags: [stack]
+  - id: L14-frame-def
+    type: definition
+    front: 'What is a stack frame?'
+    back: 'The part of the stack that one call uses: its return address, saved registers and local values.'
+    tags: [stack]
+  - id: L14-recursion
+    type: why
+    front: 'Why can a function call itself?'
+    back: 'Each call gets its own stack frame, so the calls do not overwrite each other.'
+    tags: [stack]

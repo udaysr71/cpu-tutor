@@ -1,0 +1,68 @@
+id: L13-max
+content_version: 14
+world: 5
+level: L13
+type: program
+title: 'Branch on carry: the larger number'
+brief: >-
+  Store the larger of the bytes at 80 and 81 at address 82 (unsigned). After CMP A, B, the carry
+  flag C is 1 when A ≥ B. The jump address is **absolute**: the byte after the opcode is the
+  address itself.
+concepts: [branches, flags]
+terms: [absolute address, PC-relative address, offset]
+requires: [L13-sum]
+program_tests:
+  format: hex
+  cpu: references/cpu.json
+  max_cycles: 400
+  cases:
+    - {
+        name: '3 and 9',
+        data: [{ at: 0x80, bytes: [3, 9] }],
+        expect: { mem: [{ at: 0x82, bytes: [9] }] },
+      }
+    - {
+        name: '9 and 3',
+        data: [{ at: 0x80, bytes: [9, 3] }],
+        expect: { mem: [{ at: 0x82, bytes: [9] }] },
+      }
+    - {
+        name: '7 and 7',
+        data: [{ at: 0x80, bytes: [7, 7] }],
+        expect: { mem: [{ at: 0x82, bytes: [7] }] },
+      }
+    - {
+        name: '200 and 100',
+        data: [{ at: 0x80, bytes: [200, 100] }],
+        expect: { mem: [{ at: 0x82, bytes: [200] }] },
+      }
+stars: { bytes: [20, 16, 14] }
+hints:
+  - { cost: 0, text: 'After CMP R0, R1: which flag tells you that R0 is the larger one?' }
+  - { cost: 5, text: 'JC jumps when R0 ≥ R1. If it does not jump, copy R1 into R0 with MOV.' }
+  - {
+      cost: 10,
+      text: 'Load R0 and R1. R2 = 0x82. CMP R0, R1 (A1). JC over MOV R0, R1 (81). ST [R2], R0 (D8).',
+    }
+misconceptions:
+  - match: { program_equals: programs/L13-max-min.hex }
+    hint: 'You stored the smaller number. JC or JNC: which one jumps when R0 ≥ R1?'
+    error_type: max-gives-min
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L13-max.hex
+  steps:
+    - 'Load [80] into R0 and [81] into R1. R2 = 0x82.'
+    - 'CMP R0, R1. JC to the store: R0 is the larger.'
+    - 'Else MOV R0, R1. Then ST [R2], R0 and HALT.'
+  why: 'CMP computes R0 − R1. C = 1 means no borrow, so R0 ≥ R1 as unsigned numbers.'
+  wrong_answers:
+    - {
+        program: programs/L13-max-min.hex,
+        why_wrong: 'JNC jumps when R0 < R1, so this stores the smaller number.',
+      }
+why_it_works: 'One compare and one conditional jump make an "if": the jump skips the code that must not run.'
+real_world: 'A compiler turns "if (a < b)" into a compare and a branch. Unsigned and signed compares read different flags.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L13-carry-ge, L13-abs-rel, L13-if-shape]

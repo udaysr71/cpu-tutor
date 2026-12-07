@@ -1,0 +1,75 @@
+id: L14-sp
+content_version: 15
+world: 5
+level: L14
+type: build
+title: Stack pointer
+brief: >-
+  The **stack** is memory that a program uses last in, first out. The **stack pointer** (SP)
+  holds the address of the top. Your stack grows down: PUSH sets SP = SP − 1, POP sets
+  SP = SP + 1, and RST sets SP = F0, just below the I/O ports.
+concepts: [stack, memory]
+terms: [stack, stack pointer (SP), push, pop]
+requires: [L13-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, INC, ADD8, REG8]
+pins:
+  inputs:
+    - { name: PUSH, width: 1 }
+    - { name: POP, width: 1 }
+    - { name: RST, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: SP, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { PUSH: 0, POP: 0, RST: 1 }, expected: { SP: 0xF0 } }
+    - { inputs: { PUSH: 1, POP: 0, RST: 0 }, expected: { SP: 0xEF } }
+    - { inputs: { PUSH: 1, POP: 0, RST: 0 }, expected: { SP: 0xEE } }
+    - { inputs: { PUSH: 1, POP: 0, RST: 0 }, expected: { SP: 0xED } }
+    - { inputs: { PUSH: 0, POP: 1, RST: 0 }, expected: { SP: 0xEE } }
+    - { inputs: { PUSH: 0, POP: 0, RST: 0 }, expected: { SP: 0xEE } }
+    - { inputs: { PUSH: 0, POP: 1, RST: 0 }, expected: { SP: 0xEF } }
+    - { inputs: { PUSH: 0, POP: 1, RST: 0 }, expected: { SP: 0xF0 } }
+    - { inputs: { PUSH: 1, POP: 0, RST: 0 }, expected: { SP: 0xEF } }
+    - { inputs: { PUSH: 0, POP: 0, RST: 1 }, expected: { SP: 0xF0 } }
+hints:
+  - {
+      cost: 0,
+      text: 'SP is a register. Which two values can it take next, besides its reset value?',
+    }
+  - { cost: 5, text: 'SP + 1 comes from INC. SP − 1 is SP + 0xFF: an ADD8 with B = 0xFF.' }
+  - {
+      cost: 10,
+      text: 'A MUX8 picks SP + 1 or SP − 1 with PUSH; a second MUX8 picks 0xF0 with RST. LOAD = PUSH OR POP OR RST.',
+    }
+unlocks_part: SPU
+misconceptions:
+  - match: { circuit_equals: wrong/L14-sp-grows-up.json }
+    hint: 'After a PUSH, SP is larger. Which way must this stack grow?'
+    error_type: stack-grows-up
+  - match: { circuit_equals: wrong/L14-sp-reset-zero.json }
+    hint: 'After RST and a PUSH, SP is FF: an I/O address. Where does the stack start?'
+    error_type: sp-reset-zero
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L14-sp.json
+  steps:
+    - 'Add a REG8 sp, an INC inc and an ADD8 dec with B = 0xFF and CIN = 0.'
+    - 'MUX8 m1: A = inc.OUT, B = dec.S, S = PUSH. MUX8 m2: A = m1.OUT, B = 0xF0, S = RST.'
+    - 'sp.D = m2.OUT. sp.LOAD = PUSH OR POP OR RST.'
+  why: "Adding 0xFF is subtracting 1 in 8 bits: 0xFF is −1 in two's complement."
+  wrong_answers:
+    - {
+        circuit: wrong/L14-sp-grows-up.json,
+        why_wrong: 'PUSH adds 1 and POP subtracts 1: the stack grows up, into the I/O ports.',
+      }
+    - {
+        circuit: wrong/L14-sp-reset-zero.json,
+        why_wrong: 'RST sets SP = 0, so the first PUSH writes at FF, an I/O address.',
+      }
+why_it_works: 'The stack starts at the top of RAM and grows down, toward the program and data at the bottom.'
+real_world: 'x86 and ARM stacks also grow down. A stack overflow is a stack that grows into memory that something else uses.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L14-stack-def, L14-sp-def, L14-grow-down]

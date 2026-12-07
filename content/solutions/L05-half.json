@@ -1,0 +1,97 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "HALF",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    },
+    {
+      "name": "B",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "S",
+      "width": 1
+    },
+    {
+      "name": "C",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "NAND"
+    },
+    {
+      "id": "p",
+      "type": "NAND"
+    },
+    {
+      "id": "q",
+      "type": "NAND"
+    },
+    {
+      "id": "s",
+      "type": "NAND"
+    },
+    {
+      "id": "c",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "n.a"
+    },
+    {
+      "from": "B",
+      "to": "n.b"
+    },
+    {
+      "from": "A",
+      "to": "p.a"
+    },
+    {
+      "from": "n.out",
+      "to": "p.b"
+    },
+    {
+      "from": "B",
+      "to": "q.a"
+    },
+    {
+      "from": "n.out",
+      "to": "q.b"
+    },
+    {
+      "from": "p.out",
+      "to": "s.a"
+    },
+    {
+      "from": "q.out",
+      "to": "s.b"
+    },
+    {
+      "from": "n.out",
+      "to": "c.a"
+    },
+    {
+      "from": "n.out",
+      "to": "c.b"
+    },
+    {
+      "from": "s.out",
+      "to": "S"
+    },
+    {
+      "from": "c.out",
+      "to": "C"
+    }
+  ]
+}

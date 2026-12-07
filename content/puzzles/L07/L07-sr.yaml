@@ -1,0 +1,76 @@
+id: L07-sr
+content_version: 7
+world: 3
+level: L07
+type: worked
+title: 'Worked example: SR latch'
+brief: >-
+  Until now, the outputs of a circuit came only from its inputs. In **sequential logic**, the
+  outputs also come from a **state**: a value that the circuit keeps. Two NANDs with **feedback**
+  keep one bit. This circuit is an **SR latch**. Go through the worked example, then run the tests.
+concepts: [latch, state, feedback]
+terms: [sequential logic, state, feedback, latch, SR latch, forbidden state]
+requires: [L06-boss]
+allowed_parts: [NAND, NOT]
+pins:
+  inputs: [{ name: S, width: 1 }, { name: R, width: 1 }]
+  outputs: [{ name: Q, width: 1 }, { name: QN, width: 1 }]
+start_circuit: starts/L07-sr.json
+walkthrough:
+  - text: 'Set R = 1 (reset). The NOT chip nr gives 0, so NAND qn gives QN = 1. Then NAND q gives Q = 0.'
+    inputs: { S: 0, R: 1 }
+    parts: [nr, qn]
+  - text: 'Set R = 0. Q stays 0. QN = 1 goes back into NAND q and keeps Q at 0. This loop is the feedback.'
+    inputs: { S: 0, R: 0 }
+    parts: [q, qn]
+  - text: 'Set S = 1 (set). The NOT chip ns gives 0, so Q = 1. Then QN = 0. Look at the Time panel: each change is one step.'
+    inputs: { S: 1, R: 0 }
+    parts: [ns, q]
+  - text: 'Set S = 0. Q stays 1. With S = 0 and R = 0, the latch holds its state. It keeps one bit.'
+    inputs: { S: 0, R: 0 }
+  - text: 'Set S = 1 and R = 1. Now Q = 1 and QN = 1. QN is not the opposite of Q. This is the forbidden state.'
+    inputs: { S: 1, R: 1 }
+  - text: 'Set S = 0 and R = 0 at the same time. Both NANDs change together, again and again. The circuit oscillates. Press Reset (R) to power it up again.'
+    inputs: { S: 0, R: 0 }
+tests:
+  mode: clocked
+  vectors:
+    - { inputs: { S: 0, R: 1 }, expected: { Q: 0, QN: 1 } }
+    - { inputs: { S: 0, R: 0 }, expected: { Q: 0, QN: 1 } }
+    - { inputs: { S: 1, R: 0 }, expected: { Q: 1, QN: 0 } }
+    - { inputs: { S: 0, R: 0 }, expected: { Q: 1, QN: 0 } }
+    - { inputs: { S: 1, R: 1 }, expected: { Q: 1, QN: 1 } }
+    - { inputs: { S: 0, R: 1 }, expected: { Q: 0, QN: 1 } }
+    - { inputs: { S: 0, R: 0 }, expected: { Q: 0, QN: 1 } }
+stars: { gates: [6, 5, 4] }
+hints:
+  - { cost: 0, text: 'Run the tests. The circuit on the canvas already passes.' }
+  - { cost: 5, text: 'The tests run in order, on one state. Each row is one step of time.' }
+  - {
+      cost: 10,
+      text: 'Q = NAND(NOT S, QN) and QN = NAND(NOT R, Q). Each NAND reads the output of the other.',
+    }
+unlocks_part: SR
+misconceptions:
+  - match: { circuit_equals: wrong/L07-sr-no-feedback.json }
+    hint: 'Set S = 1, then S = 0. Q must stay 1. Which wire brings the old Q back in?'
+    error_type: latch-no-feedback
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L07-sr.json
+  steps:
+    - 'Make ns = NAND(S, S) and nr = NAND(R, R). They invert S and R.'
+    - 'Make q = NAND(ns, qn) and qn = NAND(nr, q). Each NAND reads the output of the other.'
+    - 'Connect q to Q and qn to QN.'
+  why: 'When S = 0 and R = 0, both NOTs give 1. Then each NAND is a NOT of the other NAND. Two NOTs in a loop keep their value.'
+  gate_count_note: '4 NANDs: 2 for the NOTs and 2 for the loop.'
+  wrong_answers:
+    - {
+        circuit: wrong/L07-sr-no-feedback.json,
+        why_wrong: 'Q is a copy of S. There is no loop, so the circuit forgets the 1 when S goes back to 0.',
+      }
+why_it_works: 'A loop of two inverting gates has two stable states. The inputs push it into one state, and the loop keeps it there.'
+real_world: 'Each bit of the static RAM in a CPU cache is a pair of inverters in a loop, like this latch.'
+points: { pass: 5, star: 5 }
+cards: [L07-seq-def, L07-sr-hold, L07-forbidden, L07-feedback-why]

@@ -1,0 +1,208 @@
+id: L19-boss
+content_version: 20
+world: 6
+level: L19
+type: boss
+title: 'L19 boss: the memory hierarchy'
+brief: >-
+  Compare a direct-mapped and a 2-way cache on one trace, find the AMAT of a 3-level hierarchy,
+  and see why loop order matters. Then answer five questions. Pass four of the five.
+concepts: [cache]
+terms:
+  [
+    set-associative,
+    way,
+    LRU,
+    AMAT,
+    L1 cache,
+    L2 cache,
+    L3 cache,
+    last-level cache (LLC),
+    write-through,
+    write-back cache,
+    cache coherence,
+    MESI,
+  ]
+requires: [L19-vm]
+hints:
+  - { cost: 0, text: 'Keep a table of every line (or set) and update it after each access.' }
+  - {
+      cost: 5,
+      text: 'AMAT = hit time + miss rate × miss penalty. The penalty of one level is the AMAT of the next.',
+    }
+  - { cost: 10, text: 'A loop over rows reads bytes that sit next to each other in memory.' }
+sections:
+  - id: ways
+    title: Direct-mapped or 2-way
+    brief: >-
+      Both caches hold 4 lines of 4 bytes and start empty. The direct-mapped cache has 4 sets of
+      1 way. The 2-way cache has 2 sets of 2 ways (set = bit 2 of the address) and replaces the
+      **LRU** (least recently used) line.
+    worksheet:
+      figure: |-
+        Trace: 00 40 04 00 40 08 44 04 00 48 40 0C 01 41 05 45
+      fields:
+        - { id: dm, label: 'Hits in the direct-mapped cache', kind: number, answer: 1 }
+        - { id: two, label: 'Hits in the 2-way cache', kind: number, answer: 5 }
+        - {
+            id: why,
+            label: 'Which kind of miss does the 2-way cache remove: compulsory, capacity or conflict?',
+            kind: text,
+            answer: 'conflict',
+          }
+    hints:
+      - {
+          cost: 0,
+          text: 'In the direct-mapped cache, 00 and 40 both use line 0. What happens when they take turns?',
+        }
+      - {
+          cost: 5,
+          text: 'In the 2-way cache, 00 and 40 both go to set 0, but set 0 has room for both.',
+        }
+      - {
+          cost: 10,
+          text: 'Direct-mapped: only access 15 (05 after 04 and 01) hits. 2-way: accesses 4, 5, 8, 14 and 15 hit.',
+        }
+    misconceptions:
+      - match: { field_equals: { field: why, value: 'capacity' } }
+        hint: 'Both caches hold 16 bytes, so their capacity is the same. What else differs?'
+        error_type: miss-kind-confused
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'Direct-mapped: 00 and 40, and 04 and 44, push each other out. 1 hit of 16.'
+        - '2-way: each set keeps two blocks, so 00 and 40 can stay together. 5 hits of 16.'
+        - 'The same size gives more hits: the 2-way cache removes conflict misses.'
+      why: 'More ways mean fewer conflicts for the same size, at the cost of more tag compares.'
+      wrong_answers:
+        - {
+            answers: { why: 'capacity' },
+            why_wrong: 'Both caches have the same capacity; the extra misses are conflicts.',
+          }
+  - id: amat
+    title: AMAT of three levels
+    brief: >-
+      **AMAT** is the average memory access time: hit time + miss rate × miss penalty. The miss
+      penalty of a level is the AMAT of the level below it.
+    worksheet:
+      figure: |-
+        Level   Hit time    Miss rate (of the accesses that reach it)
+        L1      4 cycles    10%
+        L2      12 cycles   20%
+        L3      40 cycles   50%
+        RAM     200 cycles  -
+      fields:
+        - { id: l3, label: 'AMAT seen from L3 (cycles)', kind: number, answer: 140 }
+        - { id: l2, label: 'AMAT seen from L2 (cycles)', kind: number, answer: 40 }
+        - { id: l1, label: 'AMAT of the whole hierarchy (cycles)', kind: number, answer: 8 }
+    hints:
+      - { cost: 0, text: 'Start at the bottom: L3 has a 50% chance to go to RAM.' }
+      - { cost: 5, text: 'L3: 40 + 0.5 × 200. L2: 12 + 0.2 × (the L3 answer).' }
+      - { cost: 10, text: 'L1: 4 + 0.1 × 40.' }
+    misconceptions:
+      - match: { field_equals: { field: l1, value: 24 } }
+        hint: 'You added the hit time of each level. How often does an access go past L1?'
+        error_type: amat-no-rates
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'L3: 40 + 0.5 × 200 = 140.'
+        - 'L2: 12 + 0.2 × 140 = 40.'
+        - 'L1: 4 + 0.1 × 40 = 8 cycles.'
+      why: 'Even with RAM at 200 cycles, the average access takes 8: most accesses never leave L1.'
+      wrong_answers:
+        - {
+            answers: { l1: 24 },
+            why_wrong: '24 is 4 + 12 + 8 with no miss rates; most accesses stop at L1.',
+          }
+  - id: loops
+    title: Rows or columns
+    brief: >-
+      A 4 × 4 byte array starts at 80, stored row by row. A tiny direct-mapped cache has 2 lines of
+      4 bytes. One loop reads the array row by row, the other column by column.
+    worksheet:
+      figure: |-
+        Row 0: 80 81 82 83
+        Row 1: 84 85 86 87
+        Row 2: 88 89 8A 8B
+        Row 3: 8C 8D 8E 8F
+      fields:
+        - { id: rows, label: 'Misses when you read row by row', kind: number, answer: 4 }
+        - { id: cols, label: 'Misses when you read column by column', kind: number, answer: 16 }
+        - {
+            id: faster,
+            label: 'Which order is faster: rows or columns?',
+            kind: text,
+            answer: 'rows',
+          }
+    hints:
+      - { cost: 0, text: 'One cache line holds one row of this array.' }
+      - { cost: 5, text: 'Row order: one miss per row, then 3 hits.' }
+      - {
+          cost: 10,
+          text: 'Column order: 80, 84, 88, 8C need 4 lines, but the cache has 2, so every access misses.',
+        }
+    misconceptions:
+      - match: { field_equals: { field: faster, value: 'columns' } }
+        hint: 'Which order reads bytes that are next to each other in memory?'
+        error_type: locality-ignored
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'Rows: each row is one line: 1 miss and 3 hits per row, 4 misses in all.'
+        - 'Columns: each access needs another row, and 2 lines cannot keep 4 rows: 16 misses.'
+      why: 'Row order uses spatial locality: the bytes of one line are used before the line leaves.'
+      wrong_answers:
+        - {
+            answers: { faster: 'columns' },
+            why_wrong: 'Columns jump 4 bytes each time and miss on every access.',
+          }
+mastery_check:
+  - id: q1
+    question: 'Why is a cache fast?'
+    choices:
+      - 'It is small SRAM close to the CPU, and programs reuse nearby data.'
+      - 'It is DRAM with a faster clock.'
+      - 'It compresses the data.'
+      - 'It is on the disk.'
+    answer: 0
+    concept: cache
+  - id: q2
+    question: 'What does a write-back cache do on a store?'
+    choices:
+      - 'It writes only the cache line and marks it dirty; RAM gets it when the line leaves.'
+      - 'It writes RAM at once, every time.'
+      - 'It ignores the store.'
+      - 'It flushes the whole cache.'
+    answer: 0
+    concept: cache
+  - id: q3
+    question: 'Which level is usually shared by all cores?'
+    choices: ['The L3 cache', 'The L1 cache', 'The registers', 'The TLB']
+    answer: 0
+    concept: cache
+  - id: q4
+    question: 'Two cores have the same line in their caches. Core 1 writes it. What does MESI do?'
+    choices:
+      - "Core 2's copy becomes Invalid, and core 1's copy becomes Modified."
+      - 'Nothing: each core keeps its own value.'
+      - 'Both copies become Exclusive.'
+      - 'RAM is written at once.'
+    answer: 0
+    concept: cache
+  - id: q5
+    question: 'Why does DRAM need refresh?'
+    choices:
+      - 'Each bit is a charge in a tiny capacitor that leaks away.'
+      - 'The clock stops.'
+      - 'To make it faster.'
+      - 'SRAM needs refresh, not DRAM.'
+    answer: 0
+    concept: memory
+why_it_works: 'The hierarchy works because programs are not random: they reuse data (temporal locality) and use data next to it (spatial locality).'
+real_world: 'A modern chip spends more area on caches than on the cores; a miss to RAM costs about 300 cycles of a 4 GHz core.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L19-amat-def, L19-ways-def, L19-writeback, L19-levels, L19-mesi, L19-rows]

@@ -1,0 +1,46 @@
+id: L01-not
+content_version: 1
+world: 1
+level: L01
+type: build
+title: NOT from NAND
+brief: >-
+  A **NAND** gate gives 0 only when both of its inputs are 1. You have only NAND.
+  How do you make NOT? A **NOT** gate gives the opposite of its input.
+concepts: [universal-gate]
+terms: [NAND, NOT]
+allowed_parts: [NAND]
+pins:
+  inputs: [{ name: A, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = NOT A'
+stars: { gates: [3, 2, 1], depth: [3, 2, 1] }
+hints:
+  - { cost: 0, text: 'What does NAND give when both of its inputs are the same?' }
+  - { cost: 5, text: 'Write the NAND truth table. Look only at the rows where a = b.' }
+  - { cost: 10, text: 'Connect A to both inputs of one NAND. Then test A = 0 and A = 1.' }
+misconceptions:
+  - match: { truth_table_equals: 'A' }
+    hint: 'Set A to 1. What must NOT give? What does your circuit give?'
+    error_type: no-inversion
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-not.json
+  steps:
+    - 'Place one NAND.'
+    - 'Connect input A to pin a and to pin b of the NAND.'
+    - 'Connect the NAND output to OUT.'
+  why: 'When both inputs are A, NAND gives NOT(A AND A). A AND A is A, so the output is NOT A.'
+  gate_count_note: 'One NAND is the minimum. No circuit with 0 gates can invert a signal.'
+  wrong_answers:
+    - { expression: 'A', why_wrong: 'A wire only copies the signal. It does not invert it.' }
+    - circuit: wrong/L01-not-double.json
+      why_wrong: 'Two NOTs in series cancel. The output is A again.'
+why_it_works: 'NAND(A, A) = NOT(A AND A) = NOT A. One NAND with joined inputs is a NOT gate.'
+real_world: 'A CMOS NOT gate uses 2 transistors. Chip designers use NOT gates as buffers too.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-not-def, L01-not-predict]
+unlocks_part: NOT

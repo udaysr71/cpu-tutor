@@ -1,0 +1,42 @@
+level: L09
+cards:
+  - id: L09-fsm-def
+    type: definition
+    front: 'What are the three parts of a finite state machine (FSM)?'
+    back: 'A state register, next-state logic in front of it, and output logic.'
+    tags: [fsm]
+  - id: L09-table-def
+    type: definition
+    front: 'What does a state table show?'
+    back: 'For each state and input: the next state and the outputs. It is the truth table of the next-state logic.'
+    tags: [fsm]
+  - id: L09-gray-why
+    type: predict
+    front: 'A 2-bit Gray counter is at 11. What is the next state?'
+    back: '10. In a Gray code only one bit changes at each step: 00, 01, 11, 10.'
+    tags: [fsm]
+  - id: L09-onehot-def
+    type: definition
+    front: 'What is one-hot encoding?'
+    back: 'One flip-flop per state. Exactly one flip-flop is 1: the one of the current state.'
+    tags: [state-encoding]
+  - id: L09-reset-why
+    type: why
+    front: 'Why must the reset of a one-hot FSM set one bit to 1?'
+    back: 'With all bits 0, the machine is in no state. No transition leads out of it, so it stays there.'
+    tags: [state-encoding, fsm]
+  - id: L09-moore-mealy
+    type: definition
+    front: 'What is the difference between a Moore machine and a Mealy machine?'
+    back: 'Moore: the outputs come from the state only. Mealy: the outputs come from the state and the current inputs.'
+    tags: [fsm]
+  - id: L09-encoding-count
+    type: predict
+    front: 'An FSM has 8 states. How many flip-flops for binary encoding, and for one-hot?'
+    back: 'Binary: 3 (2³ = 8). One-hot: 8.'
+    tags: [state-encoding]
+  - id: L09-control-fsm
+    type: why
+    front: 'Why is the control unit of a CPU a state machine?'
+    back: 'An instruction takes several steps: fetch, decode, execute. The state is the step, and the outputs are the control signals for that step.'
+    tags: [fsm]

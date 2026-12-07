@@ -1,0 +1,158 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MUX8-wrong-swapped",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    },
+    {
+      "name": "B",
+      "width": 8
+    },
+    {
+      "name": "S",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "ns",
+      "type": "NAND"
+    },
+    {
+      "id": "s8",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "n8",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "pa",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "pb",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "o",
+      "type": "NAND",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "S",
+      "to": "ns.a"
+    },
+    {
+      "from": "S",
+      "to": "ns.b"
+    },
+    {
+      "from": "S",
+      "to": "s8.i0"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i0"
+    },
+    {
+      "from": "S",
+      "to": "s8.i1"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i1"
+    },
+    {
+      "from": "S",
+      "to": "s8.i2"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i2"
+    },
+    {
+      "from": "S",
+      "to": "s8.i3"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i3"
+    },
+    {
+      "from": "S",
+      "to": "s8.i4"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i4"
+    },
+    {
+      "from": "S",
+      "to": "s8.i5"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i5"
+    },
+    {
+      "from": "S",
+      "to": "s8.i6"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i6"
+    },
+    {
+      "from": "S",
+      "to": "s8.i7"
+    },
+    {
+      "from": "ns.out",
+      "to": "n8.i7"
+    },
+    {
+      "from": "A",
+      "to": "pa.a"
+    },
+    {
+      "from": "s8.out",
+      "to": "pa.b"
+    },
+    {
+      "from": "B",
+      "to": "pb.a"
+    },
+    {
+      "from": "n8.out",
+      "to": "pb.b"
+    },
+    {
+      "from": "pa.out",
+      "to": "o.a"
+    },
+    {
+      "from": "pb.out",
+      "to": "o.b"
+    },
+    {
+      "from": "o.out",
+      "to": "OUT"
+    }
+  ]
+}

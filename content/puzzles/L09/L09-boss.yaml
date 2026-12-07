@@ -1,0 +1,163 @@
+id: L09-boss
+content_version: 10
+world: 3
+level: L09
+type: boss
+title: 'L09 boss: state machines'
+brief: >-
+  Build two state machines: a traffic light and a "101" detector. Each test row is one clock
+  cycle. Then answer five questions. Pass four of the five.
+concepts: [fsm, state-encoding]
+terms: [output logic, Moore machine, Mealy machine]
+requires: [L09-ring]
+hints:
+  - {
+      cost: 0,
+      text: 'Draw the state diagram first: one circle per state, one arrow per transition.',
+    }
+  - { cost: 5, text: 'One-hot encoding needs one DFF per state and a small rule for each.' }
+  - {
+      cost: 10,
+      text: 'A MUX with the input as its select line picks "stay" or "move on" for each state bit.',
+    }
+sections:
+  - id: traffic
+    title: Traffic light
+    brief: >-
+      A **Moore machine**: the outputs come from the state only. States RED, GREEN, YELLOW. When
+      the timer input T = 1, go to the next state: RED → GREEN → YELLOW → RED. When T = 0, stay.
+      RST = 1 goes to RED. Exactly one of R, Y, G is 1.
+    allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
+    pins:
+      inputs: [{ name: T, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
+      outputs: [{ name: R, width: 1 }, { name: Y, width: 1 }, { name: G, width: 1 }]
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { T: 0, RST: 1 }, expected: { R: 1, Y: 0, G: 0 } }
+        - { inputs: { T: 0, RST: 0 }, expected: { R: 1, Y: 0, G: 0 } }
+        - { inputs: { T: 1, RST: 0 }, expected: { R: 0, Y: 0, G: 1 } }
+        - { inputs: { T: 0, RST: 0 }, expected: { R: 0, Y: 0, G: 1 } }
+        - { inputs: { T: 1, RST: 0 }, expected: { R: 0, Y: 1, G: 0 } }
+        - { inputs: { T: 1, RST: 0 }, expected: { R: 1, Y: 0, G: 0 } }
+        - { inputs: { T: 1, RST: 0 }, expected: { R: 0, Y: 0, G: 1 } }
+        - { inputs: { T: 0, RST: 1 }, expected: { R: 1, Y: 0, G: 0 } }
+    hints:
+      - {
+          cost: 0,
+          text: 'Use one DFF per colour. Each colour stays when T = 0 and takes the colour before it when T = 1.',
+        }
+      - { cost: 5, text: 'GREEN comes after RED, YELLOW after GREEN, RED after YELLOW.' }
+      - {
+          cost: 10,
+          text: 'mg = MUX(G, R, T). G next = (NOT RST) AND mg. R next = RST OR MUX(R, Y, T).',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L09-traffic-order.json }
+        hint: 'From RED, the light goes to GREEN, not YELLOW. Check the arrows of your state diagram.'
+        error_type: transition-order
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L09-boss--traffic.json
+      steps:
+        - 'Add DFF chips fr, fg, fy on CLK. Connect their Q to R, G and Y.'
+        - 'Add MUX chips: mr = MUX(fr.Q, fy.Q, T), mg = MUX(fg.Q, fr.Q, T), my = MUX(fy.Q, fg.Q, T).'
+        - 'fr.D = RST OR mr. fg.D = (NOT RST) AND mg. fy.D = (NOT RST) AND my.'
+      why: 'Each MUX is one row of the state table for its state bit: stay when T = 0, take the state before when T = 1.'
+      wrong_answers:
+        - {
+            circuit: wrong/L09-traffic-order.json,
+            why_wrong: 'The transitions go RED → YELLOW → GREEN. The arrows of the diagram are reversed.',
+          }
+  - id: detect
+    title: '"101" detector'
+    brief: >-
+      Z = 1 when the last three bits of X, with the newest last, are 1, 0, 1. Overlaps count: 10101
+      gives Z = 1 twice. RST = 1 clears the history. Here the state is the last three bits.
+    allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
+    pins:
+      inputs: [{ name: X, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
+      outputs: [{ name: Z, width: 1 }]
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { X: 0, RST: 1 }, expected: { Z: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
+        - { inputs: { X: 1, RST: 1 }, expected: { Z: 0 } }
+    hints:
+      - { cost: 0, text: 'Keep the last three bits in a 3-bit shift register.' }
+      - { cost: 5, text: 'Z is output logic on the state: 1 only for the state 101.' }
+      - {
+          cost: 10,
+          text: 'With f0 the newest bit: Z = f2.Q AND (NOT f1.Q) AND f0.Q. Clear each D with NOT RST.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L09-detect-short.json }
+        hint: 'After RST, the input 0, 1 gives Z = 1. But there was no first 1. Check all three bits.'
+        error_type: detector-too-short
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L09-boss--detect.json
+      steps:
+        - 'Add DFF chips f0, f1, f2 on CLK. f0.D = (NOT RST) AND X, f1.D = (NOT RST) AND f0.Q, f2.D = (NOT RST) AND f1.Q.'
+        - 'Add a NOT n1 on f1.Q. Z = AND(AND(f2.Q, n1.OUT), f0.Q).'
+      why: 'The state holds the last three bits, so the output logic only has to recognize one state.'
+      wrong_answers:
+        - {
+            circuit: wrong/L09-detect-short.json,
+            why_wrong: 'Z looks only at the last two bits, 0 and 1. It misses the first 1 of the pattern.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is the difference between a Moore and a Mealy machine?'
+    choices:
+      - 'A Moore output depends on the state only. A Mealy output depends on the state and the inputs.'
+      - 'A Moore machine has no clock.'
+      - 'A Mealy machine has no state.'
+      - 'A Moore machine uses one-hot encoding.'
+    answer: 0
+    concept: fsm
+  - id: q2
+    question: 'An FSM has 5 states. How many flip-flops does binary encoding need? And one-hot?'
+    choices: ['3 and 5', '5 and 3', '2 and 5', '3 and 3']
+    answer: 0
+    concept: state-encoding
+  - id: q3
+    question: 'What does the next-state logic of an FSM compute?'
+    choices:
+      - 'The outputs from the inputs only.'
+      - 'The next state from the current state and the inputs.'
+      - 'The clock frequency.'
+      - 'The reset state.'
+    answer: 1
+    concept: fsm
+  - id: q4
+    question: 'Why does an FSM need a reset state?'
+    choices:
+      - 'At power-up the flip-flops can hold any value. Reset puts the machine in a known state.'
+      - 'To make the clock start.'
+      - 'To save flip-flops.'
+      - 'Reset is only for Mealy machines.'
+    answer: 0
+    concept: fsm
+  - id: q5
+    question: 'Which part of a CPU is a state machine?'
+    choices: ['The ALU', 'The register file', 'The control unit', 'The bus']
+    answer: 2
+    concept: fsm
+why_it_works: 'Every FSM is the same pattern: a state register, next-state logic in front of it and output logic after it.'
+real_world: 'The control unit of a CPU is an FSM. Its state is the step of the instruction; its outputs are the control signals.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L09-moore-mealy, L09-encoding-count, L09-control-fsm]

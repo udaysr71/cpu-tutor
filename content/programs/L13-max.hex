@@ -1,0 +1,11 @@
+; [82] = the larger of [80] and [81] (unsigned).
+98 80   ; 00  LDI R2, 0x80
+C2      ; 02  LD R0, [R2]
+98 81   ; 03  LDI R2, 0x81
+C6      ; 05  LD R1, [R2]
+98 82   ; 06  LDI R2, 0x82
+A1      ; 08  CMP R0, R1     C = 1 when R0 >= R1
+B3 0C   ; 09  JC 0C
+81      ; 0B  MOV R0, R1     R1 is larger
+D8      ; 0C  ST [R2], R0
+F0      ; 0D  HALT

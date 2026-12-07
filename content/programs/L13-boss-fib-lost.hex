@@ -1,0 +1,17 @@
+; Fibonacci numbers 1, 1, 2, 3, ... from address 80, while they fit in 8 bits.
+90 01   ; 00  LDI R0, 1      R0 = a
+94 01   ; 02  LDI R1, 1      R1 = b
+98 80   ; 04  LDI R2, 0x80   R2 = address
+9C 01   ; 06  LDI R3, 1
+D8      ; 08  ST [R2], R0    loop: store a
+4B      ; 09  ADD R2, R3
+D9      ; 0A  ST [R2], R1    store b
+4B      ; 0B  ADD R2, R3
+41      ; 0C  ADD R0, R1     a = a + b
+B3 15   ; 0D  JC 15          carry: a does not fit, done
+44      ; 0F  ADD R1, R0     b = b + a
+B4 08   ; 10  JNC 08
+F0      ; 12  HALT
+4B      ; 13  ADD R2, R3
+F0      ; 14  HALT
+F0      ; 15  HALT

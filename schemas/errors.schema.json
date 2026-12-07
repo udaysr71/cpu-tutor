@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/errors.schema.json",
+  "title": "Known mistakes",
+  "description": "content/errors.yaml: one entry for each misconception error_type, with its name and its error card.",
+  "type": "object",
+  "required": ["errors"],
+  "additionalProperties": false,
+  "properties": {
+    "errors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "front", "back"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "front": { "type": "string", "minLength": 1 },
+          "back": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

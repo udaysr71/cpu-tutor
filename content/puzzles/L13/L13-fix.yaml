@@ -1,0 +1,55 @@
+id: L13-fix
+content_version: 14
+world: 5
+level: L13
+type: debug
+title: Fix the AI's loop
+brief: >-
+  Your CPU now runs programs from memory. An AI wrote this program: it must add 5 + 4 + 3 + 2 + 1
+  into R0. It has one bug. Step through it, find the bug and fix one byte. Each instruction is
+  1 or 2 bytes; the listing under the program shows them.
+concepts: [branches, loops, review]
+terms: [loop, loop counter]
+requires: [L13-branch]
+start_program: programs/L13-fix-start.hex
+program_tests:
+  format: hex
+  cpu: references/cpu.json
+  max_cycles: 400
+  cases:
+    - { name: 'Sum of 5 to 1', expect: { R0: 15, R1: 0 } }
+hints:
+  - {
+      cost: 0,
+      text: 'Press S to step one instruction. What is R1 when the program reaches the jump?',
+    }
+  - { cost: 5, text: 'The loop must go back while the counter is not 0. Which jump does that?' }
+  - { cost: 10, text: 'JZ is B1 and JNZ is B2. Change the byte at address 08.' }
+misconceptions:
+  - match: { program_equals: programs/L13-fix-start.hex }
+    hint: 'The loop ran once. The jump goes back only when the counter is 0.'
+    error_type: branch-inverted
+  - match: { program_equals: programs/L13-fix-target.hex }
+    hint: 'The program never stops. Where does the jump go?'
+    error_type: loop-target-wrong
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L13-fix.hex
+  steps:
+    - 'The jump at address 08 is JZ (B1): it goes back only when the counter is 0.'
+    - 'Change it to JNZ (B2). The target 06 stays: the ADD is the start of the loop.'
+  why: 'A loop goes back while its work is not done, so the test is "not zero".'
+  wrong_answers:
+    - {
+        program: programs/L13-fix-start.hex,
+        why_wrong: 'JZ leaves the loop after one pass: R0 = 5.',
+      }
+    - {
+        program: programs/L13-fix-target.hex,
+        why_wrong: 'JNZ 08 jumps to itself. The flags do not change, so the CPU never stops.',
+      }
+why_it_works: 'Review code that you did not write the same way you test your own: run it one step at a time and compare each value with what you expect.'
+real_world: 'AI tools write a lot of code today. A good engineer reads it and tests it before it ships.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L13-loop-def, L13-review-why]

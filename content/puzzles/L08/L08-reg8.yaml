@@ -1,0 +1,62 @@
+id: L08-reg8
+content_version: 9
+world: 3
+level: L08
+type: build
+title: 8-bit register
+brief: >-
+  A **register** keeps a whole byte. Build an 8-bit register from eight DFFE chips. At a rising
+  edge with LOAD = 1, Q takes all 8 bits of D at once: a **parallel load**. One clock drives every
+  flip-flop: a **synchronous design**.
+concepts: [register, flip-flop, bus]
+terms: [register, parallel load, synchronous design]
+requires: [L07-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, DFF, DFFE]
+pins:
+  inputs: [{ name: D, width: 8 }, { name: LOAD, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: Q, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { D: 53, LOAD: 1 }, expected: { Q: 53 } }
+    - { inputs: { D: 255, LOAD: 0 }, expected: { Q: 53 } }
+    - { inputs: { D: 129, LOAD: 1 }, expected: { Q: 129 } }
+    - { inputs: { D: 0, LOAD: 0 }, expected: { Q: 129 } }
+    - { inputs: { D: 60, LOAD: 1 }, expected: { Q: 60 } }
+    - { inputs: { D: 0, LOAD: 1 }, expected: { Q: 0 } }
+stars: { gates: [112, 108, 104] }
+hints:
+  - { cost: 0, text: 'Each bit of the register is one DFFE chip.' }
+  - {
+      cost: 5,
+      text: 'Split D into 8 bits. LOAD and CLK go to all eight chips. Merge the 8 Q bits.',
+    }
+  - {
+      cost: 10,
+      text: 'Connect sd.oi to fi.D and fi.Q to mq.ii for each bit i. Select a splitter and a merger and press Shift+W.',
+    }
+unlocks_part: REG8
+misconceptions:
+  - match: { circuit_equals: wrong/L08-reg8-reversed.json }
+    hint: 'Load 0x35 (0011 0101). Q shows 0xAC (1010 1100). Which bit of Q gets bit 0 of D?'
+    error_type: bits-reversed
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L08-reg8.json
+  steps:
+    - 'Add a splitter sd on D, eight DFFE chips f0 to f7 and a merger mq.'
+    - 'Connect sd.oi to fi.D and fi.Q to mq.ii for each bit i.'
+    - 'Connect LOAD and CLK to every chip. Connect mq to Q.'
+  why: 'The eight flip-flops share LOAD and CLK, so all 8 bits change at the same edge.'
+  gate_count_note: '8 × 13 = 104 NANDs.'
+  wrong_answers:
+    - {
+        circuit: wrong/L08-reg8-reversed.json,
+        why_wrong: 'Bit i of D goes to bit 7 − i of Q. The byte comes out reversed.',
+      }
+why_it_works: 'A register is many flip-flops on one clock and one load signal, so it stores a bus as one value.'
+real_world: 'The registers R0, R1 and so on of a CPU are registers like this one, 8 to 64 bits wide.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L08-reg-def, L08-sync-def]

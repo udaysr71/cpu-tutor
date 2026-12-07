@@ -1,0 +1,845 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "FLAGS-carry-as-v",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    },
+    {
+      "name": "B",
+      "width": 8
+    },
+    {
+      "name": "SUB",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    },
+    {
+      "name": "C",
+      "width": 1
+    },
+    {
+      "name": "V",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "m",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "t",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "u",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "v",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "x",
+      "type": "NAND",
+      "width": 8
+    },
+    {
+      "id": "ad",
+      "type": "CHIP",
+      "chip": "ADD8"
+    }
+  ],
+  "wires": [
+    {
+      "from": "SUB",
+      "to": "m.i0"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i1"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i2"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i3"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i4"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i5"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i6"
+    },
+    {
+      "from": "SUB",
+      "to": "m.i7"
+    },
+    {
+      "from": "B",
+      "to": "t.a"
+    },
+    {
+      "from": "m.out",
+      "to": "t.b"
+    },
+    {
+      "from": "B",
+      "to": "u.a"
+    },
+    {
+      "from": "t.out",
+      "to": "u.b"
+    },
+    {
+      "from": "m.out",
+      "to": "v.a"
+    },
+    {
+      "from": "t.out",
+      "to": "v.b"
+    },
+    {
+      "from": "u.out",
+      "to": "x.a"
+    },
+    {
+      "from": "v.out",
+      "to": "x.b"
+    },
+    {
+      "from": "A",
+      "to": "ad.A"
+    },
+    {
+      "from": "x.out",
+      "to": "ad.B"
+    },
+    {
+      "from": "SUB",
+      "to": "ad.CIN"
+    },
+    {
+      "from": "ad.S",
+      "to": "OUT"
+    },
+    {
+      "from": "ad.COUT",
+      "to": "C"
+    },
+    {
+      "from": "ad.COUT",
+      "to": "V"
+    }
+  ],
+  "chips": {
+    "ADD4": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 4
+        },
+        {
+          "name": "B",
+          "width": 4
+        },
+        {
+          "name": "CIN",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "width": 4
+        },
+        {
+          "name": "COUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "sa",
+          "type": "SPLIT",
+          "width": 4
+        },
+        {
+          "id": "sb",
+          "type": "SPLIT",
+          "width": 4
+        },
+        {
+          "id": "f0",
+          "type": "CHIP",
+          "chip": "FA"
+        },
+        {
+          "id": "f1",
+          "type": "CHIP",
+          "chip": "FA"
+        },
+        {
+          "id": "f2",
+          "type": "CHIP",
+          "chip": "FA"
+        },
+        {
+          "id": "f3",
+          "type": "CHIP",
+          "chip": "FA"
+        },
+        {
+          "id": "ms",
+          "type": "MERGE",
+          "width": 4
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "sa.in"
+        },
+        {
+          "from": "B",
+          "to": "sb.in"
+        },
+        {
+          "from": "sa.o0",
+          "to": "f0.A"
+        },
+        {
+          "from": "sb.o0",
+          "to": "f0.B"
+        },
+        {
+          "from": "CIN",
+          "to": "f0.CIN"
+        },
+        {
+          "from": "f0.S",
+          "to": "ms.i0"
+        },
+        {
+          "from": "sa.o1",
+          "to": "f1.A"
+        },
+        {
+          "from": "sb.o1",
+          "to": "f1.B"
+        },
+        {
+          "from": "f0.COUT",
+          "to": "f1.CIN"
+        },
+        {
+          "from": "f1.S",
+          "to": "ms.i1"
+        },
+        {
+          "from": "sa.o2",
+          "to": "f2.A"
+        },
+        {
+          "from": "sb.o2",
+          "to": "f2.B"
+        },
+        {
+          "from": "f1.COUT",
+          "to": "f2.CIN"
+        },
+        {
+          "from": "f2.S",
+          "to": "ms.i2"
+        },
+        {
+          "from": "sa.o3",
+          "to": "f3.A"
+        },
+        {
+          "from": "sb.o3",
+          "to": "f3.B"
+        },
+        {
+          "from": "f2.COUT",
+          "to": "f3.CIN"
+        },
+        {
+          "from": "f3.S",
+          "to": "ms.i3"
+        },
+        {
+          "from": "ms.out",
+          "to": "S"
+        },
+        {
+          "from": "f3.COUT",
+          "to": "COUT"
+        }
+      ]
+    },
+    "ADD8": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 8
+        },
+        {
+          "name": "B",
+          "width": 8
+        },
+        {
+          "name": "CIN",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "width": 8
+        },
+        {
+          "name": "COUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "sa",
+          "type": "SPLIT",
+          "width": 8
+        },
+        {
+          "id": "sb",
+          "type": "SPLIT",
+          "width": 8
+        },
+        {
+          "id": "mal",
+          "type": "MERGE",
+          "width": 4
+        },
+        {
+          "id": "mah",
+          "type": "MERGE",
+          "width": 4
+        },
+        {
+          "id": "mbl",
+          "type": "MERGE",
+          "width": 4
+        },
+        {
+          "id": "mbh",
+          "type": "MERGE",
+          "width": 4
+        },
+        {
+          "id": "lo",
+          "type": "CHIP",
+          "chip": "ADD4"
+        },
+        {
+          "id": "hi",
+          "type": "CHIP",
+          "chip": "ADD4"
+        },
+        {
+          "id": "sl",
+          "type": "SPLIT",
+          "width": 4
+        },
+        {
+          "id": "sh",
+          "type": "SPLIT",
+          "width": 4
+        },
+        {
+          "id": "ms",
+          "type": "MERGE",
+          "width": 8
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "sa.in"
+        },
+        {
+          "from": "B",
+          "to": "sb.in"
+        },
+        {
+          "from": "sa.o0",
+          "to": "mal.i0"
+        },
+        {
+          "from": "sa.o4",
+          "to": "mah.i0"
+        },
+        {
+          "from": "sb.o0",
+          "to": "mbl.i0"
+        },
+        {
+          "from": "sb.o4",
+          "to": "mbh.i0"
+        },
+        {
+          "from": "sa.o1",
+          "to": "mal.i1"
+        },
+        {
+          "from": "sa.o5",
+          "to": "mah.i1"
+        },
+        {
+          "from": "sb.o1",
+          "to": "mbl.i1"
+        },
+        {
+          "from": "sb.o5",
+          "to": "mbh.i1"
+        },
+        {
+          "from": "sa.o2",
+          "to": "mal.i2"
+        },
+        {
+          "from": "sa.o6",
+          "to": "mah.i2"
+        },
+        {
+          "from": "sb.o2",
+          "to": "mbl.i2"
+        },
+        {
+          "from": "sb.o6",
+          "to": "mbh.i2"
+        },
+        {
+          "from": "sa.o3",
+          "to": "mal.i3"
+        },
+        {
+          "from": "sa.o7",
+          "to": "mah.i3"
+        },
+        {
+          "from": "sb.o3",
+          "to": "mbl.i3"
+        },
+        {
+          "from": "sb.o7",
+          "to": "mbh.i3"
+        },
+        {
+          "from": "mal.out",
+          "to": "lo.A"
+        },
+        {
+          "from": "mbl.out",
+          "to": "lo.B"
+        },
+        {
+          "from": "CIN",
+          "to": "lo.CIN"
+        },
+        {
+          "from": "mah.out",
+          "to": "hi.A"
+        },
+        {
+          "from": "mbh.out",
+          "to": "hi.B"
+        },
+        {
+          "from": "lo.COUT",
+          "to": "hi.CIN"
+        },
+        {
+          "from": "lo.S",
+          "to": "sl.in"
+        },
+        {
+          "from": "hi.S",
+          "to": "sh.in"
+        },
+        {
+          "from": "sl.o0",
+          "to": "ms.i0"
+        },
+        {
+          "from": "sh.o0",
+          "to": "ms.i4"
+        },
+        {
+          "from": "sl.o1",
+          "to": "ms.i1"
+        },
+        {
+          "from": "sh.o1",
+          "to": "ms.i5"
+        },
+        {
+          "from": "sl.o2",
+          "to": "ms.i2"
+        },
+        {
+          "from": "sh.o2",
+          "to": "ms.i6"
+        },
+        {
+          "from": "sl.o3",
+          "to": "ms.i3"
+        },
+        {
+          "from": "sh.o3",
+          "to": "ms.i7"
+        },
+        {
+          "from": "ms.out",
+          "to": "S"
+        },
+        {
+          "from": "hi.COUT",
+          "to": "COUT"
+        }
+      ]
+    },
+    "AND": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        },
+        {
+          "id": "inv",
+          "type": "CHIP",
+          "chip": "NOT"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "B",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "inv.A"
+        },
+        {
+          "from": "inv.OUT",
+          "to": "OUT"
+        }
+      ]
+    },
+    "FA": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        },
+        {
+          "name": "CIN",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "S",
+          "width": 1
+        },
+        {
+          "name": "COUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "x1",
+          "type": "CHIP",
+          "chip": "XOR"
+        },
+        {
+          "id": "x2",
+          "type": "CHIP",
+          "chip": "XOR"
+        },
+        {
+          "id": "a1",
+          "type": "CHIP",
+          "chip": "AND"
+        },
+        {
+          "id": "a2",
+          "type": "CHIP",
+          "chip": "AND"
+        },
+        {
+          "id": "o",
+          "type": "CHIP",
+          "chip": "OR"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "x1.A"
+        },
+        {
+          "from": "B",
+          "to": "x1.B"
+        },
+        {
+          "from": "x1.OUT",
+          "to": "x2.A"
+        },
+        {
+          "from": "CIN",
+          "to": "x2.B"
+        },
+        {
+          "from": "x2.OUT",
+          "to": "S"
+        },
+        {
+          "from": "A",
+          "to": "a1.A"
+        },
+        {
+          "from": "B",
+          "to": "a1.B"
+        },
+        {
+          "from": "x1.OUT",
+          "to": "a2.A"
+        },
+        {
+          "from": "CIN",
+          "to": "a2.B"
+        },
+        {
+          "from": "a1.OUT",
+          "to": "o.A"
+        },
+        {
+          "from": "a2.OUT",
+          "to": "o.B"
+        },
+        {
+          "from": "o.OUT",
+          "to": "COUT"
+        }
+      ]
+    },
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "OR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "na",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "nb",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "na.A"
+        },
+        {
+          "from": "B",
+          "to": "nb.A"
+        },
+        {
+          "from": "na.OUT",
+          "to": "n.a"
+        },
+        {
+          "from": "nb.OUT",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "XOR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n1",
+          "type": "NAND"
+        },
+        {
+          "id": "n2",
+          "type": "NAND"
+        },
+        {
+          "id": "n3",
+          "type": "NAND"
+        },
+        {
+          "id": "n4",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n1.a"
+        },
+        {
+          "from": "B",
+          "to": "n1.b"
+        },
+        {
+          "from": "A",
+          "to": "n2.a"
+        },
+        {
+          "from": "n1.out",
+          "to": "n2.b"
+        },
+        {
+          "from": "n1.out",
+          "to": "n3.a"
+        },
+        {
+          "from": "B",
+          "to": "n3.b"
+        },
+        {
+          "from": "n2.out",
+          "to": "n4.a"
+        },
+        {
+          "from": "n3.out",
+          "to": "n4.b"
+        },
+        {
+          "from": "n4.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

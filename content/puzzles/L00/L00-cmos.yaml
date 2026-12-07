@@ -1,0 +1,56 @@
+id: L00-cmos
+content_version: 24
+world: 1
+level: L00
+type: trace
+title: A NAND gate from transistors
+brief: >-
+  A **transistor** is a switch that a signal opens and closes. **CMOS** pairs two kinds: an
+  nMOS switch closes when its input is 1, a pMOS switch closes when its input is 0. A CMOS NAND has
+  two pMOS in parallel from the supply to OUT (the **pull-up network**) and two nMOS in series from
+  OUT to ground (the **pull-down network**).
+concepts: [signals]
+terms: [transistor, CMOS, pull-up network, pull-down network]
+requires: [L00-bits]
+worksheet:
+  diagram:
+    file: diagrams/l00-cmos-nand.svg
+    alt: 'A CMOS NAND. Two pMOS in parallel connect the supply (1) to OUT; their inputs are A and B. Two nMOS in series connect OUT to ground (0); their inputs are A and B. A pMOS is closed when its input is 0; an nMOS is closed when its input is 1.'
+  fields:
+    - { id: o00, label: 'OUT for A = 0, B = 0', kind: number, answer: 1 }
+    - { id: o01, label: 'OUT for A = 0, B = 1', kind: number, answer: 1 }
+    - { id: o10, label: 'OUT for A = 1, B = 0', kind: number, answer: 1 }
+    - { id: o11, label: 'OUT for A = 1, B = 1', kind: number, answer: 0 }
+    - {
+        id: net,
+        label: 'For A = 1, B = 1, which network connects OUT: pull-up or pull-down?',
+        kind: text,
+        answer: 'pull-down',
+        accept: ['pull down', 'pulldown'],
+      }
+    - { id: count, label: 'Transistors in a CMOS NAND', kind: number, answer: 4 }
+hints:
+  - { cost: 0, text: 'For each input pair, mark which switches are closed.' }
+  - { cost: 0, text: 'OUT reaches ground only when both nMOS are closed: A = 1 and B = 1.' }
+  - { cost: 0, text: 'In every other case at least one pMOS is closed, so OUT = 1.' }
+misconceptions:
+  - match: { field_equals: { field: o11, value: 1 } }
+    hint: 'With A = 1 and B = 1, are the two pMOS open or closed?'
+    error_type: pmos-nmos-confused
+solution:
+  cost: 0
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'A = B = 1: both nMOS close, both pMOS open: OUT connects to ground, 0.'
+    - 'Any 0 input closes its pMOS and opens its nMOS: OUT connects to the supply, 1.'
+    - 'This is NAND, made of 4 transistors.'
+  why: 'Exactly one network connects OUT for every input, so OUT is never left floating and never shorted.'
+  wrong_answers:
+    - {
+        answers: { o11: 1 },
+        why_wrong: 'Both inputs are 1, so both pMOS are open and both nMOS closed: OUT = 0.',
+      }
+why_it_works: 'From here on, the game counts in NAND gates: every part you build is made of this one cell.'
+real_world: 'A modern chip has billions of transistors, most of them in CMOS gates like this one.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L00-cmos-def, L00-nand-cells]

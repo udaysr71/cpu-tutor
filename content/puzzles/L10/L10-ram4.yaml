@@ -1,0 +1,71 @@
+id: L10-ram4
+content_version: 11
+world: 3
+level: L10
+type: build
+title: 4-byte RAM
+brief: >-
+  **RAM** is memory that you can read and write at any **address**. Build 4 bytes of RAM from
+  four REG8 chips. ADDR picks the byte. At a rising edge with **write enable** WE = 1, the byte
+  at ADDR takes DIN. DOUT always shows the byte at ADDR.
+concepts: [memory, register, decoder]
+terms: [RAM, address, write enable, memory cell]
+requires: [L09-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, DEC2, REG8, BUS4]
+pins:
+  inputs:
+    - { name: ADDR, width: 2 }
+    - { name: DIN, width: 8 }
+    - { name: WE, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: DOUT, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { ADDR: 0, DIN: 5, WE: 1 }, expected: { DOUT: 5 } }
+    - { inputs: { ADDR: 1, DIN: 7, WE: 1 }, expected: { DOUT: 7 } }
+    - { inputs: { ADDR: 2, DIN: 128, WE: 1 }, expected: { DOUT: 128 } }
+    - { inputs: { ADDR: 3, DIN: 255, WE: 1 }, expected: { DOUT: 255 } }
+    - { inputs: { ADDR: 0, DIN: 0, WE: 0 }, expected: { DOUT: 5 } }
+    - { inputs: { ADDR: 1, DIN: 0, WE: 0 }, expected: { DOUT: 7 } }
+    - { inputs: { ADDR: 2, DIN: 99, WE: 0 }, expected: { DOUT: 128 } }
+    - { inputs: { ADDR: 3, DIN: 1, WE: 0 }, expected: { DOUT: 255 } }
+    - { inputs: { ADDR: 2, DIN: 42, WE: 1 }, expected: { DOUT: 42 } }
+    - { inputs: { ADDR: 2, DIN: 0, WE: 0 }, expected: { DOUT: 42 } }
+hints:
+  - {
+      cost: 0,
+      text: 'Each byte is one REG8 chip. Only the chip at ADDR may load, and only when WE = 1.',
+    }
+  - {
+      cost: 5,
+      text: 'A DEC2 chip with EN = WE gives one LOAD line per register. A BUS4 chip reads the byte at ADDR.',
+    }
+  - {
+      cost: 10,
+      text: 'Split ADDR into d.A1 and d.A0. d.Yi goes to ri.LOAD. DIN and CLK go to all four. ADDR is the SEL of the BUS4.',
+    }
+unlocks_part: RAM4
+misconceptions:
+  - match: { circuit_equals: wrong/L10-ram4-always.json }
+    hint: 'Read a byte with WE = 0. It must not change. What drives the EN input of your decoder?'
+    error_type: write-without-enable
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L10-ram4.json
+  steps:
+    - 'Add four REG8 chips r0 to r3. Connect DIN and CLK to all of them.'
+    - 'Split ADDR into sa. Add a DEC2 chip d: EN from WE, A1 from sa.o1, A0 from sa.o0. Connect d.Yi to ri.LOAD.'
+    - 'Add a BUS4 chip b: A to D from r0.Q to r3.Q, SEL from ADDR. Connect b.BUS to DOUT.'
+  why: 'The decoder turns the address into one load line, and the bus turns the address into one read path. Each register is one memory word.'
+  wrong_answers:
+    - {
+        circuit: wrong/L10-ram4-always.json,
+        why_wrong: 'The decoder is always on, so each clock edge writes DIN into the byte at ADDR, also when WE = 0.',
+      }
+why_it_works: 'A memory is registers plus two address decoders: one for writing and one (a MUX) for reading.'
+real_world: 'Static RAM (SRAM) in a cache works like this, with 6 transistors per bit in place of a flip-flop.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L10-ram-def, L10-we-why]

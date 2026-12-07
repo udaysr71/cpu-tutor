@@ -1,0 +1,42 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "NAND8 (wrong)",
+  "inputs": [
+    {
+      "name": "X",
+      "width": 8
+    },
+    {
+      "name": "Y",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Z",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "NAND",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "X",
+      "to": "n.a"
+    },
+    {
+      "from": "Y",
+      "to": "n.b"
+    },
+    {
+      "from": "n.out",
+      "to": "Z"
+    }
+  ]
+}

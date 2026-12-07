@@ -1,0 +1,61 @@
+id: L10-regfile
+content_version: 11
+world: 3
+level: L10
+type: build
+title: Register file
+brief: >-
+  A **register file** holds the CPU registers R0 to R3. It has one **write port** (WD, WA, WE)
+  and two **read ports**: A shows the register RA, and B shows the register RB, at the same time.
+  The ALU needs both inputs in one cycle.
+concepts: [register-file, memory, decoder]
+terms: [register file, read port, write port]
+requires: [L10-ram4]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, DEC2, REG8, BUS4]
+pins:
+  inputs:
+    - { name: WD, width: 8 }
+    - { name: WA, width: 2 }
+    - { name: WE, width: 1 }
+    - { name: RA, width: 2 }
+    - { name: RB, width: 2 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: A, width: 8 }, { name: B, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { WD: 10, WA: 0, WE: 1, RA: 0, RB: 0 }, expected: { A: 10, B: 10 } }
+    - { inputs: { WD: 20, WA: 1, WE: 1, RA: 0, RB: 1 }, expected: { A: 10, B: 20 } }
+    - { inputs: { WD: 30, WA: 2, WE: 1, RA: 2, RB: 1 }, expected: { A: 30, B: 20 } }
+    - { inputs: { WD: 40, WA: 3, WE: 1, RA: 3, RB: 0 }, expected: { A: 40, B: 10 } }
+    - { inputs: { WD: 99, WA: 0, WE: 0, RA: 1, RB: 2 }, expected: { A: 20, B: 30 } }
+    - { inputs: { WD: 0, WA: 1, WE: 1, RA: 1, RB: 3 }, expected: { A: 0, B: 40 } }
+    - { inputs: { WD: 5, WA: 2, WE: 0, RA: 2, RB: 2 }, expected: { A: 30, B: 30 } }
+hints:
+  - { cost: 0, text: 'Start from your RAM4 idea: four REG8 chips, a DEC2 for writing.' }
+  - { cost: 5, text: 'Each read port is its own BUS4 chip. Both read the same four registers.' }
+  - { cost: 10, text: 'ba.SEL from RA and bb.SEL from RB. The decoder gets WA and WE.' }
+unlocks_part: REGFILE
+misconceptions:
+  - match: { circuit_equals: wrong/L10-regfile-shared.json }
+    hint: 'Set RA = 0 and RB = 1. B must show R1. Which select input does your second bus use?'
+    error_type: read-ports-shared
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L10-regfile.json
+  steps:
+    - 'Add four REG8 chips r0 to r3 with WD and CLK. Split WA into sa; a DEC2 d with EN from WE drives ri.LOAD.'
+    - 'Add a BUS4 ba with SEL from RA and a BUS4 bb with SEL from RB. Both read r0.Q to r3.Q.'
+    - 'Connect ba.BUS to A and bb.BUS to B.'
+  why: 'Reading is combinational, so two read ports are just two MUX trees on the same registers.'
+  wrong_answers:
+    - {
+        circuit: wrong/L10-regfile-shared.json,
+        why_wrong: 'Both read ports use RA, so B always shows the same register as A.',
+      }
+why_it_works: 'One decoder for the write port and one MUX tree per read port: every register is readable on every port.'
+real_world: 'A RISC-V core has 32 registers with 2 read ports and 1 write port, the same plan, only bigger.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L10-regfile-def, L10-ports-why]

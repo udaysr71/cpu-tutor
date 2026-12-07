@@ -1,0 +1,75 @@
+id: L20-loads
+content_version: 27
+world: 6
+level: L20
+type: trace
+side_quest: true
+title: Loads that pass stores
+brief: >-
+  An out-of-order core runs loads early when it can. A load may pass an older store only if the two
+  addresses differ. Finding this out is **memory disambiguation**. Trace the loads below.
+concepts: [out-of-order, memory]
+terms: [memory disambiguation, store queue, store-to-load forwarding]
+requires: [L20-boss]
+worksheet:
+  figure: |-
+    Program order. The store queue holds stores that are not yet in the cache.
+
+      1  ST [0x40] ← 5     address known
+      2  ST [R3]   ← 7     R3 is not ready: address not known yet
+      3  LD R1 ← [0x40]
+      4  LD R2 ← [0x50]
+
+    Memory before: [0x40] = 1, [0x50] = 2.
+  fields:
+    - {
+        id: src,
+        label: 'Store 2 writes 0x50. Where does load 3 get its value? (memory or store queue)',
+        kind: text,
+        answer: 'store queue',
+      }
+    - { id: r1a, label: 'R1 if store 2 writes 0x50', kind: number, answer: 5 }
+    - { id: r1b, label: 'R1 if store 2 writes 0x40', kind: number, answer: 7 }
+    - {
+        id: r2,
+        label: 'Load 4 ran early and read memory. Store 2 then writes 0x50. The right value of R2',
+        kind: number,
+        answer: 7,
+      }
+    - { id: redo, label: 'Must load 4 run again? (yes or no)', kind: text, answer: 'yes' }
+hints:
+  - { cost: 0, text: 'For each load, find the last older store to the same address.' }
+  - { cost: 5, text: 'Store 1 writes 0x40. If store 2 also writes 0x40, it is newer than store 1.' }
+  - {
+      cost: 10,
+      text: 'Load 4 read 2 from memory, but store 2 wrote 7 to 0x50 before it in program order.',
+    }
+misconceptions:
+  - match: { field_equals: { field: r1b, value: 5 } }
+    hint: 'Store 2 comes after store 1. Which store to 0x40 is the last one before load 3?'
+    error_type: oldest-store-forwarded
+  - match: { field_equals: { field: r2, value: 2 } }
+    hint: 'Store 2 is older than load 4 and writes 0x50. Which value must load 4 see?'
+    error_type: load-passed-store
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Store 2 writes 0x50: the last store to 0x40 is store 1, still in the store queue. It forwards 5.'
+    - 'Store 2 writes 0x40: it is the newest store to 0x40, so R1 = 7.'
+    - 'Store 2 writes 0x50: load 4 must see 7, not the 2 that it read early.'
+    - 'The core finds the conflict when the address of store 2 is known, and runs load 4 again.'
+  why: 'A load must see the newest older store to its address, even if that store is still in the store queue.'
+  wrong_answers:
+    - {
+        answers: { r1b: 5 },
+        why_wrong: 'Store 2 is newer than store 1. If both write 0x40, load 3 must see 7.',
+      }
+    - {
+        answers: { r2: 2 },
+        why_wrong: 'Store 2 is older than load 4 and writes 0x50, so load 4 must see 7.',
+      }
+why_it_works: 'Guessing that addresses differ is right most of the time. The core checks the guess and runs the load again when it is wrong.'
+real_world: 'Modern cores keep a memory dependence predictor that learns which loads often conflict with a store, and holds only those back.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L20-disambig-def, L20-forward-why]

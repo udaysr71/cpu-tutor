@@ -1,0 +1,71 @@
+id: L16-irq
+content_version: 27
+world: 5
+level: L16
+type: trace
+side_quest: true
+title: An interrupt arrives
+brief: >-
+  Give your CPU an interrupt line. Follow the rules in the figure, and trace what the CPU does when
+  an IRQ arrives. The instruction that ends an ISR is **return from interrupt** (RETI).
+concepts: [interrupt, stack]
+terms: [return from interrupt]
+requires: [L16-boss]
+worksheet:
+  figure: |-
+    Rules of the interrupt line:
+      1  The CPU first ends the instruction that runs now.
+      2  It pushes the address of the next instruction: SP ← SP − 1, then [SP] ← address.
+      3  It sets interrupt enable to 0 and jumps to the address in the vector at 0xFE.
+      4  RETI pops the address into the PC and sets interrupt enable to 1.
+
+    Before:  SP = 0xF0, interrupt enable = 1, [0xFE] = 0xC0.
+      0x20  ADD R0, R1     (1 byte)
+      0x21  LDI R2, 9      (2 bytes)
+    The IRQ arrives while ADD R0, R1 runs.
+  fields:
+    - { id: ret, label: 'Return address that the CPU pushes', kind: number, base: 16, answer: 33 }
+    - { id: sp, label: 'SP while the ISR runs', kind: number, base: 16, answer: 239 }
+    - { id: pc, label: 'First address of the ISR', kind: number, base: 16, answer: 192 }
+    - {
+        id: nest,
+        label: 'A second IRQ arrives during the ISR. Does a new ISR start at once? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: save,
+        label: 'The ISR changes R0. Must it save R0 first? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - { id: end, label: 'Instruction that ends the ISR', kind: text, answer: 'RETI' }
+hints:
+  - { cost: 0, text: 'The ADD ends first. Which address comes after a 1-byte instruction at 0x20?' }
+  - { cost: 5, text: 'The push takes SP from 0xF0 to 0xEF. The vector holds 0xC0.' }
+  - {
+      cost: 10,
+      text: 'Interrupt enable is 0 during the ISR. The interrupted program still needs its R0.',
+    }
+misconceptions:
+  - match: { field_equals: { field: ret, value: 32 } }
+    hint: 'The CPU ends ADD R0, R1 before it pushes. Which instruction runs next after the ISR?'
+    error_type: pushed-current-pc
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'The ADD at 0x20 ends. The next instruction is at 0x21, so the CPU pushes 0x21.'
+    - 'SP goes from 0xF0 to 0xEF. The CPU reads 0xC0 from the vector and jumps there.'
+    - 'Interrupt enable is now 0, so a second IRQ waits until RETI.'
+    - 'The program does not know that the ISR ran, so the ISR must save R0 and restore it. RETI ends the ISR.'
+  why: 'An interrupt is a CALL that the hardware makes between two instructions. The program must see no change.'
+  wrong_answers:
+    - {
+        answers: { ret: 32 },
+        why_wrong: 'The ADD ends first. Pushing 0x20 would run the ADD a second time after RETI.',
+      }
+why_it_works: 'The CPU stops only between instructions, so the interrupted program sees every instruction run once.'
+real_world: 'On x86, IRET ends an interrupt handler; on ARM, ERET does. Both restore the PC and the status flags.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L16-reti-def, L16-irq-between]

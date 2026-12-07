@@ -1,0 +1,1325 @@
+# The Codex : every term a puzzle names, with one definition sentence (STE-80).
+# `level` is the level of the first puzzle that names the term (the content check tests it).
+# The term is met when the player first opens such a puzzle.
+terms:
+  # L00 · Signals, transistors, bits
+  - term: signal
+    level: L00
+    definition: 'A value that a wire carries: on (1) or off (0).'
+  - term: bit
+    level: L00
+    definition: 'One binary digit: 0 or 1.'
+  - term: truth table
+    level: L00
+    definition: 'A table with one row for each combination of inputs and the output for it.'
+  - term: binary
+    level: L00
+    definition: 'A number system with two digits, 0 and 1; each place is worth twice the place to its right.'
+  - term: transistor
+    level: L00
+    definition: 'A switch that an electric signal opens and closes.'
+  - term: CMOS
+    level: L00
+    definition: 'A way to build gates from pairs of nMOS and pMOS transistors.'
+  - term: pull-up network
+    level: L00
+    definition: 'The pMOS transistors that connect the output of a CMOS gate to the supply.'
+  - term: pull-down network
+    level: L00
+    definition: 'The nMOS transistors that connect the output of a CMOS gate to ground.'
+
+  # L01 · The NAND world
+  - term: NAND
+    level: L01
+    definition: 'A gate that gives 0 only when all of its inputs are 1.'
+  - term: NOT
+    level: L01
+    definition: 'A gate that gives the opposite of its input: 0 becomes 1, and 1 becomes 0.'
+  - term: AND
+    level: L01
+    definition: 'A gate that gives 1 only when all of its inputs are 1.'
+  - term: OR
+    level: L01
+    definition: 'A gate that gives 1 when one or more of its inputs are 1.'
+  - term: NOR
+    level: L01
+    definition: 'A gate that gives 1 only when all of its inputs are 0. It is a NOT after an OR.'
+  - term: universal gate
+    level: L01
+    definition: 'A gate that can make every other logic function. NAND and NOR are universal gates.'
+  - term: gate count
+    level: L01
+    definition: 'The number of NAND gates in a circuit. A smaller count gives a smaller circuit.'
+  - term: XOR
+    level: L01
+    definition: 'A gate that gives 1 when its two inputs are different.'
+
+  # L02 · Boolean algebra
+  - term: Boolean algebra
+    level: L02
+    definition: 'The rules for values that are only 0 or 1, with the operations AND, OR and NOT.'
+  - term: "De Morgan's laws"
+    level: L02
+    definition: 'NOT(A AND B) = NOT A OR NOT B, and NOT(A OR B) = NOT A AND NOT B.'
+  - term: complement
+    level: L02
+    definition: 'The opposite value of a signal. The complement of A is NOT A.'
+  - term: literal
+    level: L02
+    definition: 'One variable or its complement in an expression, for example A or NOT A.'
+  - term: minterm
+    level: L02
+    definition: 'An AND of every input, plain or complemented, that is 1 in exactly one row of a truth table.'
+  - term: maxterm
+    level: L02
+    definition: 'An OR of every input, plain or complemented, that is 0 in exactly one row of a truth table.'
+  - term: SOP
+    level: L02
+    definition: 'Sum of products: an OR of AND terms, for example (A AND B) OR (NOT A AND C).'
+  - term: POS
+    level: L02
+    definition: 'Product of sums: an AND of OR terms, for example (A OR B) AND (NOT A OR C).'
+  - term: canonical form
+    level: L02
+    definition: 'The standard SOP or POS of a function: one minterm or maxterm for each matching row.'
+  - term: XNOR
+    level: L02
+    definition: 'A gate that gives 1 when its two inputs are equal. It is a NOT after an XOR.'
+  - term: majority
+    level: L02
+    definition: 'A function that gives 1 when more than half of its inputs are 1.'
+  - term: parity bit
+    level: L02
+    definition: 'An extra bit that makes the count of 1s even. Then a change to one bit shows.'
+
+  # L03 · Building blocks
+  - term: combinational logic
+    level: L03
+    definition: 'Logic whose outputs depend only on its inputs now. It keeps no memory of earlier inputs.'
+  - term: MUX
+    level: L03
+    definition: 'A multiplexer: it sends one of its data inputs to its output. The select lines choose which input.'
+  - term: select line
+    level: L03
+    definition: 'An input that chooses the data input of a MUX, or the output of a DEMUX.'
+  - term: DEMUX
+    level: L03
+    definition: 'A demultiplexer: it sends its one input to one of its outputs. The select lines choose which output.'
+  - term: decoder
+    level: L03
+    definition: 'A circuit that sets exactly one output to 1: the output whose number is on its inputs.'
+  - term: one-hot
+    level: L03
+    definition: 'A group of signals where exactly one signal is 1 at a time.'
+  - term: enable
+    level: L03
+    definition: 'An input that turns a circuit on. When enable is 0, every output is 0.'
+  - term: encoder
+    level: L03
+    definition: 'A circuit that gives the number of the input that is 1. It does the opposite of a decoder.'
+  - term: priority encoder
+    level: L03
+    definition: 'An encoder that gives the number of the highest input that is 1, when more than one input is 1.'
+  - term: bus
+    level: L03
+    definition: 'A group of wires that carries one value of more than one bit, for example 8 bits.'
+  - term: bus width
+    level: L03
+    definition: 'The number of bits that a bus carries.'
+  - term: splitter
+    level: L03
+    definition: 'A part that splits a bus into single wires (Split), or joins single wires into a bus (Merge).'
+  # L04 · Data representation
+  - term: byte
+    level: L04
+    definition: 'A group of 8 bits.'
+  - term: MSB
+    level: L04
+    definition: 'The most significant bit: the bit with the highest place value, for example bit 7 of a byte.'
+  - term: LSB
+    level: L04
+    definition: 'The least significant bit: bit 0, with the place value 1.'
+  - term: nibble
+    level: L04
+    definition: 'A group of 4 bits. One hex digit stands for one nibble.'
+  - term: unsigned
+    level: L04
+    definition: 'A number format with no sign: an n-bit unsigned number goes from 0 to 2^n − 1.'
+  - term: zero extension
+    level: L04
+    definition: 'Making an unsigned number wider by adding 0 bits at the top.'
+  - term: "one's complement"
+    level: L04
+    definition: 'A number with each bit inverted.'
+  - term: endianness
+    level: L04
+    definition: 'The order in which the bytes of a word are stored in memory.'
+  - term: signed
+    level: L04
+    definition: 'A number format that has negative and positive numbers.'
+  - term: "two's complement"
+    level: L04
+    definition: 'The signed format in which the MSB has a negative value, for example −128 in a byte.'
+  - term: sign extension
+    level: L04
+    definition: 'Making a signed number wider by copying its MSB into the new top bits.'
+  - term: range
+    level: L04
+    definition: 'The lowest and the highest value that a number format can hold.'
+  - term: half adder
+    level: L05
+    definition: 'A circuit that adds two bits and gives a sum bit and a carry bit.'
+  - term: sum
+    level: L05
+    definition: 'The output bit of an adder for one column.'
+  - term: carry
+    level: L05
+    definition: 'The bit that an adder passes to the next column when a column adds to 2 or more.'
+  - term: full adder
+    level: L05
+    definition: 'A circuit that adds two bits and a carry-in, and gives a sum bit and a carry-out.'
+  - term: carry-in
+    level: L05
+    definition: 'The carry input of an adder, from the column below.'
+  - term: carry-out
+    level: L05
+    definition: 'The carry output of an adder, to the column above.'
+  - term: ripple-carry adder
+    level: L05
+    definition: 'An adder made of full adders in a chain, with each carry-out connected to the next carry-in.'
+  - term: incrementer
+    level: L05
+    definition: 'A circuit that adds 1 to a number.'
+  - term: subtractor
+    level: L05
+    definition: 'A circuit that gives A − B. An adder does it with NOT B and a carry-in of 1.'
+  - term: carry flag
+    level: L05
+    definition: 'An output that shows the carry-out of the last addition or subtraction.'
+  - term: overflow flag
+    level: L05
+    definition: 'An output that shows that a signed result does not fit in the number of bits.'
+  - term: comparator
+    level: L05
+    definition: 'A circuit that tells whether one number is equal to, less than or greater than another.'
+  - term: carry-lookahead adder
+    level: L05
+    definition: 'An adder that computes all carries at the same time from generate and propagate signals.'
+  - term: generate
+    level: L05
+    definition: 'Said of a bit that makes a carry by itself: both A and B are 1.'
+  - term: propagate
+    level: L05
+    definition: 'Said of a bit that passes an incoming carry on: A or B is 1.'
+  - term: critical path
+    level: L05
+    definition: 'The slowest path through a circuit. Its delay sets the shortest clock period.'
+  - term: shift
+    level: L06
+    definition: 'An operation that moves every bit of a number the same number of places.'
+  - term: logical shift
+    level: L06
+    definition: 'A shift that puts 0 bits into the places it makes free.'
+  - term: arithmetic shift
+    level: L06
+    definition: 'A shift right that copies the sign bit, so a signed number keeps its sign.'
+  - term: rotate
+    level: L06
+    definition: 'A shift in which the bit that falls out at one end comes back in at the other end.'
+  - term: ALU
+    level: L06
+    definition: 'The arithmetic logic unit: the part of a CPU that adds, subtracts and does logic operations.'
+  - term: op code
+    level: L06
+    definition: 'The number that selects the operation of an ALU or of an instruction.'
+  - term: flag
+    level: L06
+    definition: 'One bit that tells a fact about the last result, for example that it is 0.'
+  - term: zero flag
+    level: L06
+    definition: 'The flag Z: 1 when the result is 0.'
+  - term: negative flag
+    level: L06
+    definition: 'The flag N: bit 7 of the result, which is 1 when a signed result is negative.'
+  - term: status register
+    level: L06
+    definition: 'The register that keeps the flags of the last ALU operation.'
+
+  # L07 · One bit of memory
+  - term: sequential logic
+    level: L07
+    definition: 'Logic whose outputs come from its inputs and from a stored state.'
+  - term: state
+    level: L07
+    definition: 'The values that a circuit keeps between one step and the next.'
+  - term: feedback
+    level: L07
+    definition: 'A path from the output of a gate back to an input of the same gate, through other gates.'
+  - term: latch
+    level: L07
+    definition: 'A circuit with feedback that keeps one bit while its inputs do not tell it to change.'
+  - term: SR latch
+    level: L07
+    definition: 'A latch with a set input S, which makes Q = 1, and a reset input R, which makes Q = 0.'
+  - term: forbidden state
+    level: L07
+    definition: 'S = 1 and R = 1 in an SR latch: Q and QN are both 1, and the next state is not known.'
+  - term: D latch
+    level: L07
+    definition: 'A latch whose output Q follows the data input D while the enable input E is 1.'
+  - term: transparent
+    level: L07
+    definition: 'Said of a latch while its enable is 1: changes of D go straight through to Q.'
+  - term: flip-flop
+    level: L07
+    definition: 'A circuit that stores one bit and changes it only at a clock edge.'
+  - term: clock
+    level: L07
+    definition: 'An input that goes 0, 1, 0, 1 at a fixed rate and tells all flip-flops when to change.'
+  - term: rising edge
+    level: L07
+    definition: 'The moment a signal goes from 0 to 1.'
+  - term: falling edge
+    level: L07
+    definition: 'The moment a signal goes from 1 to 0.'
+  - term: edge-triggered
+    level: L07
+    definition: 'Said of a flip-flop that changes only at a clock edge, not while the clock is 1.'
+  - term: master-slave
+    level: L07
+    definition: 'A flip-flop made of two latches in a row that are never open at the same time.'
+  - term: timing diagram
+    level: L07
+    definition: 'A drawing of signals over time, one row per signal, as in the Time panel.'
+  - term: clock period
+    level: L07
+    definition: 'The time of one full clock cycle, from one rising edge to the next.'
+  - term: frequency
+    level: L07
+    definition: 'The number of clock cycles in one second. It is 1 divided by the clock period.'
+  - term: hertz
+    level: L07
+    definition: 'The unit of frequency: 1 Hz is one cycle per second, and 1 GHz is 10⁹ cycles per second.'
+  - term: duty cycle
+    level: L07
+    definition: 'The part of each clock period in which the clock is 1, as a percentage.'
+  - term: setup time
+    level: L07
+    definition: 'The time that D must be stable before the clock edge.'
+  - term: hold time
+    level: L07
+    definition: 'The time that D must stay stable after the clock edge.'
+  - term: clock-to-Q
+    level: L07
+    definition: 'The delay from a clock edge to the new value at the output Q of a flip-flop.'
+  - term: metastability
+    level: L07
+    definition: 'A state between 0 and 1 that a flip-flop can enter when D changes too near the clock edge.'
+
+  # L08 · Registers and buses
+  - term: register
+    level: L08
+    definition: 'A group of flip-flops on one clock that stores a bus value, for example one byte.'
+  - term: parallel load
+    level: L08
+    definition: 'A load of all bits of a register at the same clock edge.'
+  - term: synchronous design
+    level: L08
+    definition: 'A design in which one clock drives all flip-flops, so they all change at the same edge.'
+  - term: shift register
+    level: L08
+    definition: 'A register that moves its bits one place at each clock edge.'
+  - term: SIPO
+    level: L08
+    definition: 'Serial in, parallel out: a shift register that takes one bit per cycle and shows all bits at once.'
+  - term: PISO
+    level: L08
+    definition: 'Parallel in, serial out: a shift register that loads all bits at once and sends one bit per cycle.'
+  - term: serial
+    level: L08
+    definition: 'Said of data that moves one bit at a time on one wire.'
+  - term: parallel
+    level: L08
+    definition: 'Said of data that moves all its bits at the same time on many wires.'
+  - term: counter
+    level: L08
+    definition: 'A register whose value goes up by 1 at each clock edge, when it is enabled.'
+  - term: synchronous counter
+    level: L08
+    definition: 'A counter whose flip-flops all use the same clock.'
+  - term: ripple counter
+    level: L08
+    definition: 'A counter in which each flip-flop gets its clock from the bit before it, so the delays add up.'
+  - term: tri-state buffer
+    level: L08
+    definition: 'A buffer that drives its input onto a wire when enabled, and does not drive it when disabled.'
+  - term: high impedance (Z)
+    level: L08
+    definition: 'The output state of a disabled tri-state buffer: it is not 0 and not 1, and it does not drive the wire.'
+  - term: bus contention
+    level: L08
+    definition: 'Two drivers on one bus at the same time with different values: the value is not known.'
+  - term: program counter (PC)
+    level: L08
+    definition: 'The register that holds the address of the next instruction.'
+
+  # L09 · State machines
+  - term: finite state machine (FSM)
+    level: L09
+    definition: 'A circuit with a state register, next-state logic and output logic, that moves between a fixed set of states.'
+  - term: state table
+    level: L09
+    definition: 'A table that gives the next state and the outputs for each state and input.'
+  - term: transition
+    level: L09
+    definition: 'A move of an FSM from one state to the next at a clock edge.'
+  - term: next-state logic
+    level: L09
+    definition: 'The combinational logic that computes the next state from the current state and the inputs.'
+  - term: reset state
+    level: L09
+    definition: 'The state that an FSM goes to on reset, so it starts from a known state.'
+  - term: state encoding
+    level: L09
+    definition: 'The choice of the bit pattern that stands for each state.'
+  - term: one-hot encoding
+    level: L09
+    definition: 'A state encoding with one flip-flop per state, in which exactly one flip-flop is 1.'
+  - term: state diagram
+    level: L09
+    definition: 'A drawing of an FSM: one circle per state and one arrow per transition, labelled with its input.'
+  - term: output logic
+    level: L09
+    definition: 'The combinational logic that computes the outputs of an FSM.'
+  - term: Moore machine
+    level: L09
+    definition: 'An FSM whose outputs come from the state only.'
+  - term: Mealy machine
+    level: L09
+    definition: 'An FSM whose outputs come from the state and the current inputs.'
+
+  # L10 · Memory systems
+  - term: RAM
+    level: L10
+    definition: 'Random-access memory: memory that the CPU can read and write at any address.'
+  - term: address
+    level: L10
+    definition: 'The number that selects one word of a memory.'
+  - term: write enable
+    level: L10
+    definition: 'The input WE of a memory: the memory writes only when it is 1.'
+  - term: memory cell
+    level: L10
+    definition: 'The circuit that stores one bit of a memory.'
+  - term: register file
+    level: L10
+    definition: 'The set of CPU registers, with read ports and write ports, addressed by register number.'
+  - term: read port
+    level: L10
+    definition: 'A register-file output with its own address input, that shows one register.'
+  - term: write port
+    level: L10
+    definition: 'A register-file input with its own address and write enable, that writes one register.'
+  - term: address bus
+    level: L10
+    definition: 'The wires that carry an address from the CPU to the memory.'
+  - term: data bus
+    level: L10
+    definition: 'The wires that carry data between the CPU and the memory.'
+  - term: address space
+    level: L10
+    definition: 'All addresses that an address bus can reach: 2ⁿ addresses for n wires.'
+  - term: memory map
+    level: L10
+    definition: 'A table of which address ranges go to which memory or device.'
+  - term: ROM
+    level: L10
+    definition: 'Read-only memory: memory whose contents are fixed, for example the program of a small computer.'
+  - term: SRAM
+    level: L10
+    definition: 'Static RAM: RAM that stores each bit in a small loop of transistors. It is fast and is used for caches.'
+  - term: DRAM
+    level: L10
+    definition: 'Dynamic RAM: RAM that stores each bit as a charge in a capacitor. It is dense and is used for main memory.'
+  - term: von Neumann architecture
+    level: L10
+    definition: 'A computer design with one memory for both the program and the data.'
+  - term: Harvard architecture
+    level: L10
+    definition: 'A computer design with separate memories for the program and the data.'
+  - term: latency
+    level: L10
+    definition: 'The time from a request to the moment its answer arrives.'
+
+  # L11 · Datapath
+  - term: datapath
+    level: L11
+    definition: 'The parts of a CPU that hold and change data: registers, the ALU, buses and MUXes.'
+  - term: control signal
+    level: L11
+    definition: 'A signal that tells one part of the datapath what to do in a clock cycle.'
+  - term: control path
+    level: L11
+    definition: 'The part of a CPU that makes the control signals for the datapath.'
+  - term: clock cycle
+    level: L11
+    definition: 'One period of the clock. Each register can change once per clock cycle.'
+  - term: write-back
+    level: L11
+    definition: 'The step that writes a result into a register.'
+  - term: fetch
+    level: L11
+    definition: 'The step that reads the next instruction from memory into the IR, and moves the PC on.'
+  - term: instruction register (IR)
+    level: L11
+    definition: 'The register that holds the instruction that the CPU is running now.'
+  - term: register transfer notation (RTL)
+    level: L11
+    definition: 'A way to write what happens at a clock edge, for example R2 ← R0 + R1.'
+  - term: decode
+    level: L11
+    definition: 'The step that reads the fields of an instruction and finds the control signals it needs.'
+  - term: execute
+    level: L11
+    definition: 'The step that does the work of an instruction in the datapath.'
+  - term: instruction cycle
+    level: L11
+    definition: 'All the clock cycles of one instruction: fetch, decode, execute and write-back.'
+  - term: single-cycle
+    level: L11
+    definition: 'Said of a CPU that runs each instruction in one clock cycle.'
+  - term: multi-cycle
+    level: L11
+    definition: 'Said of a CPU that runs each instruction in several shorter clock cycles.'
+  - term: MAR
+    level: L11
+    definition: 'The memory address register: it holds the address of the next memory access.'
+  - term: MDR
+    level: L11
+    definition: 'The memory data register: it holds the data that is read from or written to memory.'
+
+  # L12 · Instruction set and control unit
+  - term: ISA
+    level: L12
+    definition: 'The instruction set architecture: the instructions, registers and encoding that a program can use.'
+  - term: microarchitecture
+    level: L12
+    definition: 'The way one CPU builds an ISA in hardware.'
+  - term: machine code
+    level: L12
+    definition: 'A program as the bytes that the CPU reads and runs.'
+  - term: instruction
+    level: L12
+    definition: 'One command to the CPU, for example ADD R0, R1.'
+  - term: instruction format
+    level: L12
+    definition: 'The plan of the fields in an instruction: which bits hold the opcode, the registers and the values.'
+  - term: opcode
+    level: L12
+    definition: 'The field of an instruction that says which operation to do.'
+  - term: operand
+    level: L12
+    definition: 'A value or a register that an instruction uses.'
+  - term: immediate
+    level: L12
+    definition: 'A value that is part of the instruction itself, for example the 6 in LOADI R0, 6.'
+  - term: register field
+    level: L12
+    definition: 'The field of an instruction that names a register.'
+  - term: encoding
+    level: L12
+    definition: 'The change of an instruction into its bits.'
+  - term: decoding
+    level: L12
+    definition: 'The change of the bits of an instruction into the control signals it needs.'
+  - term: control word
+    level: L11
+    definition: 'All control signals for one clock cycle together.'
+  - term: fixed length
+    level: L12
+    definition: 'Said of an ISA whose instructions all have the same number of bits.'
+  - term: variable length
+    level: L12
+    definition: 'Said of an ISA whose instructions have different numbers of bytes.'
+  - term: accumulator
+    level: L12
+    definition: 'The one register that holds the result of each operation in an accumulator machine.'
+  - term: load-store architecture
+    level: L12
+    definition: 'An ISA in which only LOAD and STORE instructions use memory.'
+  - term: RISC
+    level: L12
+    definition: 'Reduced instruction set computer: an ISA with few, simple instructions.'
+  - term: CISC
+    level: L12
+    definition: 'Complex instruction set computer: an ISA with many instructions, some of which do much work.'
+  - term: control unit
+    level: L12
+    definition: 'The part of a CPU that decodes each instruction and makes its control signals in each step.'
+  - term: hardwired control
+    level: L12
+    definition: 'A control unit that makes the control signals with gates.'
+  - term: microcode
+    level: L12
+    definition: 'A table of control words in a control store, read step by step to control the CPU.'
+  - term: microinstruction
+    level: L12
+    definition: 'One line of microcode: the control word for one step.'
+  - term: control store
+    level: L12
+    definition: 'The memory that holds the microcode.'
+  - term: T-state
+    level: L12
+    definition: 'One clock cycle in the steps of an instruction.'
+  - term: HALT
+    level: L12
+    definition: 'An instruction that stops the CPU.'
+
+  # L13 · Branches and program flow
+  - term: jump
+    level: L13
+    definition: 'An instruction that loads a new address into the PC, so the program goes on there.'
+  - term: branch
+    level: L13
+    definition: 'Another word for a jump, used most for a jump with a condition.'
+  - term: conditional branch
+    level: L13
+    definition: 'A jump that happens only when a condition on the flags is true.'
+  - term: branch target
+    level: L13
+    definition: 'The address that a jump goes to.'
+  - term: absolute address
+    level: L13
+    definition: 'An address that names the memory location itself.'
+  - term: PC-relative address
+    level: L13
+    definition: 'An address given as an offset from the PC.'
+  - term: offset
+    level: L13
+    definition: 'A number that is added to a base address to find another address.'
+  - term: CMP
+    level: L13
+    definition: 'Compare: an instruction that subtracts two values and sets the flags, but keeps no result.'
+  - term: loop
+    level: L13
+    definition: 'Code that runs again and again, until a condition stops it.'
+  - term: loop counter
+    level: L13
+    definition: 'A register that counts the passes of a loop.'
+  - term: pseudocode
+    level: L13
+    definition: 'Steps of a program in plain words, before you write them in a programming language.'
+  - term: hand assembly
+    level: L13
+    definition: 'Writing the bytes of each instruction by hand, from its opcode and fields.'
+  - term: trace table
+    level: L13
+    definition: 'A table that shows the value of each register or variable after each step of a program.'
+
+  # L14 · Memory instructions, stack and subroutines
+  - term: load
+    level: L14
+    definition: 'An instruction that reads a byte from memory into a register.'
+  - term: store
+    level: L14
+    definition: 'An instruction that writes a register into memory.'
+  - term: addressing mode
+    level: L14
+    definition: 'The way an instruction finds its operand: in the instruction, at an address, or at the address in a register.'
+  - term: immediate addressing
+    level: L14
+    definition: 'An addressing mode where the operand is part of the instruction.'
+  - term: direct addressing
+    level: L14
+    definition: 'An addressing mode where the instruction holds the address of the operand.'
+  - term: indirect addressing
+    level: L14
+    definition: 'An addressing mode where a register or memory location holds the address of the operand.'
+  - term: indexed addressing
+    level: L14
+    definition: 'An addressing mode where the address is a base address plus an index register.'
+  - term: effective address
+    level: L14
+    definition: 'The address that an instruction really uses, after its addressing mode.'
+  - term: array
+    level: L14
+    definition: 'Values of the same kind, next to each other in memory.'
+  - term: pointer
+    level: L14
+    definition: 'A value that is the address of another value.'
+  - term: stack
+    level: L14
+    definition: 'Memory used last in, first out, for return addresses and saved values.'
+  - term: stack pointer (SP)
+    level: L14
+    definition: 'The register that holds the address of the top of the stack.'
+  - term: push
+    level: L14
+    definition: 'To put a value on the top of the stack.'
+  - term: pop
+    level: L14
+    definition: 'To take the value from the top of the stack.'
+  - term: subroutine
+    level: L14
+    definition: 'A piece of code that other code calls and that then returns.'
+  - term: CALL
+    level: L14
+    definition: 'An instruction that saves the return address and jumps to a subroutine.'
+  - term: RET
+    level: L14
+    definition: 'An instruction that loads the saved return address into the PC.'
+  - term: return address
+    level: L14
+    definition: 'The address of the instruction after a CALL, where the program goes on after RET.'
+  - term: link register
+    level: L14
+    definition: 'A register that holds the return address in place of the stack, as on ARM.'
+  - term: calling convention
+    level: L14
+    definition: 'The rules for a call: which registers carry the arguments and the result, and who saves which register.'
+  - term: caller-saved
+    level: L14
+    definition: 'Said of a register that the caller must save if it needs the value after a call.'
+  - term: callee-saved
+    level: L14
+    definition: 'Said of a register that a subroutine must give back with its old value.'
+  - term: stack frame
+    level: L14
+    definition: 'The part of the stack that one call uses.'
+  - term: recursion
+    level: L14
+    definition: 'A function that calls itself.'
+  - term: stack overflow
+    level: L14
+    definition: 'A stack that grows past its space into other memory.'
+
+  # L15 · Assembly language and the toolchain
+  - term: assembly language
+    level: L15
+    definition: 'Machine code written as text: one mnemonic per instruction, and labels for addresses.'
+  - term: mnemonic
+    level: L15
+    definition: 'The short name of an instruction, for example ADD or JNZ.'
+  - term: assembler
+    level: L15
+    definition: 'A program that turns assembly language into machine code.'
+  - term: label
+    level: L15
+    definition: 'A name for an address in an assembly program, for example loop.'
+  - term: symbol table
+    level: L15
+    definition: 'The list of labels and their addresses that an assembler makes.'
+  - term: two-pass assembler
+    level: L15
+    definition: 'An assembler that finds the label addresses in pass 1 and writes the bytes in pass 2.'
+  - term: directive
+    level: L15
+    definition: 'A line for the assembler and not for the CPU, for example .org or .byte.'
+  - term: pseudo-instruction
+    level: L15
+    definition: 'A mnemonic that the assembler turns into one or more real instructions.'
+  - term: disassembler
+    level: L15
+    definition: 'A program that turns machine code back into assembly text.'
+  - term: emulator
+    level: L15
+    definition: 'A program that runs the machine code of another CPU.'
+  - term: compiler
+    level: L15
+    definition: 'A program that translates a high-level language into assembly or machine code.'
+  - term: linker
+    level: L15
+    definition: 'A program that joins object files into one program and fills in the addresses between them.'
+  - term: loader
+    level: L15
+    definition: 'The part of the system that copies a program into memory and starts it.'
+  - term: object code
+    level: L15
+    definition: 'Machine code from an assembler or compiler, before the linker joins it with other code.'
+  - term: toolchain
+    level: L15
+    definition: 'The tools that turn source code into a running program.'
+
+  # L16 · Input, output and interrupts
+  - term: I/O
+    level: L16
+    definition: 'Input and output: how a computer reads from devices and writes to them.'
+  - term: peripheral
+    level: L16
+    definition: 'A device outside the CPU, such as a display, a keyboard or a timer.'
+  - term: I/O port
+    level: L16
+    definition: 'An address or a register through which the CPU reads or writes a device.'
+  - term: memory-mapped I/O
+    level: L16
+    definition: 'I/O where devices have addresses in the memory space, reached with normal loads and stores.'
+  - term: port-mapped I/O
+    level: L16
+    definition: 'I/O with its own address space and its own instructions, such as IN and OUT.'
+  - term: polling
+    level: L16
+    definition: 'Reading a device again and again until it has new data.'
+  - term: busy-wait
+    level: L16
+    definition: 'A loop that does nothing but test a condition until it becomes true.'
+  - term: interrupt
+    level: L16
+    definition: 'A signal that makes the CPU stop its program, run an ISR, and then go on.'
+  - term: IRQ
+    level: L16
+    definition: 'Interrupt request: the signal from a device that starts an interrupt.'
+  - term: ISR
+    level: L16
+    definition: 'Interrupt service routine: the code that handles an interrupt.'
+  - term: interrupt vector
+    level: L16
+    definition: 'A memory location that holds the address of an ISR.'
+  - term: context save
+    level: L16
+    definition: 'Saving the registers at the start of an ISR, so that the program can go on unchanged.'
+  - term: interrupt enable
+    level: L16
+    definition: 'A flag that allows or blocks interrupts.'
+  - term: timer
+    level: L16
+    definition: 'A peripheral that counts clock cycles and can send an interrupt at fixed intervals.'
+  - term: debounce
+    level: L16
+    definition: 'To ignore the fast on-off changes of a mechanical switch until its value is stable.'
+  - term: return from interrupt
+    level: L16
+    definition: 'The instruction that ends an ISR: it pops the return address into the PC and turns interrupts on again.'
+
+  # L17 · Capstone
+  - term: integration
+    level: L17
+    definition: 'Joining parts that work alone into one system, and testing that they work together.'
+  - term: regression test
+    level: L17
+    definition: 'A test that runs again after every change, to show that old features still work.'
+  - term: CPI
+    level: L17
+    definition: 'Clock cycles per instruction.'
+  - term: clock rate
+    level: L17
+    definition: 'Clock cycles per second, for example 1 MHz or 4 GHz.'
+  - term: instruction count
+    level: L17
+    definition: 'The number of instructions that a program runs.'
+  - term: iron law of performance
+    level: L17
+    definition: 'Time = instruction count × CPI × clock period.'
+  - term: benchmark
+    level: L17
+    definition: 'A fixed program that is run to compare the speed of computers.'
+  - term: throughput
+    level: L17
+    definition: 'Work done per unit of time, for example instructions per second.'
+  - term: test coverage
+    level: L17
+    definition: 'The part of the behavior of a design that a set of tests checks.'
+  - term: corner case
+    level: L17
+    definition: 'An input at the edge of the range, such as the largest value.'
+
+  # L18 · Pipelining
+  - term: pipeline
+    level: L18
+    definition: 'Hardware that works on several instructions at once, each in a different stage.'
+  - term: pipeline stage
+    level: L18
+    definition: 'One step of a pipeline that takes one clock cycle.'
+  - term: IF
+    level: L18
+    definition: 'Instruction fetch: the pipeline stage that reads the next instruction.'
+  - term: ID
+    level: L18
+    definition: 'Instruction decode: the pipeline stage that decodes and reads the registers.'
+  - term: EX
+    level: L18
+    definition: 'Execute: the pipeline stage that runs the ALU.'
+  - term: MEM
+    level: L18
+    definition: 'Memory: the pipeline stage that loads or stores data.'
+  - term: WB
+    level: L18
+    definition: 'Write-back: the pipeline stage that writes the result into a register.'
+  - term: pipeline register
+    level: L18
+    definition: 'A register between two stages that holds the values of one instruction.'
+  - term: hazard
+    level: L18
+    definition: 'A case where the next instruction cannot go on in the next cycle.'
+  - term: structural hazard
+    level: L18
+    definition: 'A hazard where two stages need the same part in the same cycle.'
+  - term: data hazard
+    level: L18
+    definition: 'A hazard where an instruction needs a value that is not written yet.'
+  - term: control hazard
+    level: L18
+    definition: 'A hazard where a jump makes the next address unknown.'
+  - term: RAW dependency
+    level: L18
+    definition: 'Read after write: an instruction reads a register that an earlier instruction writes.'
+  - term: stall
+    level: L18
+    definition: 'Holding instructions in their stage for a cycle until a hazard is gone.'
+  - term: bubble
+    level: L18
+    definition: 'An empty slot in a pipeline that does no work.'
+  - term: forwarding
+    level: L18
+    definition: 'Sending a result from a later stage straight to EX, before it is written back.'
+  - term: bypassing
+    level: L18
+    definition: 'Another word for forwarding.'
+  - term: branch penalty
+    level: L18
+    definition: 'The cycles lost when the pipeline fetched the wrong instructions after a branch.'
+  - term: branch prediction
+    level: L18
+    definition: 'Guessing the outcome of a branch before it is decided.'
+  - term: branch predictor
+    level: L18
+    definition: 'The hardware that makes branch predictions.'
+  - term: misprediction
+    level: L18
+    definition: 'A wrong branch guess; the wrong instructions are flushed.'
+  - term: branch target buffer
+    level: L18
+    definition: 'A small cache in the fetch stage that holds the targets of recent branches.'
+
+  # L19 · Memory hierarchy: caches and RAM
+  - term: memory wall
+    level: L19
+    definition: 'The gap between a fast CPU and slow RAM.'
+  - term: memory hierarchy
+    level: L19
+    definition: 'Levels of memory from small and fast to large and slow: registers, caches, RAM, disk.'
+  - term: cache
+    level: L19
+    definition: 'Small, fast memory that keeps copies of recently used data.'
+  - term: cache line
+    level: L19
+    definition: 'The block of bytes that a cache moves at one time.'
+  - term: tag
+    level: L19
+    definition: 'The high bits of an address, stored in a line to say which block it holds.'
+  - term: index
+    level: L19
+    definition: 'The address bits that pick the line or set of a cache.'
+  - term: line offset
+    level: L19
+    definition: 'The address bits that pick the byte in a cache line.'
+  - term: valid bit
+    level: L19
+    definition: 'A bit that says that a cache line holds real data.'
+  - term: hit
+    level: L19
+    definition: 'An access whose data is in the cache.'
+  - term: miss
+    level: L19
+    definition: 'An access whose data is not in the cache.'
+  - term: hit rate
+    level: L19
+    definition: 'Hits divided by accesses.'
+  - term: miss penalty
+    level: L19
+    definition: 'The extra time that a miss costs.'
+  - term: compulsory miss
+    level: L19
+    definition: 'A miss on the first use of a block.'
+  - term: capacity miss
+    level: L19
+    definition: 'A miss because the cache is too small for the data in use.'
+  - term: conflict miss
+    level: L19
+    definition: 'A miss because another block took the only line or set that this block can use.'
+  - term: locality
+    level: L19
+    definition: 'The habit of programs to use the same or nearby data again soon.'
+  - term: temporal locality
+    level: L19
+    definition: 'The same data is used again soon.'
+  - term: spatial locality
+    level: L19
+    definition: 'Data next to the data just used is used soon.'
+  - term: direct-mapped
+    level: L19
+    definition: 'Said of a cache where each block can go into exactly one line.'
+  - term: set-associative
+    level: L19
+    definition: 'Said of a cache where each block can go into any of the n lines of its set.'
+  - term: way
+    level: L19
+    definition: 'One of the lines of a set in a set-associative cache.'
+  - term: LRU
+    level: L19
+    definition: 'Least recently used: replace the line that was used longest ago.'
+  - term: AMAT
+    level: L19
+    definition: 'Average memory access time: hit time + miss rate × miss penalty.'
+  - term: write-through
+    level: L19
+    definition: 'A cache that writes RAM on every store.'
+  - term: write-back cache
+    level: L19
+    definition: 'A cache that writes RAM only when a changed (dirty) line leaves.'
+  - term: L1 cache
+    level: L19
+    definition: 'The smallest and fastest cache, private to one core, often split for instructions and data.'
+  - term: L2 cache
+    level: L19
+    definition: 'A larger, slower cache, usually private to one core.'
+  - term: L3 cache
+    level: L19
+    definition: 'The largest cache, shared by all cores.'
+  - term: last-level cache (LLC)
+    level: L19
+    definition: 'The last cache before RAM, usually the L3 cache.'
+  - term: virtual address
+    level: L19
+    definition: 'An address that a program uses, before the MMU translates it.'
+  - term: physical address
+    level: L19
+    definition: 'An address in the real RAM.'
+  - term: page
+    level: L19
+    definition: 'A fixed-size block of virtual memory, for example 4 KB.'
+  - term: page table
+    level: L19
+    definition: 'The table that maps virtual pages to physical frames.'
+  - term: TLB
+    level: L19
+    definition: 'Translation lookaside buffer: a small cache of page table entries.'
+  - term: page fault
+    level: L19
+    definition: 'An access to a page that is not in RAM.'
+  - term: MMU
+    level: L19
+    definition: 'Memory management unit: the hardware that translates virtual addresses.'
+  - term: cache coherence
+    level: L19
+    definition: 'Keeping the copies of one line in several caches the same.'
+  - term: MESI
+    level: L19
+    definition: 'A coherence protocol with the line states Modified, Exclusive, Shared and Invalid.'
+  - term: read latency
+    level: L19
+    definition: 'The cycles from the address to the data in a memory read.'
+  - term: synchronous RAM
+    level: L19
+    definition: 'RAM that reads and writes only at a clock edge, so its data comes one cycle later.'
+  - term: memory consistency model
+    level: L19
+    definition: 'The rules for the order in which other cores see the loads and stores of a core.'
+  - term: sequential consistency
+    level: L19
+    definition: 'A consistency model in which all cores see one order of all accesses, with each core in program order.'
+  - term: TSO
+    level: L19
+    definition: 'Total store order: the x86 model, in which a load can go before an older store of its own core.'
+  - term: store buffer
+    level: L19
+    definition: 'A queue that holds stores of a core until they go to the cache.'
+  - term: memory fence
+    level: L19
+    definition: 'An instruction that makes the core wait until its earlier loads and stores are visible.'
+  - term: TLB miss
+    level: L19
+    definition: 'An access whose page is not in the TLB, so the MMU must read the page table.'
+  - term: page table walk
+    level: L19
+    definition: 'The reads of the page table in RAM that the MMU makes after a TLB miss.'
+
+  # L20 · Modern CPU cores: parallelism and SMT
+  - term: superscalar
+    level: L20
+    definition: 'Said of a core that starts more than one instruction per cycle.'
+  - term: issue width
+    level: L20
+    definition: 'The most instructions that a core can start in one cycle.'
+  - term: issue slot
+    level: L20
+    definition: 'One place for an instruction to start in one cycle.'
+  - term: ILP
+    level: L20
+    definition: 'Instruction-level parallelism: instructions of one thread that can run at the same time.'
+  - term: out-of-order execution
+    level: L20
+    definition: 'Running each instruction when its inputs are ready, not in program order.'
+  - term: register renaming
+    level: L20
+    definition: 'Giving each new value its own physical register, to remove WAR and WAW dependencies.'
+  - term: reorder buffer
+    level: L20
+    definition: 'A buffer that keeps results in program order after out-of-order execution.'
+  - term: speculative execution
+    level: L20
+    definition: 'Running instructions after a predicted branch before the branch is decided.'
+  - term: process
+    level: L20
+    definition: 'A running program with its own memory.'
+  - term: thread
+    level: L20
+    definition: 'One path of execution in a process, with its own PC and registers.'
+  - term: context switch
+    level: L20
+    definition: 'Saving the state of one thread and loading another, so a core runs a different thread.'
+  - term: hardware thread
+    level: L20
+    definition: 'A thread that a core keeps in hardware: its own PC and registers.'
+  - term: multicore
+    level: L20
+    definition: 'Said of a chip with several cores.'
+  - term: SMT
+    level: L20
+    definition: 'Simultaneous multithreading: one core runs several hardware threads at the same time.'
+  - term: Hyper-Threading
+    level: L20
+    definition: "Intel's name for its SMT."
+  - term: physical core
+    level: L20
+    definition: 'A real core with its own execution units.'
+  - term: logical processor
+    level: L20
+    definition: 'A hardware thread, as the operating system sees it.'
+  - term: fine-grained multithreading
+    level: L20
+    definition: 'Switching between threads every cycle.'
+  - term: coarse-grained multithreading
+    level: L20
+    definition: 'Switching to another thread only when one stalls for long.'
+  - term: execution unit
+    level: L20
+    definition: 'A part of a core that runs one kind of instruction, such as an ALU or a load unit.'
+  - term: resource contention
+    level: L20
+    definition: 'Threads that compete for the same unit or cache.'
+  - term: SIMD
+    level: L20
+    definition: 'Single instruction, multiple data: one instruction works on a vector of values.'
+  - term: vector register
+    level: L20
+    definition: 'A wide register that holds several values for SIMD instructions.'
+  - term: GPU
+    level: L20
+    definition: 'Graphics processing unit: a chip with thousands of simple cores for parallel work.'
+  - term: user mode
+    level: L20
+    definition: 'The mode in which programs run, with limited rights.'
+  - term: kernel mode
+    level: L20
+    definition: 'The mode in which the operating system kernel runs, with full rights.'
+  - term: P-core
+    level: L20
+    definition: 'A performance core: large and fast.'
+  - term: E-core
+    level: L20
+    definition: 'An efficiency core: small, slower, and saves power.'
+  - term: memory disambiguation
+    level: L20
+    definition: 'Finding out whether a load and an older store use the same address.'
+  - term: store queue
+    level: L20
+    definition: 'The list of stores in an out-of-order core that are not yet in the cache.'
+  - term: store-to-load forwarding
+    level: L20
+    definition: 'Giving a load the value of an older store in the store queue, before the store reaches the cache.'
+  - term: retire
+    level: L20
+    definition: 'To make the result of an instruction final, in program order, after every older instruction.'
+  - term: precise exception
+    level: L20
+    definition: 'An exception after which every older instruction is done and no younger one has changed any state.'
+
+  # L21 · Hardware for AI
+  - term: matrix multiplication
+    level: L21
+    definition: 'Multiplying two tables of numbers; each result is a dot product of a row and a column.'
+  - term: dot product
+    level: L21
+    definition: 'The sum of the products of two lists of numbers, element by element.'
+  - term: multiply-accumulate (MAC)
+    level: L21
+    definition: 'The step ACC = ACC + A × B.'
+  - term: neuron
+    level: L21
+    definition: 'A unit of a neural network: a dot product of inputs and weights, then an activation function.'
+  - term: weight
+    level: L21
+    definition: 'A number that a neural network learns; each input of a neuron has one.'
+  - term: activation function
+    level: L21
+    definition: 'The function a neuron applies to its dot product, for example ReLU.'
+  - term: ReLU
+    level: L21
+    definition: 'An activation function: negative values become 0.'
+  - term: shift-and-add multiplier
+    level: L21
+    definition: 'A multiplier that adds a shifted copy of one number for each 1 bit of the other.'
+  - term: array multiplier
+    level: L21
+    definition: 'A multiplier that computes all the shifted rows at once in a grid of adders.'
+  - term: floating point
+    level: L21
+    definition: 'A number format with a sign, an exponent and a mantissa, for very large and very small values.'
+  - term: IEEE 754
+    level: L21
+    definition: 'The standard for floating-point formats, such as FP32 and FP16.'
+  - term: sign
+    level: L21
+    definition: 'The bit of a floating-point number that says if it is negative.'
+  - term: exponent
+    level: L21
+    definition: 'The field of a floating-point number that gives the power of 2.'
+  - term: mantissa
+    level: L21
+    definition: 'The field of a floating-point number that holds its digits.'
+  - term: FP32
+    level: L21
+    definition: 'A 32-bit floating-point format.'
+  - term: FP16
+    level: L21
+    definition: 'A 16-bit floating-point format with less range and precision.'
+  - term: BF16
+    level: L21
+    definition: 'A 16-bit floating-point format with the range of FP32 but less precision.'
+  - term: INT8
+    level: L21
+    definition: 'An 8-bit integer format, used for quantized weights.'
+  - term: quantization
+    level: L21
+    definition: 'Storing numbers with fewer bits, with a scale to map them back.'
+  - term: Flynn's taxonomy
+    level: L21
+    definition: 'Classes of computers by their instruction and data streams: SISD, SIMD, MIMD.'
+  - term: Amdahl's law
+    level: L21
+    definition: 'Speedup = 1 ÷ (serial part + parallel part ÷ cores).'
+  - term: VRAM
+    level: L21
+    definition: 'The memory on a graphics card.'
+  - term: AI accelerator
+    level: L21
+    definition: 'A chip made for neural network math.'
+  - term: ASIC
+    level: L21
+    definition: 'Application-specific integrated circuit: a chip made for one task.'
+  - term: TPU
+    level: L21
+    definition: "Tensor processing unit: Google's AI accelerator, built around a systolic array."
+  - term: systolic array
+    level: L21
+    definition: 'A grid of MAC units that pass values to their neighbours every cycle.'
+  - term: NPU
+    level: L21
+    definition: 'Neural processing unit: an AI accelerator in a phone or laptop chip.'
+  - term: FPGA
+    level: L21
+    definition: 'A chip whose logic you can configure after it is made.'
+  - term: parameter
+    level: L21
+    definition: 'A learned number of a model, such as a weight.'
+  - term: model size
+    level: L21
+    definition: 'Parameters × bytes per parameter.'
+  - term: memory bandwidth
+    level: L21
+    definition: 'Bytes that memory can move per second.'
+  - term: HBM
+    level: L21
+    definition: 'High-bandwidth memory: DRAM stacked next to the chip with a very wide bus.'
+  - term: unified memory
+    level: L21
+    definition: 'One memory that the CPU and the GPU share.'
+  - term: training
+    level: L21
+    definition: 'Finding the weights of a model from data.'
+  - term: inference
+    level: L21
+    definition: 'Using a trained model to compute answers.'
+  - term: batch size
+    level: L21
+    definition: 'The number of inputs that a model processes together.'
+  - term: tokens per second
+    level: L21
+    definition: 'How fast a language model writes text.'
+  - term: dynamic power
+    level: L21
+    definition: 'The power used when transistors switch: about C × V² × f.'
+  - term: Moore's law
+    level: L21
+    definition: 'The observation that the transistors on a chip doubled about every two years.'
+  - term: Dennard scaling
+    level: L21
+    definition: 'The old rule that smaller transistors used less power each, so clocks could rise; it ended around 2006.'
+  - term: performance per watt
+    level: L21
+    definition: 'Work done for each watt of power.'
+  - term: heterogeneous computing
+    level: L21
+    definition: 'Using different kinds of processors together, such as a CPU, a GPU and an NPU.'
+  - term: SoC
+    level: L21
+    definition: 'System on chip: a CPU, GPU, memory controller and more on one chip.'
+  - term: activity factor
+    level: L21
+    definition: 'The part of a circuit that switches in each cycle, called α in the power formula.'
+  - term: leakage power
+    level: L21
+    definition: 'Power that flows through transistors even when they do not switch.'
+  - term: clock gating
+    level: L21
+    definition: 'Stopping the clock of a unit that has no work, to save dynamic power.'
+  - term: DVFS
+    level: L21
+    definition: 'Dynamic voltage and frequency scaling: changing the voltage and clock of a chip with its load.'
+
+  # L22 · Advanced track (optional)
+  - term: hardware description language
+    level: L22
+    definition: 'A language that describes a circuit as text, such as Verilog or VHDL.'
+  - term: Verilog
+    level: L22
+    definition: 'A widely used hardware description language.'
+  - term: testbench
+    level: L22
+    definition: 'Code that drives test inputs into a circuit description and checks its outputs.'
+  - term: synthesis
+    level: L22
+    definition: 'Turning a hardware description into gates.'
+  - term: exponent bias
+    level: L22
+    definition: 'A number subtracted from the stored exponent of a float, so that it can be negative.'
+  - term: normalize
+    level: L22
+    definition: 'To shift a mantissa until its first digit is 1, and change the exponent to match.'
+  - term: side channel
+    level: L22
+    definition: 'A way to learn a secret from a side effect such as time or power.'
+  - term: cache timing attack
+    level: L22
+    definition: 'A side channel that learns which data is in the cache from how long reads take.'
+  - term: Spectre
+    level: L22
+    definition: 'A 2018 attack that uses speculative execution and cache timing to read secret data.'
+  - term: Meltdown
+    level: L22
+    definition: 'A 2018 attack that read kernel memory from user mode through speculative execution.'
+  - term: system call
+    level: L22
+    definition: 'A request from a program to the operating system kernel.'
+  - term: exception
+    level: L22
+    definition: 'A stop of normal flow caused by the running instruction, such as divide by 0.'
+  - term: privilege ring
+    level: L22
+    definition: 'A level of rights in a CPU; the kernel runs in the most trusted ring.'
+  - term: scheduler
+    level: L22
+    definition: 'The part of the operating system that picks which thread runs on which core.'
+  - term: code review
+    level: L22
+    definition: 'Reading code that someone else (or an AI) wrote, to find bugs before it is used.'

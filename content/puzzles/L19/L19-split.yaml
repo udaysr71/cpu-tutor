@@ -1,0 +1,52 @@
+id: L19-split
+content_version: 20
+world: 6
+level: L19
+type: trace
+title: Tag, index and offset
+brief: >-
+  The CPU is much faster than RAM: the **memory wall**. A **cache** keeps recent bytes close to
+  the CPU, in **cache lines** of several bytes. This cache has 4 lines of 4 bytes. An 8-bit address
+  splits into a **tag** (bits 7–4), an **index** (bits 3–2, the line) and an **offset** (bits 1–0,
+  the byte in the line).
+concepts: [cache]
+terms: [memory wall, memory hierarchy, cache, cache line, tag, index, line offset]
+requires: [L18-boss]
+worksheet:
+  figure: |-
+    Address 0x6B = 0110 10 11
+                   tag  index offset
+  fields:
+    - { id: tag, label: 'Tag of 0x6B', kind: number, base: 16, answer: 6 }
+    - { id: index, label: 'Index of 0x6B (decimal)', kind: number, answer: 2 }
+    - { id: offset, label: 'Offset of 0x6B (decimal)', kind: number, answer: 3 }
+    - { id: line2, label: 'Index of 0x24 (decimal)', kind: number, answer: 1 }
+    - {
+        id: same,
+        label: 'Do 0x24 and 0x64 go into the same line? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - { id: size, label: 'Bytes that this cache holds', kind: number, answer: 16 }
+hints:
+  - { cost: 0, text: 'Write the address in binary, then cut it into 4, 2 and 2 bits.' }
+  - { cost: 5, text: '0x24 = 0010 01 00. 0x64 = 0110 01 00.' }
+  - { cost: 10, text: 'Both have index 01, so they go into line 1. The tags differ: 2 and 6.' }
+misconceptions:
+  - match: { field_equals: { field: index, value: 3 } }
+    hint: '3 is the offset. Which 2 bits are the index?'
+    error_type: index-offset-swapped
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '0x6B = 0110 10 11: tag 6, index 2, offset 3.'
+    - '0x24 = 0010 01 00: index 1. 0x64 = 0110 01 00: index 1 too, with another tag.'
+    - '4 lines × 4 bytes = 16 bytes.'
+  why: 'The index picks the line, the tag says which memory block is in it, and the offset picks the byte.'
+  wrong_answers:
+    - { answers: { index: 3 }, why_wrong: '3 is the offset (bits 1–0). The index is bits 3–2: 2.' }
+why_it_works: 'Two addresses with the same index fight for one line. That is why the tag must be stored.'
+real_world: 'A typical L1 data cache holds 32 to 48 KB in lines of 64 bytes, so the offset has 6 bits.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L19-wall-def, L19-line-def, L19-split-predict]

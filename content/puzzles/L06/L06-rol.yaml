@@ -1,0 +1,45 @@
+id: L06-rol
+content_version: 6
+world: 2
+level: L06
+type: build
+title: Rotate left
+brief: >-
+  A **rotate** is a shift in a ring: the bit that falls out at one end comes back in at the other
+  end. Make OUT = A rotated left by one place.
+concepts: [rotate, bus]
+terms: [rotate]
+requires: [L06-asr]
+allowed_parts: [NAND, CONST, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = ((A << 1) | (A >> 7)) & 255'
+hints:
+  - { cost: 0, text: 'Rotate 1000 0001 left. You get 0000 0011: bit 7 comes back as bit 0.' }
+  - { cost: 5, text: 'It is a shift left, but bit 0 of OUT gets bit 7 of A, not 0.' }
+  - { cost: 10, text: 'Connect sa.oi to m.i(i + 1) for i = 0 to 6. Connect sa.o7 to m.i0.' }
+misconceptions:
+  - match: { formula_equals: 'OUT = A << 1' }
+    hint: 'Set A = 1000 0000. A rotate left gives 0000 0001. Where did your bit 7 go?'
+    error_type: rotate-drops-bit
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L06-rol.json
+  steps:
+    - 'Connect A to a splitter sa. Add an 8-bit merger m.'
+    - 'Connect sa.oi to m.i(i + 1) for i = 0 to 6. Connect sa.o7 to m.i0.'
+    - 'Connect m to OUT.'
+  why: 'No bit is lost: eight rotates left give A again.'
+  wrong_answers:
+    - {
+        circuit: wrong/L06-rol-drops.json,
+        why_wrong: 'This is a shift left. Bit 7 is lost and bit 0 gets a 0.',
+      }
+why_it_works: 'A rotate is a shift with the two ends of the byte joined.'
+real_world: 'Hash functions and ciphers use rotates, because they mix bits and lose none.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L06-rotate-def]

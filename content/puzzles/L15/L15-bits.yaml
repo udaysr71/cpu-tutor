@@ -1,0 +1,60 @@
+id: L15-bits
+content_version: 16
+world: 5
+level: L15
+type: program
+title: 'Assembly: count the 1 bits'
+brief: >-
+  From now on you write **assembly language**: a **mnemonic** such as ADD for each instruction,
+  and a **label** such as "loop:" for an address. The **assembler** turns it into bytes. Count the
+  1 bits of the byte at address 80 into R0.
+concepts: [assembly, loops]
+terms: [assembly language, mnemonic, assembler, label]
+requires: [L14-boss]
+start_program: programs/L15-bits-start.asm
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 2000
+  cases:
+    - { name: '0x00', data: [{ at: 0x80, bytes: [0x00] }], expect: { R0: 0 } }
+    - { name: '0xFF', data: [{ at: 0x80, bytes: [0xff] }], expect: { R0: 8 } }
+    - { name: '0x81', data: [{ at: 0x80, bytes: [0x81] }], expect: { R0: 2 } }
+    - { name: '0x5A', data: [{ at: 0x80, bytes: [0x5a] }], expect: { R0: 4 } }
+stars: { bytes: [24, 20, 17] }
+hints:
+  - { cost: 0, text: 'SHR R1 moves R1 right by one bit. Where does bit 0 go?' }
+  - { cost: 5, text: 'Loop 8 times. In each pass, SHR R1; if C = 1, add 1 to R0.' }
+  - {
+      cost: 10,
+      text: 'loop: SHR R1 / JNC zero / ADD R0, R3 / zero: SUB R2, R3 / JNZ loop. R2 = 8 and R3 = 1 before the loop.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L15-bits-short.asm }
+    hint: '0xFF gives 7. How many bits does a byte have?'
+    error_type: loop-runs-short
+  - match: { program_equals: programs/L15-bits-zeros.asm }
+    hint: '0xFF gives 0. Do you count when C = 1 or when C = 0?'
+    error_type: counts-zeros
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L15-bits.asm
+  steps:
+    - 'R1 = the byte, R0 = 0, R2 = 8, R3 = 1.'
+    - 'loop: SHR R1. JNC zero. ADD R0, R3.'
+    - 'zero: SUB R2, R3. JNZ loop. HALT.'
+  why: 'SHR puts the bit that falls out into C, so JNC skips the count for a 0 bit.'
+  wrong_answers:
+    - {
+        program: programs/L15-bits-short.asm,
+        why_wrong: 'The loop runs 7 times, so bit 7 is never counted.',
+      }
+    - {
+        program: programs/L15-bits-zeros.asm,
+        why_wrong: 'JC skips the count for each 1 bit, so it counts the 0 bits.',
+      }
+why_it_works: 'Labels let the assembler find the jump addresses. You move code, and the addresses stay right.'
+real_world: 'Many CPUs have an instruction for this: POPCNT on x86, CNT on ARM. It is used in error codes and chess programs.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L15-asm-def, L15-label-def, L15-shr-carry]

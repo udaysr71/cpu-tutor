@@ -1,0 +1,78 @@
+id: L17-max
+content_version: 18
+world: 5
+level: L17
+type: program
+title: Largest item in an array
+brief: >-
+  The capstone starts: your computer runs real programs now. Store the largest of N bytes from
+  address 81 at address 90 (unsigned). N is at 80, and N ≥ 1. The tests are a **regression
+  test**: they run again on every change.
+concepts: [loops, memory]
+terms: [integration, regression test]
+requires: [L16-boss]
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 2000
+  cases:
+    - {
+        name: '3 9 2 9 1',
+        data: [{ at: 0x80, bytes: [5, 3, 9, 2, 9, 1] }],
+        expect: { mem: [{ at: 0x90, bytes: [9] }] },
+      }
+    - {
+        name: 'One item',
+        data: [{ at: 0x80, bytes: [1, 42] }],
+        expect: { mem: [{ at: 0x90, bytes: [42] }] },
+      }
+    - {
+        name: 'All 0',
+        data: [{ at: 0x80, bytes: [4, 0, 0, 0, 0] }],
+        expect: { mem: [{ at: 0x90, bytes: [0] }] },
+      }
+    - {
+        name: 'Last is largest',
+        data: [{ at: 0x80, bytes: [6, 1, 2, 3, 4, 5, 255] }],
+        expect: { mem: [{ at: 0x90, bytes: [255] }] },
+      }
+    - {
+        name: 'First is largest',
+        data: [{ at: 0x80, bytes: [3, 200, 100, 50] }],
+        expect: { mem: [{ at: 0x90, bytes: [200] }] },
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'Start with the first item as the largest. Then look at each other item once.',
+    }
+  - {
+      cost: 5,
+      text: 'CMP largest, item: C = 1 when the largest is still larger or equal. Else copy the item.',
+    }
+  - {
+      cost: 10,
+      text: 'Loop: count down N − 1 items; move the pointer; LD the item; CMP R0, R3; JC loop; MOV R0, R3.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L17-max-skip.asm }
+    hint: '200, 100, 50 gives 100. Which item does your loop look at first?'
+    error_type: first-item-skipped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L17-max.asm
+  steps:
+    - 'R2 = N, R1 = 0x81, R0 = [R1].'
+    - 'loop: R2 − 1; JZ done. R1 + 1. R3 = [R1]. CMP R0, R3. JC loop. MOV R0, R3. JMP loop.'
+    - 'done: store R0 at 90. HALT.'
+  why: 'Starting from the first item, not from 0, works for every input, even when all items are 0.'
+  wrong_answers:
+    - {
+        program: programs/L17-max-skip.asm,
+        why_wrong: 'The pointer starts at 82, so the first item is never read.',
+      }
+why_it_works: 'Five cases test the edges: one item, all equal, the largest first and the largest last.'
+real_world: 'Software teams run thousands of regression tests on every change, so an old bug cannot come back unseen.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L17-regression-def, L17-edge-cases]

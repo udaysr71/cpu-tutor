@@ -1,0 +1,20 @@
+; Reverse N bytes from 81 in place, with the stack.
+@00
+9C 80   ; 00  LDI R3, 0x80
+CB      ; 02  LD R2, [R3]
+90 81   ; 03  LDI R0, 0x81
+9C 01   ; 05  LDI R3, 0x01
+C4      ; 07  pushes: LD R1, [R0]
+E4      ; 08  PUSH R1
+43      ; 09  ADD R0, R3
+5B      ; 0A  SUB R2, R3
+B2 07   ; 0B  JNZ 0x07
+90 80   ; 0D  LDI R0, 0x80
+C8      ; 0F  LD R2, [R0]
+90 81   ; 10  LDI R0, 0x81
+E5      ; 12  pops: POP R1
+D1      ; 13  ST [R0], R1
+43      ; 14  ADD R0, R3
+5B      ; 15  SUB R2, R3
+B2 12   ; 16  JNZ 0x12
+F0      ; 18  HALT

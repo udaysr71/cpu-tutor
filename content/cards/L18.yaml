@@ -1,0 +1,92 @@
+level: L18
+cards:
+  - id: L18-pipeline-def
+    type: definition
+    front: 'What is a pipeline in a CPU?'
+    back: 'Hardware that works on several instructions at once, each in a different stage.'
+    tags: [pipeline]
+  - id: L18-stages-def
+    type: definition
+    front: 'Name the 5 classic pipeline stages.'
+    back: 'IF (fetch), ID (decode), EX (execute), MEM (memory), WB (write-back).'
+    tags: [pipeline]
+  - id: L18-n-plus-4
+    type: predict
+    front: 'A 5-stage pipeline with no hazards runs 20 instructions. How many cycles?'
+    back: '20 + 4 = 24.'
+    tags: [pipeline]
+  - id: L18-latency-same
+    type: why
+    front: 'Why does a pipeline not make one instruction faster?'
+    back: 'Each instruction still goes through all stages. The pipeline only overlaps instructions.'
+    tags: [pipeline]
+  - id: L18-hazard-kinds
+    type: compare
+    front: 'Structural, data and control hazards: what causes each?'
+    back: 'Structural: two stages need one part. Data: a value is not written yet. Control: a jump changes the next address.'
+    tags: [pipeline]
+  - id: L18-raw-def
+    type: definition
+    front: 'What is a RAW dependency?'
+    back: 'Read after write: an instruction reads a register that an earlier instruction writes.'
+    tags: [pipeline]
+  - id: L18-bubble-def
+    type: definition
+    front: 'What is a bubble in a pipeline?'
+    back: 'An empty slot that a stall inserts. It moves down the pipeline and does no work.'
+    tags: [pipeline]
+  - id: L18-forward-def
+    type: definition
+    front: 'What does forwarding do?'
+    back: 'It sends a result from a later stage straight back to EX, so the next instruction need not wait.'
+    tags: [pipeline]
+  - id: L18-load-use
+    type: why
+    front: 'Why does a load-use pair need a stall even with forwarding?'
+    back: 'The load data arrives at the end of MEM, too late for the EX of the next instruction.'
+    tags: [pipeline]
+  - id: L18-predictor-def
+    type: definition
+    front: 'What does a branch predictor do?'
+    back: 'It guesses if a branch jumps, so the pipeline can fetch the next instructions at once.'
+    tags: [pipeline]
+  - id: L18-saturate
+    type: predict
+    front: 'A 2-bit counter is at 3 (strongly taken). One branch is not taken. What is the next guess?'
+    back: 'Still taken: the counter goes to 2.'
+    tags: [pipeline]
+  - id: L18-penalty-def
+    type: definition
+    front: 'What is the branch penalty?'
+    back: 'The cycles lost when a guess is wrong: the wrong instructions are flushed and fetching starts again.'
+    tags: [pipeline]
+  - id: L18-diagram
+    type: predict
+    front: 'A load in cycle 1 (IF) is followed by an ADD that uses its data. With forwarding, when is the ADD in EX?'
+    back: "Cycle 5: one stall after the load's MEM in cycle 4."
+    tags: [pipeline]
+  - id: L18-flush
+    type: definition
+    front: 'What does it mean to flush a pipeline?'
+    back: 'To throw away the instructions that were fetched on a wrong path.'
+    tags: [pipeline]
+  - id: L18-structural
+    type: predict
+    front: 'Why do many CPUs have separate instruction and data caches?'
+    back: 'So that IF and MEM can use memory in the same cycle: no structural hazard.'
+    tags: [pipeline]
+  - id: L18-control-def
+    type: definition
+    front: 'What is a control hazard?'
+    back: 'A hazard from a jump: the pipeline does not know the next address until the branch is decided.'
+    tags: [pipeline]
+  - id: L18-btb-def
+    type: definition
+    front: 'What is a branch target buffer?'
+    back: 'A small cache in the fetch stage that holds the targets of recent branches, so fetch can follow a taken branch at once.'
+    tags: [branch-prediction]
+  - id: L18-btb-why
+    type: why
+    front: 'Why does a branch predictor alone not stop the bubble after a taken branch?'
+    back: 'It gives only the direction. Fetch also needs the target address, which the BTB gives before decode.'
+    tags: [branch-prediction]

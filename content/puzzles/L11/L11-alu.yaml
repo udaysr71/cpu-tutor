@@ -1,0 +1,57 @@
+id: L11-alu
+content_version: 12
+world: 4
+level: L11
+type: worked
+title: 'Worked example: your ALU as a chip'
+brief: >-
+  World 4 puts your parts together into a CPU. First, your ALU from the L06 boss becomes a chip.
+  The circuit on the canvas is that ALU. Go through the worked example, run the tests, then pack
+  it.
+concepts: [alu, op-code]
+terms: [datapath, control signal]
+requires: [L10-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8, ADD8, SHL, SHR]
+pins:
+  inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 3 }]
+  outputs: [{ name: OUT, width: 8 }]
+start_circuit: starts/L11-alu.json
+walkthrough:
+  - text: 'Set A = 0x0C, B = 0x07 and OP = 4 (ADD). The ADD8 chip ad gives 0x13, and the MUXes pick it.'
+    inputs: { A: 12, B: 7, OP: 4 }
+    parts: [ad, mx]
+  - text: 'Set OP = 5 (SUB). The same adder computes A + NOT B + 1 = 0x05.'
+    inputs: { A: 12, B: 7, OP: 5 }
+    parts: [ad]
+  - text: 'Set OP = 6 (SHL). The SHL chip sl gives 0x18. OP is a control signal: it tells the ALU what to do.'
+    inputs: { A: 12, B: 7, OP: 6 }
+    parts: [sl]
+tests:
+  mode: seeded_random
+  formula: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1'
+  seed: 11101
+  count: 200
+hints:
+  - {
+      cost: 0,
+      text: 'Run the tests. The circuit on the canvas already passes. Then pack it as the ALU chip.',
+    }
+  - { cost: 5, text: 'OP bit 2 picks logic (0–3) or arithmetic (4–7).' }
+  - { cost: 10, text: 'The circuit is your L06 ALU without the flags.' }
+unlocks_part: ALU
+solution:
+  cost: 0
+  unlock_after: { hint: 1, failed_runs: 1 }
+  circuit: solutions/L11-alu.json
+  steps:
+    - 'The worked example is the solution: run the tests and pack the chip.'
+  why: 'A chip hides the inside of a part. The datapath only needs its pins: A, B, OP and OUT.'
+  wrong_answers:
+    - {
+        circuit: wrong/L11-alu-add-only.json,
+        why_wrong: 'An adder alone ignores OP. The ALU must compute all eight operations and pick one.',
+      }
+why_it_works: 'The ALU computes every operation at the same time; the op code only picks the result.'
+real_world: 'A CPU datapath uses the ALU as one block with a few control signals, as you will now do.'
+points: { pass: 5, star: 0 }
+cards: [L11-datapath-def, L11-control-def]

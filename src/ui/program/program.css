@@ -1,0 +1,300 @@
+/* The program bench: editor, machine and status. Tokens: src/ui/theme/theme.css. */
+.program-bench {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 340px 300px;
+  height: calc(100vh - 92px);
+}
+.program-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.program-editor textarea {
+  flex: 1 1 55%;
+  min-height: 160px;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+}
+.program-editor textarea:focus-visible {
+  outline: 2px solid var(--sig);
+}
+.listing,
+.asm-errors {
+  flex: 1 1 45%;
+  overflow-y: auto;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.listing td {
+  padding: 1px 10px 1px 0;
+  white-space: nowrap;
+}
+.listing td:first-child {
+  color: var(--muted);
+}
+.asm-errors {
+  list-style: none;
+  padding: 0;
+}
+.val {
+  font-family: var(--font-mono);
+}
+.machine-col {
+  background: var(--bg-deep);
+  border-left: 1.5px solid var(--line);
+  padding: 14px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.regs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 10px;
+}
+.reg {
+  display: flex;
+  justify-content: space-between;
+}
+.reg span {
+  color: var(--muted);
+}
+.reg.changed b {
+  color: var(--cu-text);
+}
+.flags span {
+  margin-right: 10px;
+  color: var(--muted);
+}
+.flags span.on {
+  color: var(--sig-text);
+}
+.leds {
+  display: flex;
+  gap: 6px;
+}
+.leds span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+}
+.leds span.lit {
+  background: var(--wire);
+  border-color: var(--wire);
+}
+.display {
+  font-size: 22px;
+  color: var(--sig-text);
+}
+.memory {
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.memory th {
+  color: var(--muted);
+  font-weight: 400;
+  padding-right: 4px;
+}
+.memory td {
+  padding: 0 2px;
+  color: var(--muted);
+}
+.memory td.pc {
+  outline: 1.5px solid var(--sig);
+  color: var(--ink);
+}
+.memory td.sp {
+  text-decoration: underline;
+  color: var(--ink);
+}
+.memory td.changed {
+  color: var(--cu-text);
+}
+.cases {
+  list-style: none;
+  padding: 0;
+}
+.cases li.fail .link {
+  color: var(--hot);
+}
+.program-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.listing {
+  border-collapse: collapse;
+  align-self: flex-start;
+}
+.regs .reg {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.program-editor .listing {
+  display: block;
+  flex: 0 1 auto;
+  max-height: 40%;
+}
+.worksheet-bench {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) 300px;
+  height: calc(100vh - 92px);
+}
+.worksheet {
+  overflow-y: auto;
+}
+/* Drawn figures (content/diagrams): every colour comes from the theme. */
+.diagram {
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 12px;
+  background: var(--raised);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+}
+.diagram svg {
+  display: block;
+  width: 520px;
+  max-width: 100%;
+  height: auto;
+}
+.diagram .wire,
+.diagram .wire line,
+.diagram .wire polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.diagram .wire .plate,
+.diagram .wire .channel,
+.diagram .wire .rail {
+  stroke-width: 3.5;
+}
+.diagram .part circle {
+  fill: var(--raised);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.diagram .node circle {
+  fill: var(--ink);
+}
+.diagram text {
+  font-family: var(--font-text);
+  font-size: 15px;
+  fill: var(--ink);
+}
+.diagram .label {
+  font-weight: 600;
+}
+.diagram .title {
+  font-size: 16px;
+}
+.diagram .note {
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+.figure {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--raised);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  white-space: pre;
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
+}
+.fields {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin-top: 12px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr 180px 20px;
+  gap: 10px;
+  align-items: center;
+}
+.field input {
+  font-size: 14px;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+}
+.field.fail input {
+  border-color: var(--hot);
+}
+.field b.ok {
+  color: var(--ok);
+}
+.field b.fail {
+  color: var(--hot);
+}
+.switches {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.switches button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+}
+.switches button.on {
+  background: var(--sig);
+  color: var(--cink);
+}
+.switches {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.switches button {
+  min-width: 26px;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+}
+.switches button.on {
+  background: var(--sig);
+  color: var(--cink);
+}
+.listing .bp {
+  border: none;
+  background: none;
+  color: var(--hot);
+  padding: 0 4px;
+  min-width: 24px;
+}
+.listing tr.at-pc td {
+  color: var(--ink);
+  font-weight: 700;
+}

@@ -1,0 +1,50 @@
+id: L01-and
+content_version: 1
+world: 1
+level: L01
+type: build
+title: AND from NAND
+brief: >-
+  An **AND** gate gives 1 only when both of its inputs are 1. You have NAND and your
+  NOT chip. How do you make AND?
+concepts: [universal-gate]
+terms: [AND]
+requires: [L01-not]
+allowed_parts: [NAND, NOT]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = A AND B'
+stars: { gates: [4, 3, 2], depth: [4, 3, 2] }
+hints:
+  - { cost: 0, text: 'What does the "N" in NAND mean?' }
+  - { cost: 5, text: 'Compare the NAND and AND truth tables. How is each row different?' }
+  - { cost: 10, text: 'Connect A and B to one NAND. Add one more part after it.' }
+misconceptions:
+  - match: { truth_table_equals: 'NAND(A,B)' }
+    hint: 'Set A = 1 and B = 1. What must AND give? What does your circuit give?'
+    error_type: forgot-final-not
+  - match: { truth_table_equals: 'A OR B' }
+    hint: 'Set A = 1 and B = 0. Is AND 1 here? Where did you put the NOT?'
+    error_type: inverted-inputs-not-output
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-and.json
+  steps:
+    - 'Connect A and B to the inputs of one NAND.'
+    - 'Connect the NAND output to a NOT chip.'
+    - 'Connect the NOT output to OUT.'
+  why: 'NAND is NOT(A AND B). A second NOT cancels the first, so the output is A AND B.'
+  gate_count_note: 'NAND (1) + NOT (1) = 2 NANDs.'
+  wrong_answers:
+    - { expression: 'NAND(A,B)', why_wrong: 'This is NAND. It needs one NOT after it.' }
+    - circuit: wrong/L01-and-inverted-inputs.json
+      why_wrong: 'The NOTs are on the inputs, not on the output. This circuit is OR.'
+why_it_works: 'NOT(NAND(A, B)) = NOT(NOT(A AND B)) = A AND B. Two inversions cancel.'
+real_world: 'In CMOS, AND costs 6 transistors and NAND costs 4. Designers often use NAND directly.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-and-def, L01-and-truth]
+unlocks_part: AND

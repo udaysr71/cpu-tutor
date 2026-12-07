@@ -1,0 +1,49 @@
+id: L04-zext
+content_version: 4
+world: 2
+level: L04
+type: build
+title: Zero extension
+brief: >-
+  A **nibble** is 4 bits. An **unsigned** number has no sign: all its bits count up from 0.
+  **Zero extension** makes a number wider with 0 bits at the top. Make the 4-bit A into the
+  8-bit OUT with the same unsigned value.
+concepts: [zero-extension, unsigned]
+terms: [nibble, unsigned, zero extension]
+requires: [L04-msb]
+allowed_parts: [NAND, CONST, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 4 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = A'
+hints:
+  - { cost: 0, text: 'Split A into 4 wires. A merger (MERGE) joins 8 wires into one 8-bit bus.' }
+  - { cost: 5, text: 'The low 4 bits of OUT are the bits of A. What must the high 4 bits be?' }
+  - {
+      cost: 10,
+      text: 'Connect a constant 0 to merger inputs i4 to i7. Connect A bits 0 to 3 to i0 to i3.',
+    }
+misconceptions:
+  - match: { formula_equals: 'OUT = A << 4' }
+    hint: 'Set A = 1. OUT must also be 1. Which merger input gives the value 1?'
+    error_type: extension-at-wrong-end
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L04-zext.json
+  steps:
+    - 'Connect A to a 4-bit splitter sp. Add an 8-bit merger m and a constant 0 z.'
+    - 'Connect sp.o0 to sp.o3 to m.i0 to m.i3.'
+    - 'Connect z to m.i4, m.i5, m.i6 and m.i7. Connect m to OUT.'
+  why: 'The high bits have the values 16 to 128. When they are 0, they add nothing, so the value does not change.'
+  wrong_answers:
+    - {
+        circuit: wrong/L04-zext-high.json,
+        why_wrong: 'This puts A in the high nibble. That multiplies the value by 16.',
+      }
+why_it_works: 'A 0 bit adds 0 to the value. So 0 bits at the top keep an unsigned number the same.'
+real_world: 'An 8-bit CPU zero-extends a byte when it adds it to a 16-bit address.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L04-nibble-def, L04-zext-def]

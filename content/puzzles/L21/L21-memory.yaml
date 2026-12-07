@@ -1,0 +1,55 @@
+id: L21-memory
+content_version: 22
+world: 6
+level: L21
+type: trace
+title: How big is a model?
+brief: >-
+  Model size = **parameters** × bytes per parameter. To write one token, a language model reads
+  all its weights from memory once, so **memory bandwidth** limits the **tokens per second**.
+  1 GB here is 10⁹ bytes.
+concepts: [ai, memory]
+terms: [parameter, model size, memory bandwidth, tokens per second, HBM, unified memory]
+requires: [L21-quant]
+worksheet:
+  figure: |-
+    Model: 7 billion parameters
+    FP16: 2 bytes per parameter   4-bit: half a byte per parameter
+    Memory bandwidth: 100 GB/s
+  fields:
+    - { id: fp16, label: 'Model size in FP16 (GB)', kind: number, answer: 14 }
+    - { id: fp32, label: 'Model size in FP32 (GB)', kind: number, answer: 28 }
+    - { id: bit4, label: 'Model size in 4-bit form (GB)', kind: number, answer: 3.5 }
+    - {
+        id: tps16,
+        label: 'Tokens per second in FP16, at most (nearest whole number)',
+        kind: number,
+        answer: 7,
+      }
+    - {
+        id: tps4,
+        label: 'Tokens per second in 4-bit form, at most (nearest whole number)',
+        kind: number,
+        answer: 29,
+      }
+hints:
+  - { cost: 0, text: 'Multiply the parameters by the bytes per parameter.' }
+  - { cost: 5, text: '7 × 10⁹ × 2 bytes = 14 × 10⁹ bytes = 14 GB.' }
+  - { cost: 10, text: 'Tokens per second ≈ bandwidth ÷ model size: 100 ÷ 14 and 100 ÷ 3.5.' }
+misconceptions:
+  - match: { field_equals: { field: fp16, value: 7 } }
+    hint: 'FP16 is 16 bits. How many bytes per parameter?'
+    error_type: bytes-per-parameter
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'FP16: 7 × 2 = 14 GB. FP32: 7 × 4 = 28 GB. 4-bit: 7 × 0.5 = 3.5 GB.'
+    - 'FP16: 100 ÷ 14 ≈ 7 tokens per second. 4-bit: 100 ÷ 3.5 ≈ 29.'
+  why: 'Reading the weights, not computing with them, is the limit: quantization makes the model both smaller and faster.'
+  wrong_answers:
+    - { answers: { fp16: 7 }, why_wrong: 'FP16 uses 2 bytes per parameter: 14 GB, not 7.' }
+why_it_works: 'This is the memory wall of L19 again, at the scale of gigabytes.'
+real_world: 'AI chips use HBM, memory stacked next to the chip, for bandwidths of several TB/s.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-model-size, L21-tps, L21-hbm-def]

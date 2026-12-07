@@ -1,0 +1,63 @@
+id: L19-hit
+content_version: 20
+world: 6
+level: L19
+type: build
+title: Cache hit unit
+brief: >-
+  Build the part of a **direct-mapped** cache that decides a **hit**. Split ADDR into OFFSET,
+  INDEX and its tag. The line at INDEX holds the tag LTAG and a **valid bit** LVALID. HIT = 1 when
+  the line is valid and its tag equals the tag of ADDR; else it is a **miss**.
+concepts: [cache]
+terms: [direct-mapped, valid bit, hit, miss]
+requires: [L19-split]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, XNOR, MUX]
+pins:
+  inputs:
+    - { name: ADDR, width: 8 }
+    - { name: LTAG, width: 4 }
+    - { name: LVALID, width: 1 }
+  outputs:
+    - { name: HIT, width: 1 }
+    - { name: INDEX, width: 2 }
+    - { name: OFFSET, width: 2 }
+tests:
+  mode: exhaustive
+  formula: 'HIT = (LVALID == 1) & ((ADDR >> 4) == LTAG); INDEX = (ADDR >> 2) & 3; OFFSET = ADDR & 3'
+hints:
+  - { cost: 0, text: 'Three outputs, three jobs: two of them are only wires.' }
+  - {
+      cost: 5,
+      text: 'INDEX and OFFSET are bits of ADDR. Compare ADDR bits 7–4 with LTAG bit by bit.',
+    }
+  - { cost: 10, text: 'XNOR each pair of tag bits, AND the four results, then AND with LVALID.' }
+unlocks_part: HITU
+misconceptions:
+  - match: { circuit_equals: wrong/L19-hit-no-valid.json }
+    hint: 'After power-up every line is empty, but your cache says hit. What tells you that a line holds data?'
+    error_type: valid-bit-ignored
+  - match: { circuit_equals: wrong/L19-hit-swapped.json }
+    hint: 'Neighbouring bytes go to different lines. Which bits pick the line?'
+    error_type: index-offset-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L19-hit.json
+  steps:
+    - 'Split ADDR. OFFSET = merge(bit 0, bit 1). INDEX = merge(bit 2, bit 3).'
+    - 'Split LTAG. XNOR ADDR bit 4 + k with LTAG bit k, for k = 0 to 3. AND the four.'
+    - 'HIT = that AND LVALID.'
+  why: 'A hit needs both: the right block (the tag) and real data (the valid bit).'
+  wrong_answers:
+    - {
+        circuit: wrong/L19-hit-no-valid.json,
+        why_wrong: 'Without the valid bit, an empty line with tag 0 gives a false hit.',
+      }
+    - {
+        circuit: wrong/L19-hit-swapped.json,
+        why_wrong: 'Index and offset are swapped, so the 4 bytes of one line go to 4 lines.',
+      }
+why_it_works: 'A direct-mapped cache needs one tag compare, so it is fast and small.'
+real_world: 'An n-way set-associative cache does n of these compares at the same time, one per way.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L19-direct-def, L19-valid-why, L19-hit-def]

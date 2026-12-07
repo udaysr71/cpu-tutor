@@ -1,0 +1,60 @@
+id: L08-sipo
+content_version: 9
+world: 3
+level: L08
+type: build
+title: Shift register
+brief: >-
+  A **shift register** moves its bits one place at each clock edge. Build a 4-bit **SIPO**
+  (serial in, parallel out): the new bit SIN goes into bit 0, and every bit moves one place up.
+  After 4 cycles, Q shows the last 4 bits of SIN.
+concepts: [shift-register, serial]
+terms: [shift register, SIPO, PISO, serial, parallel]
+requires: [L08-reg8]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, DFF, DFFE]
+pins:
+  inputs: [{ name: SIN, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: Q, width: 4 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { SIN: 1 }, expected: {} }
+    - { inputs: { SIN: 0 }, expected: {} }
+    - { inputs: { SIN: 1 }, expected: {} }
+    - { inputs: { SIN: 1 }, expected: { Q: 11 } }
+    - { inputs: { SIN: 0 }, expected: { Q: 6 } }
+    - { inputs: { SIN: 0 }, expected: { Q: 12 } }
+    - { inputs: { SIN: 1 }, expected: { Q: 9 } }
+    - { inputs: { SIN: 1 }, expected: { Q: 3 } }
+stars: { gates: [40, 38, 36] }
+hints:
+  - { cost: 0, text: 'After each edge, bit i takes the old bit i − 1. Bit 0 takes SIN.' }
+  - { cost: 5, text: 'Use 4 DFF chips in a chain: the Q of one goes to the D of the next.' }
+  - {
+      cost: 10,
+      text: 'SIN → f0.D, f0.Q → f1.D, f1.Q → f2.D, f2.Q → f3.D. Merge f0.Q to f3.Q into Q.',
+    }
+misconceptions:
+  - match: { circuit_equals: wrong/L08-sipo-right.json }
+    hint: 'Shift in 1, 0, 1, 1. Q must be 1011: the first bit is now bit 3. Where does SIN go in?'
+    error_type: sipo-wrong-end
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L08-sipo.json
+  steps:
+    - 'Add 4 DFF chips f0 to f3 and a 4-bit merger mq.'
+    - 'Connect SIN to f0.D, f0.Q to f1.D, f1.Q to f2.D and f2.Q to f3.D.'
+    - 'Connect CLK to all four chips. Connect fi.Q to mq.ii, and mq to Q.'
+  why: 'All flip-flops take their D at the same edge, from the old values. So each bit moves exactly one place per cycle.'
+  gate_count_note: '4 × 9 = 36 NANDs.'
+  wrong_answers:
+    - {
+        circuit: wrong/L08-sipo-right.json,
+        why_wrong: 'SIN goes into bit 3 and the bits move down. This shifts right, not left.',
+      }
+why_it_works: 'A chain of flip-flops on one clock is a queue: each edge moves every bit one step.'
+real_world: 'A serial link such as USB sends one bit at a time. A shift register turns the bits back into bytes.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L08-shift-def, L08-serial-def]

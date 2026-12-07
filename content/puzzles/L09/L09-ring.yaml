@@ -1,0 +1,60 @@
+id: L09-ring
+content_version: 10
+world: 3
+level: L09
+type: build
+title: One-hot ring
+brief: >-
+  Use one flip-flop per state: **one-hot encoding**. Exactly one of A, B, C and D is 1. At each
+  edge, the 1 moves on: A → B → C → D → A. RST = 1 goes to the reset state A.
+concepts: [fsm, state-encoding]
+terms: [state encoding, one-hot encoding, state diagram]
+requires: [L09-gray]
+allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
+pins:
+  inputs: [{ name: RST, width: 1 }, { name: CLK, width: 1 }]
+  outputs:
+    [{ name: A, width: 1 }, { name: B, width: 1 }, { name: C, width: 1 }, { name: D, width: 1 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { RST: 1 }, expected: { A: 1, B: 0, C: 0, D: 0 } }
+    - { inputs: { RST: 0 }, expected: { A: 0, B: 1, C: 0, D: 0 } }
+    - { inputs: { RST: 0 }, expected: { A: 0, B: 0, C: 1, D: 0 } }
+    - { inputs: { RST: 0 }, expected: { A: 0, B: 0, C: 0, D: 1 } }
+    - { inputs: { RST: 0 }, expected: { A: 1, B: 0, C: 0, D: 0 } }
+    - { inputs: { RST: 0 }, expected: { A: 0, B: 1, C: 0, D: 0 } }
+    - { inputs: { RST: 1 }, expected: { A: 1, B: 0, C: 0, D: 0 } }
+hints:
+  - {
+      cost: 0,
+      text: 'Each state bit takes the bit of the state before it: B takes A, C takes B, and so on.',
+    }
+  - {
+      cost: 5,
+      text: 'RST must give A = 1 and B = C = D = 0. An OR sets A; ANDs with NOT RST clear the others.',
+    }
+  - { cost: 10, text: 'A next = RST OR D. B next = (NOT RST) AND A. C and D are the same pattern.' }
+misconceptions:
+  - match: { circuit_equals: wrong/L09-ring-clears.json }
+    hint: 'After RST, all four bits are 0. A ring with no 1 stays at 0 for ever. Which bit must RST set?'
+    error_type: one-hot-no-hot
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L09-ring.json
+  steps:
+    - 'Add four DFF chips fa, fb, fc, fd on CLK. Connect each Q to its output pin.'
+    - 'fa.D = RST OR fd.Q.'
+    - 'fb.D = (NOT RST) AND fa.Q, fc.D = (NOT RST) AND fb.Q, fd.D = (NOT RST) AND fc.Q.'
+  why: 'In one-hot encoding the next-state logic is very small: each state bit needs only the bits of the states that lead to it.'
+  wrong_answers:
+    - {
+        circuit: wrong/L09-ring-clears.json,
+        why_wrong: 'RST clears all four bits. The ring has no 1, so it stays in a state that is not in the diagram.',
+      }
+why_it_works: 'One flip-flop per state costs more flip-flops but makes the next-state logic and the outputs trivial.'
+real_world: 'FPGA tools often pick one-hot encoding, because flip-flops are cheap there and logic is slow.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L09-onehot-def, L09-reset-why]

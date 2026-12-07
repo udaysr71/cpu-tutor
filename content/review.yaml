@@ -1,0 +1,81 @@
+# Review settings: hard concepts, the daily puzzle, and drill families.
+# A drill card (type: drill, in cards/<level>.yaml) names a family and a format. Each review
+# shows a new variant of it, seeded by the card id and its review count.
+
+# Cards of puzzles with these concepts are scheduled for a higher retention (DLCI: the hardest
+# concepts of digital logic).
+hard_concepts: [mux, demux, decoder, twos-complement]
+
+# The daily puzzle opens when these puzzles pass.
+daily:
+  requires: [L01-xor]
+  brief: >-
+    Build the circuit of this truth table. Use as few NAND gates as you can. A new function comes
+    each day.
+  tip: 'Write one AND term for each row where OUT = 1. Then look for terms that you can join.'
+
+# Look-alike families. Every member of a family has the same inputs and a different truth table.
+families:
+  - id: gates2
+    inputs: [A, B]
+    members:
+      - name: AND
+        expr: 'A AND B'
+        rule: 'AND gives 1 only when both inputs are 1.'
+      - name: OR
+        expr: 'A OR B'
+        rule: 'OR gives 1 when one or both inputs are 1.'
+      - name: NAND
+        expr: 'A NAND B'
+        rule: 'NAND gives 0 only when both inputs are 1.'
+      - name: NOR
+        expr: 'A NOR B'
+        rule: 'NOR gives 1 only when both inputs are 0.'
+      - name: XOR
+        expr: 'A XOR B'
+        rule: 'XOR gives 1 when its 2 inputs are different.'
+      - name: XNOR
+        expr: 'A XNOR B'
+        rule: 'XNOR gives 1 when its 2 inputs are equal.'
+  - id: route
+    inputs: [S, A, B]
+    members:
+      - name: 2:1 MUX (OUT)
+        expr: '(A AND NOT S) OR (B AND S)'
+        rule: 'A 2:1 MUX sends A to OUT when S = 0, and B when S = 1.'
+      - name: DEMUX Y0, A as IN
+        expr: 'A AND NOT S'
+        rule: 'DEMUX Y0 copies IN when S = 0. Otherwise it gives 0.'
+      - name: DEMUX Y1, A as IN
+        expr: 'A AND S'
+        rule: 'DEMUX Y1 copies IN when S = 1. Otherwise it gives 0.'
+  - id: decode2
+    inputs: [A1, A0]
+    members:
+      - name: Decoder Y0
+        expr: 'NOT A1 AND NOT A0'
+        rule: 'Y0 is 1 only when A1 A0 = 0 0, which is 0 in binary.'
+      - name: Decoder Y1
+        expr: 'NOT A1 AND A0'
+        rule: 'Y1 is 1 only when A1 A0 = 0 1, which is 1 in binary.'
+      - name: Decoder Y2
+        expr: 'A1 AND NOT A0'
+        rule: 'Y2 is 1 only when A1 A0 = 1 0, which is 2 in binary.'
+      - name: Decoder Y3
+        expr: 'A1 AND A0'
+        rule: 'Y3 is 1 only when A1 A0 = 1 1, which is 3 in binary.'
+  - id: add3
+    inputs: [A, B, CIN]
+    members:
+      - name: Full adder S
+        expr: 'A XOR B XOR CIN'
+        rule: 'S of a full adder is 1 when one or three inputs are 1.'
+      - name: Full adder COUT
+        expr: '(A AND B) OR (CIN AND (A XOR B))'
+        rule: 'COUT of a full adder is 1 when two or three inputs are 1.'
+      - name: Half adder S of A and B
+        expr: 'A XOR B'
+        rule: 'S of a half adder is A XOR B. It does not use CIN.'
+      - name: Half adder C of A and B
+        expr: 'A AND B'
+        rule: 'C of a half adder is A AND B. It does not use CIN.'

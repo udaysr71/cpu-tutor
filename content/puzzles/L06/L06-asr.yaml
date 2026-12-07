@@ -1,0 +1,45 @@
+id: L06-asr
+content_version: 6
+world: 2
+level: L06
+type: build
+title: Arithmetic shift right
+brief: >-
+  An **arithmetic shift** right keeps the sign of a two's complement number: bit 7 keeps its value
+  and is copied into bit 6. Make OUT = A / 2 for the signed A, rounded down.
+concepts: [shift, twos-complement, bus]
+terms: [arithmetic shift]
+requires: [L06-shr]
+allowed_parts: [NAND, CONST, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = signed(A, 8) >> 1'
+hints:
+  - { cost: 0, text: '−4 is 1111 1100. Half of it, −2, is 1111 1110. What fills bit 7?' }
+  - { cost: 5, text: 'It is a shift right, but bit 7 of OUT is bit 7 of A, not 0.' }
+  - { cost: 10, text: 'Connect sa.oi to m.i(i − 1) for i = 1 to 7. Connect sa.o7 also to m.i7.' }
+misconceptions:
+  - match: { formula_equals: 'OUT = A >> 1' }
+    hint: 'Set A = 1111 1100, which is −4. Half of −4 is −2, 1111 1110. What does OUT give?'
+    error_type: asr-zero-fill
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L06-asr.json
+  steps:
+    - 'Connect A to a splitter sa. Add an 8-bit merger m.'
+    - 'Connect sa.oi to m.i(i − 1) for i = 1 to 7.'
+    - 'Connect sa.o7 to m.i7 too. Connect m to OUT.'
+  why: 'A copy of the sign bit is sign extension by one place. The number stays negative and its value halves.'
+  wrong_answers:
+    - {
+        circuit: wrong/L06-asr-zero.json,
+        why_wrong: 'A 0 in bit 7 makes a negative number positive: −4 becomes 126.',
+      }
+why_it_works: 'Sign extension and a shift right together give a signed division by 2.'
+real_world: 'C compilers use an arithmetic shift right for signed integers and a logical one for unsigned integers.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L06-asr-why]

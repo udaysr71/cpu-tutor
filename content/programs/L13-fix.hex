@@ -1,0 +1,8 @@
+; An AI wrote this program. It adds 5 + 4 + 3 + 2 + 1 into R0.
+90 00   ; 00  LDI R0, 0      R0 = sum
+94 05   ; 02  LDI R1, 5      R1 = counter
+98 01   ; 04  LDI R2, 1      R2 = 1
+41      ; 06  ADD R0, R1     loop: sum = sum + counter
+56      ; 07  SUB R1, R2     counter = counter - 1
+B2 06   ; 08  JNZ 06         go back while the counter is not 0
+F0      ; 0A  HALT

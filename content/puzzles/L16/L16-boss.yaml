@@ -1,0 +1,186 @@
+id: L16-boss
+content_version: 17
+world: 5
+level: L16
+type: boss
+title: 'L16 boss: a live display'
+brief: >-
+  Write a program that watches the switches and shows each new value on the display. Then walk
+  through an interrupt by hand. Then answer five questions. Pass four of the five.
+concepts: [io]
+terms: [interrupt, IRQ, ISR, interrupt vector, context save, interrupt enable, timer]
+requires: [L16-wait]
+hints:
+  - { cost: 0, text: 'What must the program remember to know that a value is new?' }
+  - {
+      cost: 5,
+      text: 'Keep the last value in a register. Read, compare, and act only when they differ.',
+    }
+  - {
+      cost: 10,
+      text: 'An interrupt is a CALL that a device starts. Its return address is the next instruction.',
+    }
+sections:
+  - id: show
+    title: Show each new value
+    brief: >-
+      Show the first switch value, then each new value once, on the display. Stop when the
+      switches read FF; do not show FF.
+    program_tests:
+      format: asm
+      cpu: references/cpu.json
+      max_cycles: 2000
+      cases:
+        - {
+            name: '00, 03, 0C, FF',
+            switches: 0x00,
+            switch_changes:
+              [
+                { cycle: 100, value: 0x03 },
+                { cycle: 200, value: 0x03 },
+                { cycle: 300, value: 0x0C },
+                { cycle: 450, value: 0xFF },
+              ],
+            expect: { shown: [0x00, 0x03, 0x0C] },
+          }
+        - {
+            name: '05, 06, 07, FF',
+            switches: 0x05,
+            switch_changes:
+              [
+                { cycle: 80, value: 0x06 },
+                { cycle: 160, value: 0x07 },
+                { cycle: 240, value: 0xFF },
+              ],
+            expect: { shown: [0x05, 0x06, 0x07] },
+          }
+    hints:
+      - {
+          cost: 0,
+          text: 'If you store at F2 in every pass, how many times does the display get 00?',
+        }
+      - { cost: 5, text: 'R0 = the value on the display. Loop: read into R3; CMP R3, R0; JZ loop.' }
+      - {
+          cost: 10,
+          text: 'A new value: MOV R0, R3. Compare it with FF (JZ done). Else store it at F2 and loop.',
+        }
+    misconceptions:
+      - match: { program_equals: programs/L16-boss-show-every.asm }
+        hint: 'The display gets the same value many times. Does your loop check that the value is new?'
+        error_type: no-change-detect
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      program: programs/L16-boss-show.asm
+      steps:
+        - 'R1 = 0xF0, R2 = 0xF2. Read into R0 and show it.'
+        - 'loop: LD R3, [R1]. CMP R3, R0. JZ loop.'
+        - 'MOV R0, R3. R3 = 0xFF. CMP R0, R3. JZ done. Store R0 at F2. JMP loop.'
+      why: 'Comparing with the last value turns a level (what the switches are) into an event (the switches changed).'
+      wrong_answers:
+        - {
+            program: programs/L16-boss-show-every.asm,
+            why_wrong: 'It writes in every pass of the loop, so each value shows hundreds of times.',
+          }
+  - id: irq
+    title: Walk through an interrupt
+    brief: >-
+      Some CPUs have **interrupts**: a device sends an IRQ, and the CPU calls an ISR at the
+      address in the interrupt vector. Read this program and answer.
+    worksheet:
+      figure: |-
+        Main program              ISR (interrupt service routine)
+        40: LDI R0, 1             60: PUSH R0
+        42: ADD R1, R0            61: LDI R0, 0xF1
+        43: JMP 0x42              63: ...
+                                  6A: POP R0
+                                  6B: RETI
+
+        The interrupt vector (address FE) holds 60.
+        The IRQ arrives while ADD at 42 runs. The CPU ends ADD first.
+      fields:
+        - {
+            id: ret,
+            label: 'Return address that the CPU pushes',
+            kind: number,
+            base: 16,
+            answer: 0x43,
+          }
+        - { id: jump, label: 'Address where the ISR starts', kind: number, base: 16, answer: 0x60 }
+        - { id: saved, label: 'Register that the ISR saves first', kind: text, answer: 'R0' }
+        - { id: next, label: 'Address that runs after RETI', kind: number, base: 16, answer: 0x43 }
+        - { id: r0, label: 'R0 in the main program after RETI (decimal)', kind: number, answer: 1 }
+    hints:
+      - { cost: 0, text: 'The CPU finishes ADD. Which instruction is next in the main program?' }
+      - {
+          cost: 5,
+          text: 'The vector holds the address of the ISR. The ISR changes R0, so it saves it first.',
+        }
+      - { cost: 10, text: 'RETI pops 43. POP R0 gave R0 back its old value, 1.' }
+    misconceptions:
+      - match: { field_equals: { field: ret, value: '42' } }
+        hint: 'ADD at 42 already ran. Which address must run next?'
+        error_type: return-to-same-instruction
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'The CPU ends ADD, pushes 43 and jumps to the address in the vector: 60.'
+        - 'The ISR saves R0 (PUSH R0) because it uses R0. POP R0 restores it before RETI.'
+        - 'RETI pops 43, and the main program goes on with R0 = 1.'
+      why: 'An interrupt can come between any two instructions, so the ISR must save every register it changes.'
+      wrong_answers:
+        - {
+            answers: { ret: '42' },
+            why_wrong: 'ADD at 42 already ran; returning to 42 would run it two times.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is the difference between polling and an interrupt?'
+    choices:
+      - 'With polling the CPU asks the device again and again; with an interrupt the device tells the CPU.'
+      - 'Polling is faster in every case.'
+      - 'An interrupt needs no hardware.'
+      - 'There is no difference.'
+    answer: 0
+    concept: io
+  - id: q2
+    question: 'What does memory-mapped I/O mean?'
+    choices:
+      - 'Devices have addresses in the memory space, so LD and ST reach them.'
+      - 'The program is stored in the devices.'
+      - 'Each device has its own CPU.'
+      - 'Memory is copied to the screen.'
+    answer: 0
+    concept: io
+  - id: q3
+    question: 'Why does a CPU have an interrupt enable flag?'
+    choices:
+      - 'So that a program can stop interrupts during code that must not be broken.'
+      - 'To turn the clock on.'
+      - 'To make the ALU faster.'
+      - 'To clear the memory.'
+    answer: 0
+    concept: io
+  - id: q4
+    question: 'A timer interrupt comes every 1 ms. What can a program do with it?'
+    choices:
+      - 'Count time, for example to show seconds, while the main program runs.'
+      - 'Make the CPU faster.'
+      - 'Add more memory.'
+      - 'Nothing: timers only reset the CPU.'
+    answer: 0
+    concept: io
+  - id: q5
+    question: 'Why must a program debounce a mechanical button?'
+    choices:
+      - 'The contacts bounce, so one press reads as several presses.'
+      - 'The button is too slow.'
+      - 'Buttons need a clock.'
+      - 'To save power.'
+    answer: 0
+    concept: io
+why_it_works: 'I/O is only memory with side effects: the same loads and stores now move lights, read buttons and drive a display.'
+real_world: 'Your keyboard, mouse and network card all send interrupts; your computer handles thousands per second.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L16-irq-def, L16-isr-def, L16-vector-def, L16-context-def, L16-timer-def]

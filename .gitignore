@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+coverage/
+public/content/
+dist-playtest/
+release/
+test-results/
+playwright-report/
+docs/

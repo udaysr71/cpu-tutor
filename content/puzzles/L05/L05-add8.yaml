@@ -1,0 +1,67 @@
+id: L05-add8
+content_version: 5
+world: 2
+level: L05
+type: build
+title: 8-bit adder
+brief: >-
+  Add two 8-bit numbers A and B and a carry-in CIN. Give the 8-bit sum S and the carry-out COUT.
+  Use two ADD4 chips: one for the low nibble and one for the high nibble.
+concepts: [ripple-carry, addition, bus]
+terms: []
+requires: [L05-add4]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, FA, ADD4]
+pins:
+  inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: CIN, width: 1 }]
+  outputs: [{ name: S, width: 8 }, { name: COUT, width: 1 }]
+tests:
+  mode: seeded_random
+  formula: 'S = A + B + CIN; COUT = (A + B + CIN) >> 8'
+  seed: 5004
+  count: 200
+  edge_cases:
+    - { A: 0, B: 0, CIN: 0 }
+    - { A: 255, B: 1, CIN: 0 }
+    - { A: 255, B: 255, CIN: 1 }
+    - { A: 15, B: 1, CIN: 0 }
+    - { A: 240, B: 16, CIN: 0 }
+    - { A: 128, B: 128, CIN: 0 }
+stars: { gates: [120, 96, 72] }
+hints:
+  - { cost: 0, text: 'The low ADD4 adds bits 0 to 3. The high ADD4 adds bits 4 to 7.' }
+  - {
+      cost: 5,
+      text: 'Split A into bits. Merge bits 0 to 3 into one nibble and bits 4 to 7 into another. Do the same for B.',
+    }
+  - {
+      cost: 10,
+      text: 'Select a splitter and a merger, then press Shift+W: it wires the next free bits in order. The low COUT goes to the high CIN.',
+    }
+unlocks_part: ADD8
+misconceptions:
+  - match:
+      {
+        formula_equals: 'S = (((A & 15) + (B & 15) + CIN) & 15) | ((((A >> 4) + (B >> 4) + CIN) & 15) << 4); COUT = ((A >> 4) + (B >> 4) + CIN) >> 4',
+      }
+    hint: 'Set A = 0x0F and B = 0x01. The sum is 0x10. Where must the carry from the low nibble go?'
+    error_type: carry-not-chained
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L05-add8.json
+  steps:
+    - 'Split A into sa and B into sb. Merge sa.o0–o3 into mal and sa.o4–o7 into mah. Do the same for B.'
+    - 'Connect mal and mbl to the low ADD4 lo, with CIN. Connect mah and mbh to the high ADD4 hi.'
+    - 'Connect lo.COUT to hi.CIN. Connect hi.COUT to COUT.'
+    - 'Split lo.S and hi.S. Merge them into one 8-bit S: low nibble first.'
+  why: 'The high nibble is the next 4 columns. It needs the carry out of the low nibble.'
+  gate_count_note: '2 ADD4 chips, so 8 full adders. With 9-NAND full adders, 72 NANDs.'
+  wrong_answers:
+    - {
+        circuit: wrong/L05-add8-not-chained.json,
+        why_wrong: 'The high ADD4 gets CIN, not the carry of the low ADD4. 0x0F + 0x01 gives 0x00.',
+      }
+why_it_works: 'Two 4-bit adders in a chain are one 8-bit ripple-carry adder.'
+real_world: 'The 8-bit CPUs of the 1970s had an 8-bit adder like this one in their ALU.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L05-chain-why]

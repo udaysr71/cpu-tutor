@@ -1,0 +1,78 @@
+id: L11-datapath
+content_version: 12
+world: 4
+level: L11
+type: build
+title: Register file and ALU
+brief: >-
+  Connect the register file to the ALU: read ports A and B feed the ALU, and the result goes back
+  to the write port. A MUX can write the immediate value IMM instead (ISEL = 1). Each test row is
+  one **control word**: the **control signals** for one clock cycle. Y shows the ALU output.
+concepts: [datapath, register-file, alu]
+terms: [control path, clock cycle, write-back, control word]
+requires: [L11-alu]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, REGFILE, ALU]
+pins:
+  inputs:
+    - { name: IMM, width: 8 }
+    - { name: ISEL, width: 1 }
+    - { name: OP, width: 3 }
+    - { name: RA, width: 2 }
+    - { name: RB, width: 2 }
+    - { name: WA, width: 2 }
+    - { name: WE, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: Y, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { IMM: 5, ISEL: 1, OP: 0, RA: 0, RB: 0, WA: 0, WE: 1 }, expected: { Y: 5 } }
+    - { inputs: { IMM: 7, ISEL: 1, OP: 0, RA: 1, RB: 1, WA: 1, WE: 1 }, expected: { Y: 7 } }
+    - { inputs: { IMM: 0, ISEL: 0, OP: 4, RA: 0, RB: 1, WA: 2, WE: 1 }, expected: { Y: 12 } }
+    - { inputs: { IMM: 0, ISEL: 0, OP: 0, RA: 2, RB: 2, WA: 0, WE: 0 }, expected: { Y: 12 } }
+    - { inputs: { IMM: 1, ISEL: 1, OP: 0, RA: 3, RB: 3, WA: 3, WE: 1 }, expected: { Y: 1 } }
+    - { inputs: { IMM: 0, ISEL: 0, OP: 4, RA: 1, RB: 3, WA: 1, WE: 1 }, expected: {} }
+    - { inputs: { IMM: 0, ISEL: 0, OP: 0, RA: 1, RB: 1, WA: 0, WE: 0 }, expected: { Y: 8 } }
+    - { inputs: { IMM: 0, ISEL: 0, OP: 5, RA: 2, RB: 1, WA: 0, WE: 0 }, expected: { Y: 4 } }
+hints:
+  - {
+      cost: 0,
+      text: 'The register file feeds the ALU, and the ALU feeds the register file: a loop through the registers.',
+    }
+  - { cost: 5, text: 'rf.A → alu.A, rf.B → alu.B. A MUX8 picks alu.OUT or IMM for rf.WD.' }
+  - {
+      cost: 10,
+      text: 'mi.A from alu.OUT, mi.B from IMM, mi.S from ISEL. OP, RA, RB, WA, WE and CLK go to their pins.',
+    }
+unlocks_part: DATAPATH
+misconceptions:
+  - match: { circuit_equals: wrong/L11-datapath-b-from-a.json }
+    hint: 'R2 ← R0 + R1 gives 10, which is R0 + R0. Where does alu.B get its value?'
+    error_type: alu-b-from-a
+  - match: { circuit_equals: wrong/L11-datapath-no-imm.json }
+    hint: 'The first row must write 5 into R0. How does IMM reach the register file?'
+    error_type: no-immediate-path
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L11-datapath.json
+  steps:
+    - 'Add a REGFILE chip rf, an ALU chip alu and a MUX8 chip mi.'
+    - 'Connect rf.A to alu.A, rf.B to alu.B and OP to alu.OP. Connect alu.OUT to Y.'
+    - 'mi: A from alu.OUT, B from IMM, S from ISEL. Connect mi.OUT to rf.WD.'
+    - 'Connect WA, WE, RA, RB and CLK to the register file.'
+  why: 'In one clock cycle, two registers go through the ALU and the result is written back at the edge.'
+  wrong_answers:
+    - {
+        circuit: wrong/L11-datapath-b-from-a.json,
+        why_wrong: 'Both ALU inputs come from read port A, so R0 + R1 gives R0 + R0.',
+      }
+    - {
+        circuit: wrong/L11-datapath-no-imm.json,
+        why_wrong: 'There is no path from IMM to the register file, so no register can get a first value.',
+      }
+why_it_works: 'The datapath does the work; the control word decides what work. Change the word, and the same wires run another instruction.'
+real_world: 'Every CPU has this loop: register file, ALU, write-back. A 64-bit CPU only has wider buses and more registers.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L11-controlword-def, L11-writeback-def]

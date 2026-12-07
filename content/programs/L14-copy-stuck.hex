@@ -1,0 +1,17 @@
+; The destination pointer does not move.
+@00
+9C 80   ; 00  LDI R3, 0x80
+CB      ; 02  LD R2, [R3]
+90 81   ; 03  LDI R0, 0x81
+94 A0   ; 05  LDI R1, 0xA0
+9C 00   ; 07  loop: LDI R3, 0x00
+AB      ; 09  CMP R2, R3
+B1 15   ; 0A  JZ 0x15
+CC      ; 0C  LD R3, [R0]
+D7      ; 0D  ST [R1], R3
+9C 01   ; 0E  LDI R3, 0x01
+43      ; 10  ADD R0, R3
+F1      ; 11  NOP
+5B      ; 12  SUB R2, R3
+B0 07   ; 13  JMP 0x07
+F0      ; 15  done: HALT

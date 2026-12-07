@@ -1,0 +1,32 @@
+level: L00
+cards:
+  - id: L00-bit-def
+    type: definition
+    front: 'What is a bit?'
+    back: 'One binary digit: 0 or 1, off or on.'
+    tags: [signals]
+  - id: L00-series-parallel
+    type: compare
+    front: 'Two switches in series or in parallel: which one makes AND?'
+    back: 'Series: the lamp needs both switches (AND). Parallel makes OR.'
+    tags: [signals]
+  - id: L00-places
+    type: predict
+    front: 'What is the value of the binary number 1101?'
+    back: '8 + 4 + 0 + 1 = 13.'
+    tags: [numbers]
+  - id: L00-patterns
+    type: predict
+    front: 'How many patterns do 5 bits have?'
+    back: '2⁵ = 32.'
+    tags: [numbers]
+  - id: L00-cmos-def
+    type: definition
+    front: 'In CMOS, when does an nMOS switch close, and when does a pMOS switch close?'
+    back: 'nMOS closes when its input is 1. pMOS closes when its input is 0.'
+    tags: [signals]
+  - id: L00-nand-cells
+    type: why
+    front: 'Why does a CMOS NAND need no resistor and waste little power when idle?'
+    back: 'For each input, exactly one network conducts, so no current flows from the supply to ground.'
+    tags: [signals]

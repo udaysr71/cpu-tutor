@@ -1,0 +1,72 @@
+id: L18-forward
+content_version: 19
+world: 6
+level: L18
+type: build
+title: Forwarding unit
+brief: >-
+  **Forwarding** (also called **bypassing**) skips the wait. When the instruction in EX writes
+  register EXRD (EXWE = 1) and the instruction in ID reads that same register RS, take its result
+  EXVAL in place of the old register value REG.
+concepts: [pipeline]
+terms: [forwarding, bypassing]
+requires: [L18-hazard]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, XNOR, MUX, MUX8]
+pins:
+  inputs:
+    - { name: RS, width: 2 }
+    - { name: EXRD, width: 2 }
+    - { name: EXWE, width: 1 }
+    - { name: REG, width: 8 }
+    - { name: EXVAL, width: 8 }
+  outputs: [{ name: OP, width: 8 }]
+tests:
+  mode: seeded_random
+  formula: 'OP = (EXWE == 1) & (EXRD == RS) ? EXVAL : REG'
+  seed: 1801
+  count: 300
+  edge_cases:
+    - { RS: 1, EXRD: 1, EXWE: 1, REG: 5, EXVAL: 9 }
+    - { RS: 1, EXRD: 1, EXWE: 0, REG: 5, EXVAL: 9 }
+    - { RS: 3, EXRD: 1, EXWE: 1, REG: 5, EXVAL: 9 }
+    - { RS: 2, EXRD: 3, EXWE: 1, REG: 7, EXVAL: 8 }
+hints:
+  - { cost: 0, text: 'Two conditions must both be true. What are they?' }
+  - {
+      cost: 5,
+      text: 'Two registers are the same when each bit is the same: XNOR each pair of bits, then AND.',
+    }
+  - {
+      cost: 10,
+      text: 'sel = AND(XNOR(RS0, EXRD0), XNOR(RS1, EXRD1), EXWE). OP = MUX8(REG, EXVAL, sel).',
+    }
+unlocks_part: FWD
+misconceptions:
+  - match: { circuit_equals: wrong/L18-forward-no-we.json }
+    hint: 'The value is forwarded when EXWE = 0. Does the instruction in EX write a register at all?'
+    error_type: forward-without-write
+  - match: { circuit_equals: wrong/L18-forward-one-bit.json }
+    hint: 'R1 and R3 match. How many bits must you compare?'
+    error_type: compare-one-bit
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L18-forward.json
+  steps:
+    - 'Split RS and EXRD. XNOR bit 0 with bit 0, and bit 1 with bit 1. AND the two results: eq.'
+    - 'sel = eq AND EXWE.'
+    - 'A MUX8: A = REG, B = EXVAL, S = sel. OP = its output.'
+  why: 'A comparator and a MUX are all of forwarding: the newest value wins.'
+  wrong_answers:
+    - {
+        circuit: wrong/L18-forward-no-we.json,
+        why_wrong: 'It forwards even when the instruction in EX writes no register, for example a store.',
+      }
+    - {
+        circuit: wrong/L18-forward-one-bit.json,
+        why_wrong: 'It compares bit 0 only, so R1 and R3 look the same.',
+      }
+why_it_works: 'The result exists one stage early; forwarding is a wire from where it is to where it is needed.'
+real_world: 'Every pipelined CPU since the 1980s forwards; a load still needs one bubble, because its data comes from MEM.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L18-forward-def, L18-load-use]

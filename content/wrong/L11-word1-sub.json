@@ -1,0 +1,108 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "WORD1-sub",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "RA",
+      "width": 2
+    },
+    {
+      "name": "RB",
+      "width": 2
+    },
+    {
+      "name": "OP",
+      "width": 3
+    },
+    {
+      "name": "WA",
+      "width": 2
+    },
+    {
+      "name": "WE",
+      "width": 1
+    },
+    {
+      "name": "ISEL",
+      "width": 1
+    },
+    {
+      "name": "IMM",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "ra",
+      "type": "CONST",
+      "width": 2,
+      "value": 0
+    },
+    {
+      "id": "rb",
+      "type": "CONST",
+      "width": 2,
+      "value": 1
+    },
+    {
+      "id": "op",
+      "type": "CONST",
+      "width": 3,
+      "value": 5
+    },
+    {
+      "id": "wa",
+      "type": "CONST",
+      "width": 2,
+      "value": 2
+    },
+    {
+      "id": "we",
+      "type": "CONST",
+      "value": 1
+    },
+    {
+      "id": "is",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "im",
+      "type": "CONST",
+      "width": 8,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "ra.out",
+      "to": "RA"
+    },
+    {
+      "from": "rb.out",
+      "to": "RB"
+    },
+    {
+      "from": "op.out",
+      "to": "OP"
+    },
+    {
+      "from": "wa.out",
+      "to": "WA"
+    },
+    {
+      "from": "we.out",
+      "to": "WE"
+    },
+    {
+      "from": "is.out",
+      "to": "ISEL"
+    },
+    {
+      "from": "im.out",
+      "to": "IMM"
+    }
+  ]
+}

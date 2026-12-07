@@ -1,0 +1,62 @@
+id: L05-half
+content_version: 5
+world: 2
+level: L05
+type: worked
+title: 'Worked example: half adder'
+brief: >-
+  A **half adder** adds two bits. It gives a **sum** bit S and a **carry** bit C. The circuit is
+  on the canvas. Go through the worked example, then run the tests.
+concepts: [half-adder, addition]
+terms: [half adder, sum, carry]
+requires: [L04-boss]
+allowed_parts: [NAND, XOR, AND, OR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: S, width: 1 }, { name: C, width: 1 }]
+start_circuit: starts/L05-half.json
+walkthrough:
+  - text: 'Set A = 0 and B = 0. 0 + 0 = 0, so S = 0 and C = 0.'
+    inputs: { A: 0, B: 0 }
+  - text: 'Set A = 1. 1 + 0 = 1. The XOR chip x gives S = 1. There is no carry.'
+    inputs: { A: 1, B: 0 }
+    parts: [x]
+  - text: 'Set A = 1 and B = 1. 1 + 1 = 2, which is 10 in binary. S is the low bit, 0. The AND chip a gives the carry C = 1.'
+    inputs: { A: 1, B: 1 }
+    parts: [a]
+  - text: 'So S = A XOR B and C = A AND B. Run the tests to check all four rows. Then try to use fewer gates.'
+    parts: [x, a]
+tests:
+  mode: exhaustive
+  formula: 'S = A ^ B; C = A & B'
+stars: { gates: [8, 6, 5] }
+hints:
+  - { cost: 0, text: 'Run the tests. The circuit on the canvas already passes.' }
+  - { cost: 5, text: 'For 3 stars, build it from NAND only. XOR and AND can share one NAND.' }
+  - {
+      cost: 10,
+      text: 'n = NAND(A, B) is the first NAND of the XOR. C = NAND(n, n) is AND with 1 more NAND.',
+    }
+misconceptions:
+  - match: { formula_equals: 'S = A | B; C = A & B' }
+    hint: 'Set A = 1 and B = 1. 1 + 1 = 10 in binary. What must S be?'
+    error_type: sum-uses-or
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L05-half.json
+  steps:
+    - 'The worked example: S = XOR(A, B) and C = AND(A, B). This solution uses 5 NANDs.'
+    - 'Make n = NAND(A, B), p = NAND(A, n), q = NAND(B, n) and S = NAND(p, q). That is the XOR.'
+    - 'Make C = NAND(n, n). It inverts n, so C = A AND B.'
+  why: 'The sum bit is 1 when one input is 1. The carry is 1 when both inputs are 1. The XOR and the AND both start with NAND(A, B), so they share it.'
+  gate_count_note: '6 NANDs with the chips. 5 NANDs when the AND shares the first NAND of the XOR.'
+  wrong_answers:
+    - {
+        circuit: wrong/L05-half-or.json,
+        why_wrong: 'This uses OR for the sum. 1 + 1 gives S = 1, but the sum bit of 10 is 0.',
+      }
+why_it_works: 'One bit plus one bit is 0, 1 or 2. Two output bits hold that: C is the 2s bit and S is the 1s bit.'
+real_world: 'Each bit of an adder in a CPU starts with a half adder like this one.'
+points: { pass: 5, star: 5 }
+cards: [L05-half-def]

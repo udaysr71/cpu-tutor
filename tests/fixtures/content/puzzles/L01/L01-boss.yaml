@@ -1,0 +1,42 @@
+id: L01-boss
+content_version: 1
+world: 1
+level: L01
+type: boss
+title: Gate kit
+brief: 'Build the gates of the kit, one section at a time.'
+concepts: [universal-gate]
+terms: [NAND]
+requires: [L01-or]
+hints:
+  - { cost: 0, text: 'Which section is closest to a gate you know?' }
+  - { cost: 5, text: 'Start with the NOR section.' }
+  - { cost: 10, text: 'NOR is OR then NOT.' }
+sections:
+  - id: nor
+    title: NOR
+    brief: 'Make NOR.'
+    allowed_parts: [NAND, OR, NOT]
+    pins:
+      inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+      outputs: [{ name: OUT, width: 1 }]
+    tests: { mode: exhaustive, expected: 'OUT = A NOR B' }
+    hints:
+      - { cost: 0, text: 'What is NOR?' }
+      - { cost: 5, text: 'NOR is OR then one more step.' }
+      - { cost: 10, text: 'Add a NOT after OR.' }
+    solution:
+      cost: 25
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L01-nor-min.json
+      steps: ['Build OR.', 'Add NOT.']
+      why: 'NOR = NOT(A OR B).'
+      wrong_answers:
+        - { expression: 'A OR B', why_wrong: 'This is OR.' }
+mastery_check:
+  - { id: q1, question: 'Which gate is universal?', choices: [NAND, XOR], answer: 0 }
+  - { id: q2, question: 'How many NANDs make a NOT?', choices: ['1', '2'], answer: 0 }
+  - { id: q3, question: 'NOR(0,0) is?', choices: ['0', '1'], answer: 1 }
+  - { id: q4, question: 'NAND(1,1) is?', choices: ['0', '1'], answer: 0 }
+  - { id: q5, question: 'OR from NAND needs how many NANDs?', choices: ['2', '3'], answer: 1 }
+points: { pass: 30 }

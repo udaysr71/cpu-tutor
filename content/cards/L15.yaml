@@ -1,0 +1,67 @@
+level: L15
+cards:
+  - id: L15-asm-def
+    type: definition
+    front: 'What is assembly language?'
+    back: 'Machine code written with names: one mnemonic per instruction, and labels for addresses.'
+    tags: [assembly]
+  - id: L15-label-def
+    type: why
+    front: 'Why use labels in place of addresses?'
+    back: 'The assembler computes the addresses. If you add a line, every jump still goes to the right place.'
+    tags: [assembly]
+  - id: L15-shr-carry
+    type: predict
+    front: 'R1 = 0x05. SHR R1. What are R1 and C?'
+    back: 'R1 = 0x02 and C = 1: the bit that fell out was 1.'
+    tags: [assembly]
+  - id: L15-twopass
+    type: definition
+    front: 'What does each pass of a two-pass assembler do?'
+    back: 'Pass 1 finds the address of each label (the symbol table). Pass 2 writes the bytes.'
+    tags: [assembly]
+  - id: L15-symtab-def
+    type: definition
+    front: 'What is a symbol table?'
+    back: 'A list of each label and its address.'
+    tags: [assembly]
+  - id: L15-directive-def
+    type: definition
+    front: 'What is a directive in assembly?'
+    back: 'A line for the assembler, not for the CPU, for example .org (move to an address) or .byte (put data).'
+    tags: [assembly]
+  - id: L15-disasm-def
+    type: definition
+    front: 'What does a disassembler do?'
+    back: 'It turns bytes of machine code back into assembly text.'
+    tags: [assembly]
+  - id: L15-emulator-def
+    type: definition
+    front: 'What is an emulator?'
+    back: 'A program that runs the machine code of another CPU, one instruction at a time.'
+    tags: [assembly]
+  - id: L15-decode-41
+    type: predict
+    front: 'Disassemble the byte 4B.'
+    back: '0100 10 11: ADD R2, R3.'
+    tags: [assembly, isa]
+  - id: L15-toolchain
+    type: definition
+    front: 'What is a toolchain?'
+    back: 'The tools that turn source code into a running program: compiler, assembler, linker and loader.'
+    tags: [assembly]
+  - id: L15-compiler-def
+    type: definition
+    front: 'What does a compiler do?'
+    back: 'It translates a high-level language such as C into assembly or machine code.'
+    tags: [assembly]
+  - id: L15-linker-def
+    type: definition
+    front: 'What does a linker do?'
+    back: 'It joins object files into one program and fills in the addresses between them.'
+    tags: [assembly]
+  - id: L15-pseudo-def
+    type: definition
+    front: 'What is a pseudo-instruction?'
+    back: 'A mnemonic that the assembler turns into one or more real instructions.'
+    tags: [assembly]

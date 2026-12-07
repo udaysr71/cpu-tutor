@@ -1,0 +1,92 @@
+id: L19-order
+content_version: 27
+world: 6
+level: L19
+type: trace
+side_quest: true
+title: Two cores, one order
+brief: >-
+  Two cores share memory. A **memory consistency model** says in which orders other cores can see
+  the loads and stores of a core. Answer for **sequential consistency** and for **TSO**.
+concepts: [cache, multicore]
+terms: [memory consistency model, sequential consistency, TSO, store buffer, memory fence]
+requires: [L19-boss]
+worksheet:
+  figure: |-
+    At the start, X = 0 and Y = 0.
+
+      Core 1             Core 2
+      ST [X] ← 1         ST [Y] ← 1
+      LD r1 ← [Y]        LD r2 ← [X]
+
+    Sequential consistency: all cores see one order of all accesses,
+    and each core keeps its program order.
+    TSO (x86): each store waits in a store buffer before it goes to the
+    cache, and a later load of the same core can go before it.
+  fields:
+    - {
+        id: sc00,
+        label: 'Sequential consistency: can r1 = 0 and r2 = 0 both happen? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: sc11,
+        label: 'Sequential consistency: can r1 = 1 and r2 = 1 both happen? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - {
+        id: tso00,
+        label: 'TSO: can r1 = 0 and r2 = 0 both happen? (yes or no)',
+        kind: text,
+        answer: 'yes',
+      }
+    - {
+        id: mesi,
+        label: 'The caches are coherent (MESI). Does that stop r1 = 0, r2 = 0 under TSO? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: fence,
+        label: 'The x86 instruction that makes core 1 wait for its store before the load',
+        kind: text,
+        answer: 'MFENCE',
+        accept: ['fence'],
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'Under sequential consistency, one of the two stores comes first in the one order.',
+    }
+  - {
+      cost: 5,
+      text: 'If ST [X] comes first, then LD r2 ← [X] comes after it, so r2 = 1. The other case is the same.',
+    }
+  - {
+      cost: 10,
+      text: 'Under TSO both stores can wait in their store buffers while both loads read 0 from the caches.',
+    }
+misconceptions:
+  - match: { field_equals: { field: tso00, value: 'no' } }
+    hint: 'The store of core 1 waits in its store buffer. What does core 2 read from X meanwhile?'
+    error_type: store-buffer-ignored
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Sequential consistency: some store is first. The load of the other core comes after it, so r1 = 0, r2 = 0 cannot happen.'
+    - 'Both stores, then both loads, gives r1 = 1 and r2 = 1.'
+    - 'TSO: both stores wait in store buffers, both loads read 0. Coherence does not help, because the stores are not in the caches yet.'
+    - 'MFENCE makes the core wait until its store buffer is empty.'
+  why: 'Coherence makes all cores agree on the value of one address. Consistency sets the order of accesses to different addresses.'
+  wrong_answers:
+    - {
+        answers: { tso00: 'no' },
+        why_wrong: 'A store buffer lets each load go before the store of its own core, so both loads can read 0.',
+      }
+why_it_works: 'A store buffer hides the time of a store, but the other cores see the store late.'
+real_world: 'x86 uses TSO. ARM and RISC-V use weaker models, so their programs need fences in more places.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L19-consistency-def, L19-tso-why]

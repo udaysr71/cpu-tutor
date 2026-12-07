@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/cards.schema.json",
+  "title": "Review cards of one level",
+  "description": "content/cards/<level>.yaml: the review cards that puzzles of this level name.",
+  "type": "object",
+  "required": ["level", "cards"],
+  "additionalProperties": false,
+  "properties": {
+    "level": { "type": "string", "pattern": "^L[0-9]{2}$" },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "card": {
+      "type": "object",
+      "required": ["id", "type", "front"],
+      "additionalProperties": false,
+      "if": { "properties": { "type": { "const": "drill" } } },
+      "then": { "required": ["drill"], "not": { "required": ["back"] } },
+      "else": { "required": ["back"], "not": { "required": ["drill"] } },
+      "properties": {
+        "id": {
+          "description": "Stable id; starts with the level, for example L01-nor-def.",
+          "type": "string",
+          "pattern": "^L[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "type": {
+          "enum": [
+            "definition",
+            "why",
+            "predict",
+            "truth-table",
+            "which-component",
+            "compare",
+            "cloze",
+            "drill"
+          ]
+        },
+        "front": { "$ref": "#/$defs/text" },
+        "back": { "$ref": "#/$defs/text" },
+        "drill": {
+          "description": "A drill card: a new variant at each review, from a family in review.yaml. front is its title.",
+          "type": "object",
+          "required": ["format"],
+          "additionalProperties": false,
+          "if": { "properties": { "format": { "enum": ["convert", "flags"] } } },
+          "then": {
+            "required": ["width"],
+            "not": { "anyOf": [{ "required": ["family"] }, { "required": ["members"] }] }
+          },
+          "else": { "required": ["family"], "not": { "required": ["width"] } },
+          "properties": {
+            "family": { "type": "string", "minLength": 1 },
+            "format": { "enum": ["predict", "which", "row", "convert", "flags"] },
+            "width": {
+              "description": "convert and flags: the bus width of the numbers.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 16
+            },
+            "members": {
+              "description": "Only these members of the family (by name). Default: all.",
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        }
+      }
+    }
+  }
+}

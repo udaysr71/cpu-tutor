@@ -1,0 +1,231 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "WORD2-swapped",
+  "inputs": [
+    {
+      "name": "STEP",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "RA",
+      "width": 2
+    },
+    {
+      "name": "RB",
+      "width": 2
+    },
+    {
+      "name": "OP",
+      "width": 3
+    },
+    {
+      "name": "WA",
+      "width": 2
+    },
+    {
+      "name": "WE",
+      "width": 1
+    },
+    {
+      "name": "ISEL",
+      "width": 1
+    },
+    {
+      "name": "IMM",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "ns",
+      "type": "CHIP",
+      "chip": "NOT"
+    },
+    {
+      "id": "ra",
+      "type": "CONST",
+      "width": 2,
+      "value": 1
+    },
+    {
+      "id": "rb",
+      "type": "CONST",
+      "width": 2,
+      "value": 3
+    },
+    {
+      "id": "op",
+      "type": "CONST",
+      "width": 3,
+      "value": 4
+    },
+    {
+      "id": "k1",
+      "type": "CONST",
+      "value": 1
+    },
+    {
+      "id": "we",
+      "type": "CONST",
+      "value": 1
+    },
+    {
+      "id": "mw",
+      "type": "MERGE",
+      "width": 2
+    },
+    {
+      "id": "mi",
+      "type": "MERGE",
+      "width": 8
+    },
+    {
+      "id": "z1",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z2",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z3",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z4",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z5",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z6",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "z7",
+      "type": "CONST",
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "STEP",
+      "to": "ns.A"
+    },
+    {
+      "from": "ra.out",
+      "to": "RA"
+    },
+    {
+      "from": "rb.out",
+      "to": "RB"
+    },
+    {
+      "from": "op.out",
+      "to": "OP"
+    },
+    {
+      "from": "we.out",
+      "to": "WE"
+    },
+    {
+      "from": "k1.out",
+      "to": "mw.i0"
+    },
+    {
+      "from": "STEP",
+      "to": "mw.i1"
+    },
+    {
+      "from": "mw.out",
+      "to": "WA"
+    },
+    {
+      "from": "STEP",
+      "to": "ISEL"
+    },
+    {
+      "from": "STEP",
+      "to": "mi.i0"
+    },
+    {
+      "from": "z1.out",
+      "to": "mi.i1"
+    },
+    {
+      "from": "z2.out",
+      "to": "mi.i2"
+    },
+    {
+      "from": "z3.out",
+      "to": "mi.i3"
+    },
+    {
+      "from": "z4.out",
+      "to": "mi.i4"
+    },
+    {
+      "from": "z5.out",
+      "to": "mi.i5"
+    },
+    {
+      "from": "z6.out",
+      "to": "mi.i6"
+    },
+    {
+      "from": "z7.out",
+      "to": "mi.i7"
+    },
+    {
+      "from": "mi.out",
+      "to": "IMM"
+    }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

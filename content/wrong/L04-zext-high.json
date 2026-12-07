@@ -1,0 +1,76 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "ZEXT-wrong-end",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "z",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "sp",
+      "type": "SPLIT",
+      "width": 4
+    },
+    {
+      "id": "m",
+      "type": "MERGE",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sp.in"
+    },
+    {
+      "from": "sp.o0",
+      "to": "m.i4"
+    },
+    {
+      "from": "sp.o1",
+      "to": "m.i5"
+    },
+    {
+      "from": "sp.o2",
+      "to": "m.i6"
+    },
+    {
+      "from": "sp.o3",
+      "to": "m.i7"
+    },
+    {
+      "from": "z.out",
+      "to": "m.i0"
+    },
+    {
+      "from": "z.out",
+      "to": "m.i1"
+    },
+    {
+      "from": "z.out",
+      "to": "m.i2"
+    },
+    {
+      "from": "z.out",
+      "to": "m.i3"
+    },
+    {
+      "from": "m.out",
+      "to": "OUT"
+    }
+  ]
+}

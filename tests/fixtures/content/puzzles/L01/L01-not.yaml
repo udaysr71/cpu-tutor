@@ -1,0 +1,30 @@
+id: L01-not
+content_version: 1
+world: 1
+level: L01
+type: build
+title: NOT from NAND
+brief: 'Make NOT from NAND.'
+concepts: [universal-gate]
+terms: [NOT]
+allowed_parts: [NAND]
+pins:
+  inputs: [{ name: A, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests: { mode: exhaustive, expected: 'OUT = NOT A' }
+stars: { gates: [3, 2, 1] }
+hints:
+  - { cost: 0, text: 'What does NAND give when both inputs are the same?' }
+  - { cost: 5, text: 'Connect A to both NAND inputs.' }
+  - { cost: 10, text: 'One NAND is enough.' }
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-not.json
+  steps: ['Connect A to pins a and b of one NAND.']
+  why: 'NAND(X, X) = NOT X.'
+  wrong_answers:
+    - { expression: 'A', why_wrong: 'A wire does not invert.' }
+why_it_works: 'NAND then NOT.'
+points: { pass: 10 }
+unlocks_part: NOT

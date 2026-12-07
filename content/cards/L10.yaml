@@ -1,0 +1,42 @@
+level: L10
+cards:
+  - id: L10-ram-def
+    type: definition
+    front: 'What are the three parts of a RAM?'
+    back: 'Memory words (registers), a write decoder that loads one word, and a read MUX that shows one word.'
+    tags: [memory]
+  - id: L10-we-why
+    type: why
+    front: 'Why does a RAM need a write enable (WE)?'
+    back: 'Without it, every clock edge writes DIN at the address. With WE = 0 the CPU can read without changing the memory.'
+    tags: [memory]
+  - id: L10-regfile-def
+    type: definition
+    front: 'What is a register file?'
+    back: 'The set of CPU registers, with write ports and read ports, addressed by register number.'
+    tags: [register-file]
+  - id: L10-ports-why
+    type: why
+    front: 'Why does a register file have two read ports?'
+    back: 'An instruction such as ADD R2, R0, R1 needs two registers at the same time for the two ALU inputs.'
+    tags: [register-file]
+  - id: L10-map-def
+    type: definition
+    front: 'What is a memory map?'
+    back: 'A table of which address ranges go to which memory or device, for example ROM, RAM and I/O.'
+    tags: [memory-map]
+  - id: L10-vn-harvard
+    type: definition
+    front: 'What is the difference between von Neumann and Harvard architecture?'
+    back: 'Von Neumann: one memory for program and data. Harvard: separate program and data memories, which can be read at the same time.'
+    tags: [memory]
+  - id: L10-sram-dram
+    type: why
+    front: 'Why is main memory DRAM and cache memory SRAM?'
+    back: 'DRAM stores a bit in one capacitor, so it is dense and cheap. SRAM uses 6 transistors per bit, so it is fast but large.'
+    tags: [memory]
+  - id: L10-latency-def
+    type: definition
+    front: 'What is memory latency?'
+    back: 'The time from a request for data to the moment the data arrives.'
+    tags: [memory]

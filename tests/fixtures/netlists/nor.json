@@ -1,0 +1,51 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "NOR",
+  "inputs": [
+    { "name": "A", "width": 1 },
+    { "name": "B", "width": 1 }
+  ],
+  "outputs": [{ "name": "OUT", "width": 1 }],
+  "parts": [
+    { "id": "or1", "type": "CHIP", "chip": "OR" },
+    { "id": "inv", "type": "CHIP", "chip": "NOT" }
+  ],
+  "wires": [
+    { "from": "A", "to": "or1.A" },
+    { "from": "B", "to": "or1.B" },
+    { "from": "or1.OUT", "to": "inv.IN" },
+    { "from": "inv.OUT", "to": "OUT" }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [{ "name": "IN", "width": 1 }],
+      "outputs": [{ "name": "OUT", "width": 1 }],
+      "parts": [{ "id": "n", "type": "NAND" }],
+      "wires": [
+        { "from": "IN", "to": "n.a" },
+        { "from": "IN", "to": "n.b" },
+        { "from": "n.out", "to": "OUT" }
+      ]
+    },
+    "OR": {
+      "inputs": [
+        { "name": "A", "width": 1 },
+        { "name": "B", "width": 1 }
+      ],
+      "outputs": [{ "name": "OUT", "width": 1 }],
+      "parts": [
+        { "id": "na", "type": "CHIP", "chip": "NOT" },
+        { "id": "nb", "type": "CHIP", "chip": "NOT" },
+        { "id": "n", "type": "NAND" }
+      ],
+      "wires": [
+        { "from": "A", "to": "na.IN" },
+        { "from": "B", "to": "nb.IN" },
+        { "from": "na.OUT", "to": "n.a" },
+        { "from": "nb.OUT", "to": "n.b" },
+        { "from": "n.out", "to": "OUT" }
+      ]
+    }
+  }
+}

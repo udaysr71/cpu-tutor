@@ -1,0 +1,18 @@
+; R0 = sum of N bytes from 81, stored at 90. N is at 80.
+@00
+9C 80   ; 00  LDI R3, 0x80
+CB      ; 02  LD R2, [R3]
+94 81   ; 03  LDI R1, 0x81
+90 00   ; 05  LDI R0, 0x00
+9C 00   ; 07  loop: LDI R3, 0x00
+AB      ; 09  CMP R2, R3
+B1 14   ; 0A  JZ 0x14
+CD      ; 0C  LD R3, [R1]
+43      ; 0D  ADD R0, R3
+9C 01   ; 0E  LDI R3, 0x01
+47      ; 10  ADD R1, R3
+5B      ; 11  SUB R2, R3
+B0 07   ; 12  JMP 0x07
+9C 90   ; 14  done: LDI R3, 0x90
+DC      ; 16  ST [R3], R0
+F0      ; 17  HALT

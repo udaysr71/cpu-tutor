@@ -1,0 +1,27 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "XOR",
+  "inputs": [
+    { "name": "A", "width": 1 },
+    { "name": "B", "width": 1 }
+  ],
+  "outputs": [{ "name": "OUT", "width": 1 }],
+  "parts": [
+    { "id": "n1", "type": "NAND" },
+    { "id": "n2", "type": "NAND" },
+    { "id": "n3", "type": "NAND" },
+    { "id": "n4", "type": "NAND" }
+  ],
+  "wires": [
+    { "from": "A", "to": "n1.a" },
+    { "from": "B", "to": "n1.b" },
+    { "from": "A", "to": "n2.a" },
+    { "from": "n1.out", "to": "n2.b" },
+    { "from": "B", "to": "n3.a" },
+    { "from": "n1.out", "to": "n3.b" },
+    { "from": "n2.out", "to": "n4.a" },
+    { "from": "n3.out", "to": "n4.b" },
+    { "from": "n4.out", "to": "OUT" }
+  ]
+}

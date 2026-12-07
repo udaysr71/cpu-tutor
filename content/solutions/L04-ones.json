@@ -1,0 +1,38 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "ONES",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "NAND",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "n.a"
+    },
+    {
+      "from": "A",
+      "to": "n.b"
+    },
+    {
+      "from": "n.out",
+      "to": "OUT"
+    }
+  ]
+}

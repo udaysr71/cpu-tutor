@@ -1,0 +1,58 @@
+id: L01-xor
+content_version: 1
+world: 1
+level: L01
+type: build
+title: XOR from your gates
+brief: >-
+  An **XOR** gate gives 1 when its inputs are different. Use NAND and the chips you
+  built. How do you make XOR?
+concepts: [universal-gate, gate-count]
+terms: [XOR]
+requires: [L01-and, L01-nor]
+allowed_parts: [NAND, NOT, AND, OR, NOR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = A XOR B'
+stars: { gates: [9, 6, 4], depth: [5, 4, 3] }
+hints:
+  - { cost: 0, text: 'XOR is like OR, but one row is different. Which row?' }
+  - { cost: 5, text: 'XOR = (A OR B) AND (NOT both). Which chip gives "NOT both"?' }
+  - {
+      cost: 10,
+      text: 'Connect A and B to an OR chip and to a NAND. Join their outputs with an AND chip.',
+    }
+misconceptions:
+  - match: { truth_table_equals: 'A OR B' }
+    hint: 'Set A = 1 and B = 1. Are the inputs different? What must XOR give?'
+    error_type: inclusive-or
+  - match: { truth_table_equals: 'A XNOR B' }
+    hint: 'Set A = 0 and B = 0. Your output is 1. Is there one NOT too many?'
+    error_type: inverted-output
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-xor.json
+  steps:
+    - 'Connect A and B to NAND n1.'
+    - 'Connect A and the n1 output to NAND n2.'
+    - 'Connect B and the n1 output to NAND n3.'
+    - 'Connect the n2 and n3 outputs to NAND n4. Connect n4 to OUT.'
+  why: 'n1 is NAND(A, B). n2 is 0 only when A = 1 and B = 0; n3 only when A = 0 and B = 1. n4 gives 1 when n2 or n3 is 0.'
+  gate_count_note: 'OR (3) + NAND (1) + AND (2) = 6 NANDs. The 4-NAND circuit shares n1 between both halves.'
+  wrong_answers:
+    - { expression: 'A OR B', why_wrong: 'OR gives 1 when A = 1 and B = 1. XOR gives 0 there.' }
+    - {
+        expression: 'A XNOR B',
+        why_wrong: 'This is NOT XOR. It gives 1 when the inputs are equal.',
+      }
+why_it_works: >-
+  XOR = (A OR B) AND NAND(A, B): at least one input is 1, and not both. The 4-NAND form
+  shares one gate's output between two other gates.
+real_world: 'Adders use XOR for the sum bit. Parity checks and simple ciphers use XOR too.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-xor-def, L01-xor-compare, L01-drill-gates-predict, L01-drill-gates-which]
+unlocks_part: XOR

@@ -1,0 +1,16 @@
+; R0 = [80] x [81], also stored at [82]. Repeated addition.
+98 80   ; 00  LDI R2, 0x80
+C6      ; 02  LD R1, [R2]    R1 = a
+98 81   ; 03  LDI R2, 0x81
+CE      ; 05  LD R3, [R2]    R3 = b (the loop counter)
+90 00   ; 06  LDI R0, 0      R0 = product
+98 00   ; 08  LDI R2, 0      loop
+AE      ; 0A  CMP R3, R2
+B1 13   ; 0B  JZ 13
+41      ; 0D  ADD R0, R1
+98 01   ; 0E  LDI R2, 1
+5E      ; 10  SUB R3, R2
+B0 08   ; 11  JMP 08
+98 82   ; 13  LDI R2, 0x82   done
+D8      ; 15  ST [R2], R0
+F0      ; 16  HALT

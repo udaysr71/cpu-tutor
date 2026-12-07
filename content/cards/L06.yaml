@@ -1,0 +1,51 @@
+level: L06
+cards:
+  - id: L06-shift-def
+    type: definition
+    front: 'What does a logical shift left by one place do to a byte?'
+    back: 'Each bit moves one place up. Bit 0 gets 0, and bit 7 falls out into the carry.'
+    tags: [shift]
+  - id: L06-shl-mul
+    type: predict
+    front: 'Shift 0001 0110 (22) left by one place. What is the result?'
+    back: '0010 1100, which is 44. A shift left multiplies by 2.'
+    tags: [shift]
+  - id: L06-shr-div
+    type: predict
+    front: 'Shift 0000 0111 (7) right by one place. What are the result and the carry?'
+    back: '0000 0011 (3), and C = 1. 7 / 2 = 3, remainder 1.'
+    tags: [shift]
+  - id: L06-asr-why
+    type: why
+    front: 'Why does an arithmetic shift right copy bit 7?'
+    back: 'Bit 7 is the sign. A copy keeps a negative number negative, so −4 becomes −2.'
+    tags: [shift, twos-complement]
+  - id: L06-rotate-def
+    type: definition
+    front: 'What is the difference between a shift and a rotate?'
+    back: 'A shift loses the bit that falls out. A rotate puts it back in at the other end.'
+    tags: [rotate]
+  - id: L06-mux8-why
+    type: why
+    front: 'How does one select line drive an 8-bit MUX?'
+    back: 'The 8-bit MUX is 8 bit MUXes side by side. The select line goes to all of them.'
+    tags: [mux, bus]
+  - id: L06-alu-def
+    type: definition
+    front: 'What is an ALU, and what does its op code do?'
+    back: 'The unit that does arithmetic and logic. The op code selects which result goes out.'
+    tags: [alu, op-code]
+  - id: L06-flags-def
+    type: definition
+    front: 'What do the flags Z, N, C and V mean?'
+    back: 'Z: the result is 0. N: bit 7 is 1. C: carry out. V: signed overflow.'
+    tags: [flags]
+  - id: L06-cmp-def
+    type: why
+    front: 'Why does a compare instruction need no stored result?'
+    back: 'It subtracts only to set the flags. A branch then reads Z, C, N and V.'
+    tags: [flags]
+  - id: L06-drill-flags
+    type: drill
+    front: 'Carry or overflow?'
+    drill: { format: flags, width: 8 }

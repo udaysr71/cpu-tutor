@@ -1,0 +1,250 @@
+id: L06-boss
+content_version: 6
+world: 2
+level: L06
+type: boss
+title: 'L06 boss: the ALU'
+brief: >-
+  Build an 8-bit **ALU** (arithmetic logic unit) in three stages: a logic unit, then all eight
+  operations, then the flags. Each stage starts from your circuit of the stage before it. Then
+  answer five questions. Pass four of the five to finish World 2.
+concepts: [alu, flags, op-code]
+terms: [ALU, op code, flag, zero flag, negative flag, status register]
+requires: [L06-mux8]
+hints:
+  - {
+      cost: 0,
+      text: 'Compute every result at the same time. Then let the op code pick one with MUX8 chips.',
+    }
+  - {
+      cost: 5,
+      text: 'Split OP into bits. Bit 0 picks between pairs, bit 1 between pairs of pairs, bit 2 between halves.',
+    }
+  - {
+      cost: 10,
+      text: 'A flag is one bit about the result: Z when it is 0, N when bit 7 is 1, C and V from the adder or the shifter.',
+    }
+sections:
+  - id: logic
+    title: Logic unit
+    brief: >-
+      The **op code** OP picks the operation: 0 = AND, 1 = OR, 2 = XOR, 3 = NOT A, on all 8 bits.
+      OP works like the select lines of your 4:1 MUX, but it picks a whole bus.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 2 }]
+      outputs: [{ name: OUT, width: 8 }]
+    tests:
+      mode: seeded_random
+      formula: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : ~A'
+      seed: 6101
+      count: 200
+      edge_cases:
+        - { A: 204, B: 170, OP: 0 }
+        - { A: 204, B: 170, OP: 1 }
+        - { A: 204, B: 170, OP: 2 }
+        - { A: 204, B: 170, OP: 3 }
+    hints:
+      - { cost: 0, text: 'Make all four results with NANDs of width 8. NOT A is NAND(A, A).' }
+      - {
+          cost: 5,
+          text: 'Split OP. Two MUX8 chips pick with OP bit 0: AND or OR, and XOR or NOT. A third picks with bit 1.',
+        }
+      - {
+          cost: 10,
+          text: 'AND = NOT NAND(A, B). OR = NAND(NOT A, NOT B). XOR = 4 NANDs, as in your XOR chip.',
+        }
+    misconceptions:
+      - match: { formula_equals: 'OUT = OP == 0 ? A & B : OP == 1 ? A ^ B : OP == 2 ? A | B : ~A' }
+        hint: 'Set OP = 1, which is 01 in binary. Bit 0 is 1 and bit 1 is 0. Which MUX does each bit drive?'
+        error_type: op-bits-swapped
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L06-boss--logic.json
+      steps:
+        - 'With 8-bit NANDs: t = NAND(A, B), AND = NAND(t, t), NOT A = NAND(A, A), NOT B = NAND(B, B), OR = NAND(NOT A, NOT B).'
+        - 'XOR: u = NAND(A, t), v = NAND(B, t), XOR = NAND(u, v).'
+        - 'Split OP into sop. m01 = MUX8(AND, OR, sop.o0). m23 = MUX8(XOR, NOT A, sop.o0).'
+        - 'OUT = MUX8(m01, m23, sop.o1).'
+      why: 'Every result is ready at all times. The op code only chooses which one goes out.'
+      wrong_answers:
+        - {
+            circuit: wrong/L06-logic-swapped.json,
+            why_wrong: 'The two OP bits are swapped. OP = 1 gives XOR and OP = 2 gives OR.',
+          }
+  - id: ops
+    title: All eight operations
+    start_from: logic
+    brief: >-
+      OP is now 3 bits wide, so connect it again. 0 to 3 stay the logic operations. 4 = ADD, 5 = SUB,
+      6 = shift left, 7 = shift right (logical). Bit 2 of OP picks logic or arithmetic.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8, ADD8, SHL, SHR]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 3 }]
+      outputs: [{ name: OUT, width: 8 }]
+    tests:
+      mode: seeded_random
+      formula: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1'
+      seed: 6102
+      count: 300
+      edge_cases:
+        - { A: 200, B: 100, OP: 0 }
+        - { A: 200, B: 100, OP: 1 }
+        - { A: 200, B: 100, OP: 2 }
+        - { A: 200, B: 100, OP: 3 }
+        - { A: 200, B: 100, OP: 4 }
+        - { A: 200, B: 100, OP: 5 }
+        - { A: 200, B: 100, OP: 6 }
+        - { A: 200, B: 100, OP: 7 }
+        - { A: 3, B: 5, OP: 5 }
+        - { A: 255, B: 1, OP: 4 }
+    hints:
+      - {
+          cost: 0,
+          text: 'Keep the logic unit. Build the four new results next to it, then pick with OP bit 2.',
+        }
+      - {
+          cost: 5,
+          text: 'ADD and SUB differ only in OP bit 0. Use it as the SUB input of your L05 add and subtract unit.',
+        }
+      - {
+          cost: 10,
+          text: 'Pick SHL or SHR with OP bit 0, the sum or the shift with OP bit 1, then logic or arithmetic with OP bit 2.',
+        }
+    misconceptions:
+      - match:
+          {
+            formula_equals: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B - 1 : OP == 6 ? A << 1 : A >> 1',
+          }
+        hint: 'Set A = 3, B = 5 and OP = 5. 3 − 5 = −2, which is 0xFE. Where is the + 1 of the subtraction?'
+        error_type: sub-missing-plus-one
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L06-boss--ops.json
+      steps:
+        - 'Split OP into 3 bits. Keep the logic unit on bits 0 and 1: its output is ml.'
+        - 'Merge OP bit 0 to 8 bits in mo. bx = B XOR mo (4 NANDs of width 8). ADD8 ad gets A, bx and CIN = OP bit 0.'
+        - 'SHL sl and SHR sr get A. m67 = MUX8(sl, sr, bit 0). mar = MUX8(ad.S, m67, bit 1).'
+        - 'OUT = MUX8(ml, mar, bit 2).'
+      why: 'Op codes 4 and 5 share one adder: bit 0 of the op code is the SUB input. The op code bits are select lines at three levels.'
+      wrong_answers:
+        - {
+            circuit: wrong/L06-ops-no-plus-one.json,
+            why_wrong: 'The adder carry-in is 0. SUB gives A − B − 1.',
+          }
+  - id: flags
+    title: Flags
+    start_from: ops
+    brief: >-
+      Add the four **flags**. Z = 1 when OUT = 0. N = bit 7 of OUT. C = the carry of ADD and SUB, or
+      the bit that a shift pushes out; 0 for logic. V = the overflow of ADD and SUB; 0 for the rest.
+      A CPU keeps the flags in its **status register**.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8, ADD8, SHL, SHR]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 3 }]
+      outputs:
+        - { name: OUT, width: 8 }
+        - { name: Z, width: 1 }
+        - { name: N, width: 1 }
+        - { name: C, width: 1 }
+        - { name: V, width: 1 }
+    tests:
+      mode: seeded_random
+      formula: >-
+        OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1;
+        Z = ((OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1) & 255) == 0;
+        N = bit(OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1, 7);
+        C = OP == 4 ? (A + B) >> 8 : OP == 5 ? A >= B : OP == 6 ? bit(A, 7) : OP == 7 ? bit(A, 0) : 0;
+        V = OP == 4 ? (signed(A, 8) + signed(B, 8) < -128) | (signed(A, 8) + signed(B, 8) > 127) : OP == 5 ? (signed(A, 8) - signed(B, 8) < -128) | (signed(A, 8) - signed(B, 8) > 127) : 0
+      seed: 6103
+      count: 300
+      edge_cases:
+        - { A: 200, B: 100, OP: 0 }
+        - { A: 200, B: 100, OP: 1 }
+        - { A: 200, B: 100, OP: 2 }
+        - { A: 200, B: 100, OP: 3 }
+        - { A: 200, B: 100, OP: 4 }
+        - { A: 200, B: 100, OP: 5 }
+        - { A: 200, B: 100, OP: 6 }
+        - { A: 200, B: 100, OP: 7 }
+        - { A: 100, B: 100, OP: 4 }
+        - { A: 128, B: 1, OP: 5 }
+        - { A: 5, B: 5, OP: 5 }
+        - { A: 0, B: 0, OP: 0 }
+        - { A: 129, B: 0, OP: 6 }
+        - { A: 129, B: 0, OP: 7 }
+    hints:
+      - { cost: 0, text: 'Z and N come from OUT only. C and V need to know which operation ran.' }
+      - {
+          cost: 5,
+          text: 'Z = NOT (OR of the 8 bits of OUT). Pick C with 1-bit MUX chips and the same OP bits as OUT.',
+        }
+      - {
+          cost: 10,
+          text: 'V is the overflow of your L05 boss, ANDed with "OP is 4 or 5": OP bit 2 AND NOT OP bit 1.',
+        }
+    misconceptions:
+      - match:
+          {
+            formula_equals: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1; Z = ((OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1) & 255) == 0; N = bit(OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1, 7); C = OP == 4 ? (A + B) >> 8 : OP == 5 ? A >= B : OP == 6 ? bit(A, 7) : OP == 7 ? bit(A, 0) : 0; V = OP == 4 ? (A + B) >> 8 : OP == 5 ? A >= B : OP == 6 ? bit(A, 7) : OP == 7 ? bit(A, 0) : 0',
+          }
+        hint: 'Set A = 100, B = 100 and OP = 4. 200 does not fit in a signed byte, but there is no carry. What is V?'
+        error_type: carry-as-overflow
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L06-boss--flags.json
+      steps:
+        - 'Split OUT into so. N = so.o7. Z = NOT of an OR tree of the 8 bits (7 OR chips).'
+        - 'c67 = MUX(sl.C, sr.C, OP bit 0). car = MUX(ad.COUT, c67, OP bit 1). C = AND(car, OP bit 2).'
+        - 'v = (A7 XNOR bx7) AND (S7 XOR A7), as in L05. V = AND(v, OP bit 2 AND NOT OP bit 1).'
+      why: 'Each flag is one fact about the result. C and V only mean something for the operations that make them.'
+      wrong_answers:
+        - {
+            circuit: wrong/L06-flags-carry-as-v.json,
+            why_wrong: 'V copies C. 100 + 100 overflows as signed numbers, but has no carry.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is 0xF0 after an arithmetic shift right by one place?'
+    choices: ['0x78', '0xF8', '0xE0', '0x0F']
+    answer: 1
+    concept: shift
+  - id: q2
+    question: 'An ALU subtracts 5 − 5. Which flag is set?'
+    choices: ['N', 'V', 'Z', 'None']
+    answer: 2
+    concept: flags
+  - id: q3
+    question: 'Why does a shift left by one place multiply by 2?'
+    choices:
+      - 'Each bit moves to the place with twice its value.'
+      - 'The ALU adds A to itself in the shifter.'
+      - 'The carry flag doubles the result.'
+      - 'It is true only for signed numbers.'
+    answer: 0
+    concept: shift
+  - id: q4
+    question: 'A CPU compares A and B. What does it do?'
+    choices:
+      - 'It stores A − B in A.'
+      - 'It computes A − B, keeps only the flags, and throws the result away.'
+      - 'It computes A XOR B and stores it.'
+      - 'It shifts A until it is equal to B.'
+    answer: 1
+    concept: flags
+  - id: q5
+    question: 'In your ALU, what does the op code do?'
+    choices:
+      - 'It turns off the parts that are not needed.'
+      - 'It runs the operations one after the other.'
+      - 'It sets the carry-in of every part.'
+      - 'It is the select input of the MUXes that pick one of the results.'
+    answer: 3
+    concept: op-code
+why_it_works: 'An ALU computes every operation at the same time. The op code is a select line that picks one result, and the flags describe it.'
+real_world: 'The 6502 and the Z80 had 8-bit ALUs with flags like these. A branch instruction reads the flags.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L06-alu-def, L06-flags-def, L06-cmp-def, L06-drill-flags]

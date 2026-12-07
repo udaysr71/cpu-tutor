@@ -1,0 +1,212 @@
+# Achievements: few and hard, tied to mastery. No rewards for logins or play time,
+# and no points. Earned achievements are derived from the event log (src/core/achievements.ts).
+# "Help" = a paid hint or the worked solution. Secret ones ("glorious failures") stay hidden
+# until earned. The content check proves each gate or depth limit with the reference solution.
+achievements:
+  # Optimization feats
+  - id: four-nand-xor
+    name: 'Four is enough'
+    text: 'Build XOR from 4 NAND gates.'
+    rule: { kind: pass, puzzle: L02-boss, section: xor4, max_gates: 4 }
+  - id: lean-nor
+    name: 'Lean NOR'
+    text: 'Build NOR from 4 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L01-nor, max_gates: 4 }
+  - id: short-xor
+    name: 'Short path'
+    text: 'Build XOR with a slowest path of 3 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L01-xor, max_depth: 3 }
+  # Mastery without help
+  - id: clean-l01
+    name: 'Clean logic'
+    text: 'Pass every puzzle of L01 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L01 }
+  - id: clean-l02
+    name: 'Clean algebra'
+    text: 'Pass every puzzle of L02 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L02 }
+  - id: clean-l03
+    name: 'Clean routing'
+    text: 'Pass every puzzle of L03 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L03 }
+  - id: stars-l01
+    name: 'Full marks'
+    text: 'Get 3 stars on every puzzle of L01.'
+    rule: { kind: level_stars, level: L01 }
+  - id: boss-l02-clean
+    name: 'Boss, no help'
+    text: 'Pass the L02 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L02-boss }
+  - id: boss-l03-clean
+    name: 'Router, no help'
+    text: 'Pass the L03 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L03-boss }
+  # Good habits
+  - id: fixed-next-run
+    name: 'Almost, then yes'
+    text: 'Pass a puzzle on the run right after a failed run.'
+    rule: { kind: fixed_next_run }
+  - id: week-gap
+    name: 'Still there'
+    text: 'Review a card 7 days or more after your last review.'
+    rule: { kind: review_gap, days: 7 }
+  - id: rebuilt
+    name: 'Own work'
+    text: 'Rebuild an assisted puzzle from a blank canvas and pass it.'
+    rule: { kind: rebuild }
+  - id: skip-test
+    name: 'Skipped ahead'
+    text: 'Pass a boss as a skip test, before the puzzles of its level.'
+    rule: { kind: skip_test }
+  # Glorious failures (secret)
+  - id: clean-l04
+    name: 'Clean numbers'
+    text: 'Pass every puzzle of L04 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L04 }
+  - id: lean-zero-test
+    name: 'Lean zero test'
+    text: 'Pass the sign and zero test of the L04 boss with 10 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L04-boss, section: sign, max_gates: 10 }
+  - id: boss-l04-clean
+    name: 'Signed and sealed'
+    text: 'Pass the L04 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L04-boss }
+  - id: clean-l05
+    name: 'Clean sums'
+    text: 'Pass every puzzle of L05 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L05 }
+  - id: lean-half-adder
+    name: 'Five-gate half adder'
+    text: 'Pass the half adder with 5 NAND gates.'
+    rule: { kind: pass, puzzle: L05-half, max_gates: 5 }
+  - id: boss-l05-clean
+    name: 'Flags flying'
+    text: 'Pass the L05 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L05-boss }
+  - id: clean-l06
+    name: 'Clean shifts'
+    text: 'Pass every puzzle of L06 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L06 }
+  - id: lean-bus-mux
+    name: 'Lean bus MUX'
+    text: 'Pass the 8-bit MUX with 25 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L06-mux8, max_gates: 25 }
+  - id: boss-l06-clean
+    name: 'Arithmetic logic, unaided'
+    text: 'Pass the ALU boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L06-boss }
+  - id: four-nand-latch
+    name: 'Four-gate memory'
+    text: 'Build the D latch from 4 NAND gates.'
+    rule: { kind: pass, puzzle: L07-dlatch, max_gates: 4 }
+  - id: boss-l07-clean
+    name: 'Clockwork'
+    text: 'Pass the L07 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L07-boss }
+  - id: clean-l07
+    name: 'Clean memory'
+    text: 'Pass every puzzle of L07 with no paid hint and no solution.'
+    rule: { kind: level_clean, level: L07 }
+  - id: boss-l08-clean
+    name: 'Next address'
+    text: 'Pass the L08 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L08-boss }
+  - id: lean-shift
+    name: 'Lean shifter'
+    text: 'Build the 4-bit shift register from 36 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L08-sipo, max_gates: 36 }
+  - id: boss-l09-clean
+    name: 'State of mind'
+    text: 'Pass the L09 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L09-boss }
+  - id: boss-l10-clean
+    name: 'Total recall'
+    text: 'Pass the L10 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L10-boss }
+  - id: boss-l11-clean
+    name: 'Human control unit'
+    text: 'Pass the L11 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L11-boss }
+  - id: boss-l12-clean
+    name: 'It runs!'
+    text: 'Pass the L12 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L12-boss }
+  - id: boss-l13-clean
+    name: 'Loop master'
+    text: 'Pass the L13 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L13-boss }
+  - id: boss-l14-clean
+    name: 'Balanced stack'
+    text: 'Pass the L14 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L14-boss }
+  - id: boss-l15-clean
+    name: 'Human assembler'
+    text: 'Pass the L15 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L15-boss }
+  - id: boss-l16-clean
+    name: 'Lights on'
+    text: 'Pass the L16 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L16-boss }
+  - id: boss-l17-clean
+    name: 'It sorts!'
+    text: 'Pass the L17 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L17-boss }
+  - id: boss-l18-clean
+    name: 'No bubbles'
+    text: 'Pass the L18 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L18-boss }
+  - id: boss-l19-clean
+    name: 'All hits'
+    text: 'Pass the L19 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L19-boss }
+  - id: boss-l20-clean
+    name: 'Every slot filled'
+    text: 'Pass the L20 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L20-boss }
+  - id: boss-l21-clean
+    name: 'Neural hardware'
+    text: 'Pass the L21 boss with no paid hint and no solution in any section.'
+    rule: { kind: boss_clean, puzzle: L21-boss }
+  - id: copy-not-invert
+    name: 'Copy, not invert'
+    secret: true
+    text: 'You wired A straight to OUT. A copy is not the opposite.'
+    rule: { kind: mistake, error_type: no-inversion }
+  - id: inclusive-by-mistake
+    name: 'Inclusive by mistake'
+    secret: true
+    text: 'You built OR when XOR was the goal. Check the row where both inputs are 1.'
+    rule: { kind: mistake, error_type: inclusive-or }
+  - id: wrong-way-round
+    name: 'Wrong way round'
+    secret: true
+    text: 'Your MUX chose D1 when S was 0. The select line reads the other way.'
+    rule: { kind: mistake, error_type: mux-select-swapped }
+  - id: mistake-collector
+    name: 'Mistake collector'
+    secret: true
+    text: 'You made 5 different known mistakes. Each one is now a review card.'
+    rule: { kind: mistakes, count: 5 }
+  - id: plus-fifteen
+    name: 'Minus one is fifteen'
+    secret: true
+    text: 'You zero-extended −1 and got +15. A signed number needs its MSB copied.'
+    rule: { kind: mistake, error_type: zero-not-sign-extension }
+  - id: big-but-negative
+    name: 'Two hundred is negative'
+    secret: true
+    text: 'You used the carry as the overflow flag. 100 + 100 fits in a byte, but not in a signed byte.'
+    rule: { kind: mistake, error_type: carry-as-overflow }
+  - id: sign-lost
+    name: 'Minus four is 126'
+    secret: true
+    text: 'Your arithmetic shift put a 0 into the sign bit. Half of −4 became 126.'
+    rule: { kind: mistake, error_type: asr-zero-fill }
+  - id: streak-7
+    name: 'A week of reviews'
+    text: 'Review cards 7 days in a row (streak freezes count).'
+    rule: { kind: review_streak, days: 7 }
+  - id: streak-30
+    name: 'A month of reviews'
+    text: 'Review cards 30 days in a row (streak freezes count).'
+    rule: { kind: review_streak, days: 30 }

@@ -1,0 +1,63 @@
+id: L19-clocked
+content_version: 27
+world: 6
+level: L19
+type: build
+side_quest: true
+title: Clocked RAM
+brief: >-
+  Your RAM4 answers in the same cycle as the address. Real **SRAM** blocks are **clocked**: the data
+  comes after the next rising edge. Make a RAM with a **read latency** of one cycle. After each
+  rising edge, DOUT shows the byte that was at ADDR just before the edge.
+concepts: [memory, latency]
+terms: [read latency, synchronous RAM]
+requires: [L19-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, DEC2, REG8, BUS4, RAM4]
+pins:
+  inputs:
+    - { name: ADDR, width: 2 }
+    - { name: DIN, width: 8 }
+    - { name: WE, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: DOUT, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { ADDR: 0, DIN: 5, WE: 1 }, expected: {} }
+    - { inputs: { ADDR: 1, DIN: 7, WE: 1 }, expected: {} }
+    - { inputs: { ADDR: 0, DIN: 0, WE: 0 }, expected: { DOUT: 5 } }
+    - { inputs: { ADDR: 1, DIN: 0, WE: 0 }, expected: { DOUT: 7 } }
+    - { inputs: { ADDR: 0, DIN: 42, WE: 1 }, expected: { DOUT: 5 } }
+    - { inputs: { ADDR: 0, DIN: 0, WE: 0 }, expected: { DOUT: 42 } }
+    - { inputs: { ADDR: 1, DIN: 9, WE: 1 }, expected: { DOUT: 7 } }
+    - { inputs: { ADDR: 1, DIN: 0, WE: 0 }, expected: { DOUT: 9 } }
+hints:
+  - { cost: 0, text: 'Keep your RAM4 chip. What part holds a value until the next edge?' }
+  - { cost: 5, text: 'Put a REG8 chip after DOUT of the RAM4. Its LOAD is always 1.' }
+  - {
+      cost: 10,
+      text: 'm.DOUT goes to q.D. A CONST 1 goes to q.LOAD. CLK goes to m.CLK and q.CLK. q.Q goes to DOUT.',
+    }
+misconceptions:
+  - match: { circuit_equals: wrong/L19-clocked-async.json }
+    hint: 'Look at the row that writes 42. DOUT shows 42 at once. Which byte was at address 0 before the edge?'
+    error_type: read-not-registered
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L19-clocked.json
+  steps:
+    - 'Add a RAM4 chip m. Connect ADDR, DIN, WE and CLK to it.'
+    - 'Add a REG8 chip q. Connect m.DOUT to q.D, CLK to q.CLK and a CONST 1 to q.LOAD.'
+    - 'Connect q.Q to DOUT.'
+  why: 'The register takes the byte at the rising edge and holds it for one cycle, so the data comes one cycle late.'
+  wrong_answers:
+    - {
+        circuit: wrong/L19-clocked-async.json,
+        why_wrong: 'Without the register, DOUT changes in the same cycle. That is the asynchronous RAM of the course CPU.',
+      }
+why_it_works: 'A clocked read gives the RAM a full cycle to answer. The CPU must wait for the data or do other work.'
+real_world: 'An L1 cache gives data after about 4 cycles and DRAM after more than 200. A load-use stall waits for this read latency.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L19-latency-def, L19-latency-why]

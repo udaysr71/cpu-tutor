@@ -1,0 +1,78 @@
+id: L18-hazard
+content_version: 19
+world: 6
+level: L18
+type: trace
+title: Data hazards
+brief: >-
+  A **data hazard** comes when an instruction needs a result that an earlier instruction has not
+  written yet: a **RAW dependency** (read after write). Here the register file writes in the first
+  half of WB and reads in the second half of ID. With no forwarding, the pipeline must **stall**.
+concepts: [pipeline]
+terms: [hazard, data hazard, RAW dependency, stall, bubble]
+requires: [L18-stages]
+worksheet:
+  figure: |-
+    I1: ADD R1, R2
+    I2: SUB R3, R1
+    I3: AND R2, R3
+    I4: OR  R0, R1
+  fields:
+    - { id: reg, label: 'Which register makes I2 wait for I1?', kind: text, answer: 'R1' }
+    - {
+        id: type,
+        label: 'What kind of hazard is it?',
+        kind: text,
+        answer: 'data',
+        accept: ['data hazard', 'RAW', 'read after write'],
+      }
+    - {
+        id: stalls,
+        label: 'Stall cycles that I2 needs with no forwarding',
+        kind: number,
+        answer: 2,
+      }
+    - {
+        id: fwd,
+        label: 'Stall cycles that I2 needs with forwarding from EX',
+        kind: number,
+        answer: 0,
+      }
+    - {
+        id: i4,
+        label: 'With no stalls before it, does I4 need to wait for I1? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'I1 writes R1 in WB, cycle 5. I2 reads it in ID. In which cycle would I2 be in ID?',
+    }
+  - { cost: 5, text: 'I2 is in ID in cycle 3 but must be there in cycle 5 to read the new R1.' }
+  - {
+      cost: 10,
+      text: "I4 is in ID in cycle 5, the same cycle as I1's WB: write first half, read second half.",
+    }
+misconceptions:
+  - match: { field_equals: { field: type, value: 'control' } }
+    hint: 'A control hazard comes from a jump. What does I2 wait for here?'
+    error_type: hazard-type-confused
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'I2 reads R1, which I1 writes: a RAW data hazard.'
+    - 'I1 writes R1 in cycle 5. I2 must read in cycle 5 or later, not 3: 2 stall cycles.'
+    - 'Forwarding sends the ALU result of I1 straight into EX of I2: no stall.'
+    - 'I4 reads R1 in cycle 5, when I1 writes it in the first half: no wait.'
+  why: 'A stall inserts a bubble: an empty slot that moves down the pipeline and does no work.'
+  wrong_answers:
+    - {
+        answers: { type: 'control' },
+        why_wrong: 'A control hazard comes from a jump. I2 waits for data.',
+      }
+why_it_works: 'The result of I1 exists at the end of its EX stage; only the register file gets it late.'
+real_world: 'Compilers reorder instructions to put distance between a write and its reads, so fewer stalls are needed.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L18-hazard-kinds, L18-raw-def, L18-bubble-def]

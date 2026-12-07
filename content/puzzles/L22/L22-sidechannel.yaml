@@ -1,0 +1,64 @@
+id: L22-sidechannel
+content_version: 23
+world: 7
+level: L22
+type: trace
+side_quest: true
+title: 'Module C: a cache that leaks'
+brief: >-
+  A **side channel** leaks a secret through a side effect, such as time. A victim reads
+  array[secret × 64]: one cache line. Then the attacker reads each of 8 lines and times each read.
+  A fast read means that line is in the cache.
+concepts: [cache, security]
+terms: [side channel, cache timing attack, Spectre, Meltdown]
+requires: [L21-boss]
+order: 3
+worksheet:
+  figure: |-
+    Line:    0    1    2    3    4    5    6    7
+    Cycles:  200  198  201  45   199  202  197  200
+  fields:
+    - { id: secret, label: 'The secret value', kind: number, answer: 3 }
+    - { id: fast, label: 'Is a fast read a hit or a miss?', kind: text, answer: 'hit' }
+    - {
+        id: what,
+        label: 'What does the attacker measure?',
+        kind: text,
+        answer: 'time',
+        accept: ['timing', 'access time'],
+      }
+    - {
+        id: name,
+        label: 'Name one 2018 attack that leaks data through the cache this way',
+        kind: text,
+        answer: 'Spectre',
+        accept: ['Meltdown'],
+      }
+hints:
+  - { cost: 0, text: 'Which read is much faster than the others?' }
+  - { cost: 5, text: 'Line 3 took 45 cycles: a cache hit. The victim loaded it.' }
+  - {
+      cost: 10,
+      text: 'The victim read line secret, so secret = 3. Spectre and Meltdown use this channel.',
+    }
+misconceptions:
+  - match: { field_equals: { field: fast, value: 'miss' } }
+    hint: 'A miss goes to RAM. Is that fast or slow?'
+    error_type: hit-miss-time-confused
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Line 3 reads in 45 cycles, the others in about 200: line 3 is a hit.'
+    - 'The victim touched line secret × 64 / 64 = secret, so secret = 3.'
+    - 'Spectre and Meltdown make the CPU touch such a line during speculative execution.'
+  why: 'The cache keeps a trace of what ran, even work that the CPU threw away.'
+  wrong_answers:
+    - {
+        answers: { fast: 'miss' },
+        why_wrong: 'A miss goes to RAM and is slow; a fast read is a hit.',
+      }
+why_it_works: 'Caches and speculation make CPUs fast, and both leave traces that time can measure.'
+real_world: 'After 2018, CPUs and operating systems added fixes that cost some speed to close these channels.'
+points: { pass: 10, side_quest: 10 }
+cards: [L22-sidechannel-def, L22-spectre]

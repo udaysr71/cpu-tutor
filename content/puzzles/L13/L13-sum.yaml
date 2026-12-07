@@ -1,0 +1,58 @@
+id: L13-sum
+content_version: 14
+world: 5
+level: L13
+type: program
+title: 'Loop: sum 1 to N'
+brief: >-
+  Write a program in machine code: R0 = 1 + 2 + … + N. N is at address 80. Test the counter at
+  the start of the loop, so N = 0 gives 0. Write each instruction as its bytes in hex; this is
+  **hand assembly**.
+concepts: [loops, branches]
+terms: [CMP, pseudocode, hand assembly]
+requires: [L13-fix]
+program_tests:
+  format: hex
+  cpu: references/cpu.json
+  max_cycles: 2000
+  cases:
+    - { name: 'N = 5', data: [{ at: 0x80, bytes: [5] }], expect: { R0: 15 } }
+    - { name: 'N = 1', data: [{ at: 0x80, bytes: [1] }], expect: { R0: 1 } }
+    - { name: 'N = 10', data: [{ at: 0x80, bytes: [10] }], expect: { R0: 55 } }
+    - { name: 'N = 0', data: [{ at: 0x80, bytes: [0] }], expect: { R0: 0 } }
+stars: { bytes: [24, 20, 17] }
+hints:
+  - {
+      cost: 0,
+      text: 'Write the pseudocode first: sum = 0; while counter is not 0: sum = sum + counter; counter = counter − 1.',
+    }
+  - {
+      cost: 5,
+      text: 'LDI R2, 0x80 is 98 80. LD R1, [R2] is C6. CMP R1, R2 is A6. JZ addr is B1 addr.',
+    }
+  - {
+      cost: 10,
+      text: 'Load N into R1. Loop: R2 = 0, CMP R1, R2, JZ to HALT, ADD R0, R1, R2 = 1, SUB R1, R2, JMP to the loop.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L13-sum-end-test.hex }
+    hint: 'N = 0 must give 0. Does your loop add before it tests the counter?'
+    error_type: loop-test-at-end
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L13-sum.hex
+  steps:
+    - 'R1 = N from address 80. R0 = 0.'
+    - 'Loop at 05: R2 = 0. CMP R1, R2. JZ to the HALT.'
+    - 'ADD R0, R1. R2 = 1. SUB R1, R2. JMP 05.'
+  why: 'A loop with the test at the top runs 0 times when the counter starts at 0.'
+  wrong_answers:
+    - {
+        program: programs/L13-sum-end-test.hex,
+        why_wrong: 'The test is at the end, so N = 0 runs the loop 256 times.',
+      }
+why_it_works: 'CMP subtracts without storing the result: only the flags change, so the next jump can read them.'
+real_world: 'A C "for" loop compiles to the same shape: a test, a jump out, the body and a jump back.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L13-cmp-def, L13-test-top, L13-handasm-def]

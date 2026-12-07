@@ -1,0 +1,82 @@
+id: L15-disasm
+content_version: 16
+world: 5
+level: L15
+type: trace
+title: Be the disassembler
+brief: >-
+  A **disassembler** turns bytes back into assembly. Read these bytes from address 00 and write
+  each instruction, for example "LDI R0, 5". Then give R0 at HALT.
+concepts: [assembly, isa]
+terms: [disassembler, emulator, pseudo-instruction]
+requires: [L15-symtab]
+worksheet:
+  figure: |-
+    00: 90 00 94 03 98 01 41 56
+    08: B2 06 F0
+  fields:
+    - {
+        id: i00,
+        label: 'Instruction at 00',
+        kind: text,
+        answer: 'LDI R0, 0',
+        accept: ['LDI R0, 0x00', 'LDI R0, 0x0'],
+      }
+    - {
+        id: i02,
+        label: 'Instruction at 02',
+        kind: text,
+        answer: 'LDI R1, 3',
+        accept: ['LDI R1, 0x03', 'LDI R1, 0x3'],
+      }
+    - {
+        id: i04,
+        label: 'Instruction at 04',
+        kind: text,
+        answer: 'LDI R2, 1',
+        accept: ['LDI R2, 0x01', 'LDI R2, 0x1'],
+      }
+    - { id: i06, label: 'Instruction at 06', kind: text, answer: 'ADD R0, R1' }
+    - { id: i07, label: 'Instruction at 07', kind: text, answer: 'SUB R1, R2' }
+    - {
+        id: i08,
+        label: 'Instruction at 08',
+        kind: text,
+        answer: 'JNZ 0x06',
+        accept: ['JNZ 6', 'JNZ 06'],
+      }
+    - { id: r0, label: 'R0 at HALT (decimal)', kind: number, answer: 6 }
+hints:
+  - {
+      cost: 0,
+      text: 'The first 4 bits of a byte are the opcode. Which opcodes take a second byte?',
+    }
+  - {
+      cost: 5,
+      text: '9 is LDI, 4 is ADD, 5 is SUB, B is a jump, F0 is HALT. The next 2 bits are RD and the last 2 are RS.',
+    }
+  - {
+      cost: 10,
+      text: '41 = 0100 00 01: ADD R0, R1. 56 = 0101 01 10: SUB R1, R2. The loop adds 3 + 2 + 1.',
+    }
+misconceptions:
+  - match: { field_equals: { field: i06, value: 'ADD R1, R0' } }
+    hint: 'In 41, which 2 bits name the register that is written?'
+    error_type: disasm-fields-swapped
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '90 00: LDI R0, 0. 94 03: LDI R1, 3. 98 01: LDI R2, 1.'
+    - '41: ADD R0, R1. 56: SUB R1, R2. B2 06: JNZ 0x06. F0: HALT.'
+    - 'The loop adds 3, then 2, then 1: R0 = 6.'
+  why: 'A disassembler only reverses the encoding, so it must know where each instruction starts.'
+  wrong_answers:
+    - {
+        answers: { i06: 'ADD R1, R0' },
+        why_wrong: 'Bits 3–2 are RD and bits 1–0 are RS: 41 is ADD R0, R1.',
+      }
+why_it_works: 'You were an emulator too: you ran the program in your head, one instruction at a time.'
+real_world: 'Security researchers disassemble programs to find bugs; emulators run old games on new hardware.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L15-disasm-def, L15-emulator-def, L15-decode-41]

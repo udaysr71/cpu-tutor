@@ -1,0 +1,51 @@
+id: L04-swap
+content_version: 4
+world: 2
+level: L04
+type: build
+title: Swap the nibbles
+brief: >-
+  **Endianness** is the order of the parts of a number in memory. Practise the idea on one byte:
+  put the low nibble of A in the high nibble of OUT, and the high nibble in the low nibble.
+concepts: [bit-order, endianness]
+terms: [endianness]
+requires: [L04-ones]
+allowed_parts: [NAND, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = ((A & 15) << 4) | (A >> 4)'
+hints:
+  - { cost: 0, text: 'Bits 0 to 3 are the low nibble. Bits 4 to 7 are the high nibble.' }
+  - { cost: 5, text: 'Each nibble keeps its own bit order. Bit 0 of A goes to bit 4 of OUT.' }
+  - {
+      cost: 10,
+      text: 'Connect splitter output oi to merger input i(i + 4) for i = 0 to 3, and oi to i(i − 4) for i = 4 to 7.',
+    }
+misconceptions:
+  - match:
+      {
+        formula_equals: 'OUT = (bit(A,0) << 7) | (bit(A,1) << 6) | (bit(A,2) << 5) | (bit(A,3) << 4) | (bit(A,4) << 3) | (bit(A,5) << 2) | (bit(A,6) << 1) | bit(A,7)',
+      }
+    hint: 'Set A = 0x01. The low nibble is 0001. After the swap, the high nibble must be 0001. What does OUT give?'
+    error_type: reversed-not-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L04-swap.json
+  steps:
+    - 'Connect A to an 8-bit splitter sp. Add an 8-bit merger m.'
+    - 'Connect sp.o0 to sp.o3 to m.i4 to m.i7, in order.'
+    - 'Connect sp.o4 to sp.o7 to m.i0 to m.i3, in order. Connect m to OUT.'
+  why: 'Each nibble moves as one block. Its bits keep their order inside the block.'
+  wrong_answers:
+    - {
+        circuit: wrong/L04-swap-reversed.json,
+        why_wrong: 'This reverses all 8 bits. A swap moves each nibble but keeps its bit order.',
+      }
+why_it_works: 'Wires cost no gates. A swap only changes which wire goes where.'
+real_world: 'x86 CPUs store the low byte of a word first (little-endian). Network data puts the high byte first (big-endian).'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L04-endian-def]

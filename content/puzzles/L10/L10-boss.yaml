@@ -1,0 +1,172 @@
+id: L10-boss
+content_version: 11
+world: 3
+level: L10
+type: boss
+title: 'L10 boss: memory'
+brief: >-
+  Build a 16-byte RAM from your 4-byte blocks, then the address decoder of a **memory map**.
+  Then answer five questions. Pass four of the five to finish World 3.
+concepts: [memory, decoder, memory-map]
+terms:
+  [
+    address bus,
+    data bus,
+    address space,
+    memory map,
+    ROM,
+    SRAM,
+    DRAM,
+    von Neumann architecture,
+    Harvard architecture,
+    latency,
+  ]
+requires: [L10-regfile]
+hints:
+  - {
+      cost: 0,
+      text: 'Split the address: some bits pick a block, the other bits pick a byte in the block.',
+    }
+  - {
+      cost: 5,
+      text: 'The high address bits go to a decoder for writing, and to a bus for reading.',
+    }
+  - {
+      cost: 10,
+      text: 'A memory map is a decoder on the high address bits: each range gives one select line.',
+    }
+sections:
+  - id: ram16
+    title: 16-byte RAM
+    brief: >-
+      ADDR is 4 bits: 16 bytes. Use four RAM4 chips. ADDR bits 3 and 2 pick the block; bits 1 and
+      0 pick the byte in it.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, DEC2, REG8, BUS4, RAM4]
+    pins:
+      inputs:
+        - { name: ADDR, width: 4 }
+        - { name: DIN, width: 8 }
+        - { name: WE, width: 1 }
+        - { name: CLK, width: 1 }
+      outputs: [{ name: DOUT, width: 8 }]
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { ADDR: 0, DIN: 1, WE: 1 }, expected: { DOUT: 1 } }
+        - { inputs: { ADDR: 5, DIN: 2, WE: 1 }, expected: { DOUT: 2 } }
+        - { inputs: { ADDR: 10, DIN: 3, WE: 1 }, expected: { DOUT: 3 } }
+        - { inputs: { ADDR: 15, DIN: 4, WE: 1 }, expected: { DOUT: 4 } }
+        - { inputs: { ADDR: 0, DIN: 0, WE: 0 }, expected: { DOUT: 1 } }
+        - { inputs: { ADDR: 5, DIN: 0, WE: 0 }, expected: { DOUT: 2 } }
+        - { inputs: { ADDR: 10, DIN: 0, WE: 0 }, expected: { DOUT: 3 } }
+        - { inputs: { ADDR: 15, DIN: 0, WE: 0 }, expected: { DOUT: 4 } }
+        - { inputs: { ADDR: 4, DIN: 9, WE: 1 }, expected: { DOUT: 9 } }
+        - { inputs: { ADDR: 0, DIN: 0, WE: 0 }, expected: { DOUT: 1 } }
+        - { inputs: { ADDR: 4, DIN: 0, WE: 0 }, expected: { DOUT: 9 } }
+    hints:
+      - {
+          cost: 0,
+          text: 'Split ADDR. Merge bits 1–0 into the block address and bits 3–2 into the block number.',
+        }
+      - {
+          cost: 5,
+          text: 'A DEC2 with EN = WE gives the WE of each block. A BUS4 picks the DOUT of the block.',
+        }
+      - {
+          cost: 10,
+          text: 'd.A1 = ADDR bit 3, d.A0 = ADDR bit 2. mi.WE from d.Yi. b.SEL from bits 3–2.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L10-ram16-all.json }
+        hint: 'Write 9 at address 4, then read address 0. It must still be 1. Which blocks get WE?'
+        error_type: write-all-blocks
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L10-boss--ram16.json
+      steps:
+        - 'Split ADDR into s. Merge s.o0, s.o1 into ml and s.o2, s.o3 into mh.'
+        - 'Add four RAM4 chips: ADDR from ml, DIN and CLK to all. A DEC2 d (EN = WE, A1 = s.o3, A0 = s.o2) drives mi.WE.'
+        - 'A BUS4 b: A to D from m0.DOUT to m3.DOUT, SEL from mh. Connect b.BUS to DOUT.'
+      why: 'Big memories are blocks of small ones. The high address bits pick the block, the low bits the word in it.'
+      wrong_answers:
+        - {
+            circuit: wrong/L10-ram16-all.json,
+            why_wrong: 'WE goes to all four blocks, so a write lands at the same place in every block.',
+          }
+  - id: map
+    title: Memory map
+    brief: >-
+      The CPU has an 8-bit **address bus**: 256 addresses. The memory map: 0x00–0x7F program ROM,
+      0x80–0xEF data RAM, 0xF0–0xFF I/O. Give one select line for each.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, NOR, XOR, MUX, DEC2]
+    pins:
+      inputs: [{ name: ADDR, width: 8 }]
+      outputs: [{ name: ROM, width: 1 }, { name: RAM, width: 1 }, { name: IO, width: 1 }]
+    tests:
+      mode: exhaustive
+      formula: 'ROM = ADDR < 128; RAM = (ADDR >= 128) & (ADDR < 240); IO = ADDR >= 240'
+    hints:
+      - { cost: 0, text: 'Write the ranges in binary. Which top bits are the same in each range?' }
+      - { cost: 5, text: 'ROM: bit 7 = 0. I/O: bits 7, 6, 5 and 4 all 1. RAM: everything else.' }
+      - { cost: 10, text: 'ROM = NOT a7. IO = a7 AND a6 AND a5 AND a4. RAM = a7 AND NOT IO.' }
+    misconceptions:
+      - match:
+          {
+            formula_equals: 'ROM = ADDR < 128; RAM = (ADDR >= 128) & (ADDR < 224); IO = ADDR >= 224',
+          }
+        hint: 'Address 0xE0 is 1110 0000. It is RAM. How many top bits must be 1 for I/O?'
+        error_type: map-range-wide
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L10-boss--map.json
+      steps:
+        - 'Split ADDR. ROM = NOT bit 7.'
+        - 'IO = bit 7 AND bit 6 AND bit 5 AND bit 4 (three AND chips).'
+        - 'RAM = bit 7 AND NOT IO.'
+      why: 'Each range of a memory map starts and ends on a power of two, so a few top bits decide it.'
+      wrong_answers:
+        - {
+            circuit: wrong/L10-map-wide-io.json,
+            why_wrong: 'IO checks only bits 7, 6 and 5, so 0xE0–0xEF are I/O, not RAM.',
+          }
+mastery_check:
+  - id: q1
+    question: 'An address bus has 16 bits. How many addresses can it reach?'
+    choices: ['16', '256', '65,536', '1,048,576']
+    answer: 2
+    concept: memory-map
+  - id: q2
+    question: 'What is the difference between von Neumann and Harvard architecture?'
+    choices:
+      - 'Von Neumann keeps programs and data in one memory; Harvard has separate memories for them.'
+      - 'Harvard has no RAM.'
+      - 'Von Neumann has no registers.'
+      - 'Harvard uses only ROM.'
+    answer: 0
+    concept: memory
+  - id: q3
+    question: 'Why is DRAM used for main memory and SRAM for caches?'
+    choices:
+      - 'DRAM is smaller and cheaper per bit; SRAM is faster.'
+      - 'SRAM keeps its data with the power off.'
+      - 'DRAM is faster.'
+      - 'SRAM cannot be written.'
+    answer: 0
+    concept: memory
+  - id: q4
+    question: 'What does ROM hold in a small computer?'
+    choices: ['The stack', 'The program, which does not change', 'The registers', 'The I/O values']
+    answer: 1
+    concept: memory
+  - id: q5
+    question: 'A RAM read takes 3 clock cycles. What is that delay called?'
+    choices: ['Bandwidth', 'Latency', 'Address space', 'Write enable']
+    answer: 1
+    concept: memory
+why_it_works: 'Decoders and MUX trees scale: each extra address bit doubles the memory with one more level.'
+real_world: 'A microcontroller datasheet starts with its memory map: flash, RAM and peripherals at fixed address ranges.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L10-map-def, L10-vn-harvard, L10-sram-dram, L10-latency-def]

@@ -1,0 +1,10 @@
+# Renamed ids (CLAUDE.md: "Renames need a migration entry").
+# When a content version renames a puzzle or a card, add one entry with that content version
+# and the old → new ids. The game then reads old ids in a save as the new ones; the stored log
+# and its ledger hashes do not change. The content check rejects a rename from an id that is
+# still in use, or to an id that does not exist. Example:
+#
+#   - content_version: 3
+#     puzzles: { L01-nand-not: L01-not }
+#     cards: { L01-nand-not-1: L01-not-1 }
+migrations: []

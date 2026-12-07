@@ -1,0 +1,55 @@
+id: L22-float
+content_version: 23
+world: 7
+level: L22
+type: trace
+side_quest: true
+title: 'Module B: add two floats by hand'
+brief: >-
+  A toy 8-bit float: 1 sign bit, 3 exponent bits with an **exponent bias** of 3, and 4 mantissa
+  bits after a hidden 1. Value = 1.mmmm (binary) × 2^(e − 3). To add, align the smaller number,
+  add the mantissas, then **normalize**.
+concepts: [numbers]
+terms: [exponent bias, normalize]
+requires: [L21-boss]
+order: 2
+worksheet:
+  figure: |-
+    A = 0 100 1000   (sign, exponent, mantissa) = 0x48
+    B = 0 010 0000                              = 0x20
+  fields:
+    - { id: a, label: 'Value of A (decimal)', kind: number, answer: 3 }
+    - { id: b, label: 'Value of B (decimal)', kind: number, answer: 0.5 }
+    - {
+        id: shift,
+        label: "Places to shift B's mantissa right to align it",
+        kind: number,
+        answer: 2,
+      }
+    - { id: sum, label: 'A + B as a toy float (hex)', kind: number, base: 16, answer: 0x4C }
+    - { id: value, label: 'Value of A + B (decimal)', kind: number, answer: 3.5 }
+hints:
+  - { cost: 0, text: 'A: e = 100 = 4, so 2^(4 − 3) = 2. The mantissa 1.1000 is 1.5.' }
+  - { cost: 5, text: 'B: e = 2, so 2^−1; 1.0000 × 0.5 = 0.5. The exponents differ by 2.' }
+  - { cost: 10, text: '1.1000 + 0.0100 = 1.1100, exponent 4: 0 100 1100.' }
+misconceptions:
+  - match: { field_equals: { field: sum, value: '68' } }
+    hint: '0x48 + 0x20 = 0x68 adds the bytes as integers. What are the fields of a float?'
+    error_type: float-added-as-integers
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'A = 1.1000 × 2^1 = 3. B = 1.0000 × 2^−1 = 0.5.'
+    - 'Align: B = 0.0100 × 2^1 (shift right by 2). Add: 1.1000 + 0.0100 = 1.1100 × 2^1.'
+    - 'It is normal already: 0 100 1100 = 0x4C = 3.5.'
+  why: 'Floats add like numbers in scientific notation: same exponent first, then add the digits.'
+  wrong_answers:
+    - {
+        answers: { sum: '68' },
+        why_wrong: '0x68 adds the two bytes as integers; a float adds its mantissas after aligning the exponents.',
+      }
+why_it_works: 'Alignment is a right shift and normalization a left shift: your shifters and adder can build an FPU.'
+real_world: 'A floating-point unit does these steps in hardware in a few cycles, with rules for rounding and for infinity.'
+points: { pass: 10, side_quest: 10 }
+cards: [L22-float-steps, L22-bias]

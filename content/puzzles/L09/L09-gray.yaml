@@ -1,0 +1,62 @@
+id: L09-gray
+content_version: 10
+world: 3
+level: L09
+type: build
+title: Gray code counter
+brief: >-
+  A **finite state machine** (FSM) is a state register plus **next-state logic**. This one has 4
+  states. Its **state table**: 00 → 01 → 11 → 10 → 00, one **transition** per clock edge. RST = 1
+  goes to the **reset state** 00. The outputs S1 and S0 are the state.
+concepts: [fsm, state, flip-flop]
+terms: [finite state machine (FSM), state table, transition, next-state logic, reset state]
+requires: [L08-boss]
+allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
+pins:
+  inputs: [{ name: RST, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: S1, width: 1 }, { name: S0, width: 1 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { RST: 1 }, expected: { S1: 0, S0: 0 } }
+    - { inputs: { RST: 0 }, expected: { S1: 0, S0: 1 } }
+    - { inputs: { RST: 0 }, expected: { S1: 1, S0: 1 } }
+    - { inputs: { RST: 0 }, expected: { S1: 1, S0: 0 } }
+    - { inputs: { RST: 0 }, expected: { S1: 0, S0: 0 } }
+    - { inputs: { RST: 0 }, expected: { S1: 0, S0: 1 } }
+    - { inputs: { RST: 1 }, expected: { S1: 0, S0: 0 } }
+stars: { gates: [32, 30, 28] }
+hints:
+  - {
+      cost: 0,
+      text: 'Write a table: the state now, and the next state. Find a rule for each next bit.',
+    }
+  - {
+      cost: 5,
+      text: 'Look at the table: the next S1 is the old S0, and the next S0 is NOT the old S1.',
+    }
+  - { cost: 10, text: 'f0.D = NOR(RST, S1). f1.D = (NOT RST) AND S0. Both DFFs on CLK.' }
+misconceptions:
+  - match: { circuit_equals: wrong/L09-gray-binary.json }
+    hint: 'After 01 comes 11, not 10. In a Gray code, only one bit changes at each step.'
+    error_type: gray-is-binary
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L09-gray.json
+  steps:
+    - 'Add two DFF chips: f0 for S0 and f1 for S1. Connect CLK to both.'
+    - 'S0 next = NOR(RST, S1). Connect a NOR chip to f0.D.'
+    - 'S1 next = (NOT RST) AND S0. Connect it to f1.D. Connect f0.Q to S0 and f1.Q to S1.'
+  why: 'Next-state logic is a combinational circuit from the state table. The register applies it once per edge.'
+  gate_count_note: '18 NANDs for the flip-flops, 10 for the logic.'
+  wrong_answers:
+    - {
+        circuit: wrong/L09-gray-binary.json,
+        why_wrong: 'This counts in binary: 00, 01, 10, 11. Two bits change from 01 to 10.',
+      }
+why_it_works: 'Any state table becomes a circuit: flip-flops hold the state, logic computes the next state from it.'
+real_world: 'Gray counters pass counts safely between clock domains, because only one bit changes at a time.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L09-fsm-def, L09-table-def, L09-gray-why]

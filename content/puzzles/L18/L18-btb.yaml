@@ -1,0 +1,83 @@
+id: L18-btb
+content_version: 30
+world: 6
+level: L18
+type: trace
+side_quest: true
+title: Where does the branch go?
+brief: >-
+  A predictor guesses if a branch is taken, but fetch also needs its target at once. A **branch
+  target buffer** (BTB) is a small cache of branch addresses and their targets. Trace the fetch unit
+  below.
+concepts: [pipeline, branch-prediction]
+terms: [branch target buffer]
+requires: [L18-boss]
+worksheet:
+  figure: |-
+    BTB: 4 entries. The index is bits 1–0 of the fetch address.
+      index   branch address   target
+      0       0x24             0x10
+      1       0x31             0x48
+      2       (empty)
+      3       0x17             0x40
+
+    On a hit that the predictor calls taken, the next fetch is the target.
+    On a miss, the next fetch is the next instruction: here, address + 2.
+    A branch is decided in EX, stage 3 of the pipeline.
+  fields:
+    - {
+        id: hit,
+        label: 'Fetch 0x31, predicted taken. Next fetch address',
+        kind: number,
+        base: 16,
+        answer: 72,
+      }
+    - { id: alias, label: 'Fetch 0x35. Hit or miss?', kind: text, answer: 'miss' }
+    - {
+        id: miss,
+        label: 'Fetch 0x26, a taken branch to 0x50 that is not in the BTB. Next fetch address',
+        kind: number,
+        base: 16,
+        answer: 40,
+      }
+    - {
+        id: lost,
+        label: 'Wrong instructions fetched for the branch at 0x26',
+        kind: number,
+        answer: 2,
+      }
+    - {
+        id: fill,
+        label: 'Index of the entry that the branch at 0x26 fills',
+        kind: number,
+        answer: 2,
+      }
+hints:
+  - { cost: 0, text: 'Find the index from the low 2 bits, then compare the whole branch address.' }
+  - { cost: 5, text: '0x35 = 0011 0101: index 1. Entry 1 holds the branch at 0x31, not 0x35.' }
+  - {
+      cost: 10,
+      text: 'A miss fetches 0x28, then 0x2A. In cycle 3 EX finds the branch taken, so both are wrong.',
+    }
+misconceptions:
+  - match: { field_equals: { field: alias, value: 'hit' } }
+    hint: 'Index 1 holds the branch at 0x31. Is 0x35 the same address?'
+    error_type: btb-tag-ignored
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '0x31 is in entry 1, and the guess is taken: the next fetch is 0x48.'
+    - '0x35 has index 1, but entry 1 holds 0x31. The stored address does not match: a miss.'
+    - '0x26 misses, so fetch goes on to 0x28 and 0x2A. EX finds the branch taken: 2 wrong instructions.'
+    - '0x26 = 0010 0110: index 2. The empty entry 2 now takes 0x26 → 0x50.'
+  why: 'A BTB is a cache: the index finds the entry, and the stored address says whose entry it is.'
+  wrong_answers:
+    - {
+        answers: { alias: 'hit' },
+        why_wrong: 'Entry 1 holds the branch at 0x31. 0x35 only shares its index, so it misses.',
+      }
+why_it_works: 'With the target known in the fetch stage, a taken branch costs no bubble when the guess is right.'
+real_world: 'Modern cores keep several levels of BTB, with thousands of entries, and a return stack for the targets of RET.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L18-btb-def, L18-btb-why]

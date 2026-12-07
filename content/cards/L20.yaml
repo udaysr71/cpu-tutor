@@ -1,0 +1,97 @@
+level: L20
+cards:
+  - id: L20-superscalar-def
+    type: definition
+    front: 'What is a superscalar core?'
+    back: 'A core that can start more than one instruction in each clock cycle.'
+    tags: [parallelism]
+  - id: L20-ilp-def
+    type: definition
+    front: 'What is ILP?'
+    back: 'Instruction-level parallelism: instructions of one thread that can run at the same time.'
+    tags: [parallelism]
+  - id: L20-ooo-def
+    type: definition
+    front: 'What is out-of-order execution?'
+    back: 'Running each instruction when its inputs are ready, not in program order.'
+    tags: [parallelism]
+  - id: L20-rename-def
+    type: definition
+    front: 'What does register renaming do?'
+    back: 'It gives each new value its own physical register, so WAR and WAW dependencies go away.'
+    tags: [parallelism]
+  - id: L20-false-deps
+    type: compare
+    front: 'RAW, WAR and WAW: which is a true dependency?'
+    back: 'Only RAW: the data really flows. WAR and WAW only reuse a register name.'
+    tags: [parallelism]
+  - id: L20-rob-def
+    type: definition
+    front: 'What does a reorder buffer do?'
+    back: 'It keeps results in program order, so out-of-order work still looks in order to the program.'
+    tags: [parallelism]
+  - id: L20-smt-def
+    type: definition
+    front: 'What is SMT?'
+    back: 'Simultaneous multithreading: one core runs 2 or more hardware threads at the same time.'
+    tags: [parallelism]
+  - id: L20-logical-def
+    type: predict
+    front: 'A CPU has 4 cores with SMT (2 threads each). How many logical processors?'
+    back: '8.'
+    tags: [parallelism]
+  - id: L20-modes
+    type: compare
+    front: 'User mode or kernel mode: which can change the page tables?'
+    back: 'Kernel mode. Programs run in user mode and must ask the kernel (a system call).'
+    tags: [parallelism]
+  - id: L20-context-switch
+    type: definition
+    front: 'What is a context switch?'
+    back: "The operating system saves one thread's registers and loads another's, so a core can run a different thread."
+    tags: [parallelism]
+  - id: L20-slots
+    type: why
+    front: 'Why does SMT raise the number of used issue slots?'
+    back: 'When one thread waits, the other thread can use the slots.'
+    tags: [parallelism]
+  - id: L20-spec-bw
+    type: predict
+    front: 'DDR5-4800, 2 channels of 8 bytes. Peak bandwidth?'
+    back: '2 × 8 B × 4,800 M/s = 76.8 GB/s.'
+    tags: [parallelism, memory]
+  - id: L20-spec
+    type: predict
+    front: '80 ns of RAM latency at 3 GHz is how many cycles?'
+    back: '240 cycles.'
+    tags: [parallelism, memory]
+  - id: L20-simd-def
+    type: definition
+    front: 'What is SIMD?'
+    back: 'Single instruction, multiple data: one instruction works on a vector of values.'
+    tags: [parallelism]
+  - id: L20-cores-vs-threads
+    type: why
+    front: 'Why is 8 cores / 16 threads slower than 16 cores?'
+    back: 'The two threads of a core share its execution units and caches, so they compete.'
+    tags: [parallelism]
+  - id: L20-disambig-def
+    type: definition
+    front: 'What is memory disambiguation?'
+    back: 'Finding out whether a load and an older store use the same address.'
+    tags: [out-of-order]
+  - id: L20-forward-why
+    type: why
+    front: 'Why can a load get its value from the store queue?'
+    back: 'The newest older store to its address may not be in the cache yet. The store queue forwards its value.'
+    tags: [out-of-order]
+  - id: L20-retire-def
+    type: definition
+    front: 'What does it mean that an instruction retires?'
+    back: 'Its result becomes final, in program order, after every older instruction has retired.'
+    tags: [out-of-order]
+  - id: L20-precise-why
+    type: why
+    front: 'How does in-order retirement give precise exceptions?'
+    back: 'Nothing after the faulting instruction has retired, so the core can throw that work away and the state is exact.'
+    tags: [out-of-order]

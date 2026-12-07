@@ -1,0 +1,162 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "SIGN",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "NEG",
+      "width": 1
+    },
+    {
+      "name": "ZERO",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "sp",
+      "type": "SPLIT",
+      "width": 4
+    },
+    {
+      "id": "n0",
+      "type": "NAND"
+    },
+    {
+      "id": "n1",
+      "type": "NAND"
+    },
+    {
+      "id": "n2",
+      "type": "NAND"
+    },
+    {
+      "id": "n3",
+      "type": "NAND"
+    },
+    {
+      "id": "t1",
+      "type": "NAND"
+    },
+    {
+      "id": "a1",
+      "type": "NAND"
+    },
+    {
+      "id": "t2",
+      "type": "NAND"
+    },
+    {
+      "id": "a2",
+      "type": "NAND"
+    },
+    {
+      "id": "t3",
+      "type": "NAND"
+    },
+    {
+      "id": "z",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sp.in"
+    },
+    {
+      "from": "sp.o0",
+      "to": "n0.a"
+    },
+    {
+      "from": "sp.o0",
+      "to": "n0.b"
+    },
+    {
+      "from": "sp.o1",
+      "to": "n1.a"
+    },
+    {
+      "from": "sp.o1",
+      "to": "n1.b"
+    },
+    {
+      "from": "sp.o2",
+      "to": "n2.a"
+    },
+    {
+      "from": "sp.o2",
+      "to": "n2.b"
+    },
+    {
+      "from": "sp.o3",
+      "to": "n3.a"
+    },
+    {
+      "from": "sp.o3",
+      "to": "n3.b"
+    },
+    {
+      "from": "n0.out",
+      "to": "t1.a"
+    },
+    {
+      "from": "n1.out",
+      "to": "t1.b"
+    },
+    {
+      "from": "t1.out",
+      "to": "a1.a"
+    },
+    {
+      "from": "t1.out",
+      "to": "a1.b"
+    },
+    {
+      "from": "n2.out",
+      "to": "t2.a"
+    },
+    {
+      "from": "n3.out",
+      "to": "t2.b"
+    },
+    {
+      "from": "t2.out",
+      "to": "a2.a"
+    },
+    {
+      "from": "t2.out",
+      "to": "a2.b"
+    },
+    {
+      "from": "a1.out",
+      "to": "t3.a"
+    },
+    {
+      "from": "a2.out",
+      "to": "t3.b"
+    },
+    {
+      "from": "t3.out",
+      "to": "z.a"
+    },
+    {
+      "from": "t3.out",
+      "to": "z.b"
+    },
+    {
+      "from": "z.out",
+      "to": "ZERO"
+    },
+    {
+      "from": "sp.o3",
+      "to": "NEG"
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "DUAL-no-we",
+  "inputs": [
+    {
+      "name": "RD1",
+      "width": 2
+    },
+    {
+      "name": "WE1",
+      "width": 1
+    },
+    {
+      "name": "RS2",
+      "width": 2
+    },
+    {
+      "name": "RT2",
+      "width": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "DUAL",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "d",
+      "type": "SPLIT",
+      "width": 2
+    },
+    {
+      "id": "s",
+      "type": "SPLIT",
+      "width": 2
+    },
+    {
+      "id": "t",
+      "type": "SPLIT",
+      "width": 2
+    },
+    {
+      "id": "a0",
+      "type": "CHIP",
+      "chip": "XNOR"
+    },
+    {
+      "id": "a1",
+      "type": "CHIP",
+      "chip": "XNOR"
+    },
+    {
+      "id": "b0",
+      "type": "CHIP",
+      "chip": "XNOR"
+    },
+    {
+      "id": "b1",
+      "type": "CHIP",
+      "chip": "XNOR"
+    },
+    {
+      "id": "ea",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "eb",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "o",
+      "type": "CHIP",
+      "chip": "OR"
+    },
+    {
+      "id": "w",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "n",
+      "type": "CHIP",
+      "chip": "NOT"
+    },
+    {
+      "id": "k0",
+      "type": "CONST",
+      "value": 0
+    },
+    {
+      "id": "k1",
+      "type": "CONST",
+      "value": 1
+    }
+  ],
+  "wires": [
+    {
+      "from": "RD1",
+      "to": "d.in"
+    },
+    {
+      "from": "RS2",
+      "to": "s.in"
+    },
+    {
+      "from": "RT2",
+      "to": "t.in"
+    },
+    {
+      "from": "d.o0",
+      "to": "a0.A"
+    },
+    {
+      "from": "s.o0",
+      "to": "a0.B"
+    },
+    {
+      "from": "d.o1",
+      "to": "a1.A"
+    },
+    {
+      "from": "s.o1",
+      "to": "a1.B"
+    },
+    {
+      "from": "d.o0",
+      "to": "b0.A"
+    },
+    {
+      "from": "t.o0",
+      "to": "b0.B"
+    },
+    {
+      "from": "d.o1",
+      "to": "b1.A"
+    },
+    {
+      "from": "t.o1",
+      "to": "b1.B"
+    },
+    {
+      "from": "a0.OUT",
+      "to": "ea.A"
+    },
+    {
+      "from": "a1.OUT",
+      "to": "ea.B"
+    },
+    {
+      "from": "b0.OUT",
+      "to": "eb.A"
+    },
+    {
+      "from": "b1.OUT",
+      "to": "eb.B"
+    },
+    {
+      "from": "ea.OUT",
+      "to": "o.A"
+    },
+    {
+      "from": "eb.OUT",
+      "to": "o.B"
+    },
+    {
+      "from": "o.OUT",
+      "to": "w.A"
+    },
+    {
+      "from": "k1.out",
+      "to": "w.B"
+    },
+    {
+      "from": "w.OUT",
+      "to": "n.A"
+    },
+    {
+      "from": "n.OUT",
+      "to": "DUAL"
+    }
+  ],
+  "chips": {
+    "AND": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        },
+        {
+          "id": "inv",
+          "type": "CHIP",
+          "chip": "NOT"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "B",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "inv.A"
+        },
+        {
+          "from": "inv.OUT",
+          "to": "OUT"
+        }
+      ]
+    },
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "OR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "na",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "nb",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "na.A"
+        },
+        {
+          "from": "B",
+          "to": "nb.A"
+        },
+        {
+          "from": "na.OUT",
+          "to": "n.a"
+        },
+        {
+          "from": "nb.OUT",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "XNOR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "x",
+          "type": "CHIP",
+          "chip": "XOR"
+        },
+        {
+          "id": "inv",
+          "type": "CHIP",
+          "chip": "NOT"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "x.A"
+        },
+        {
+          "from": "B",
+          "to": "x.B"
+        },
+        {
+          "from": "x.OUT",
+          "to": "inv.A"
+        },
+        {
+          "from": "inv.OUT",
+          "to": "OUT"
+        }
+      ]
+    },
+    "XOR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n1",
+          "type": "NAND"
+        },
+        {
+          "id": "n2",
+          "type": "NAND"
+        },
+        {
+          "id": "n3",
+          "type": "NAND"
+        },
+        {
+          "id": "n4",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n1.a"
+        },
+        {
+          "from": "B",
+          "to": "n1.b"
+        },
+        {
+          "from": "A",
+          "to": "n2.a"
+        },
+        {
+          "from": "n1.out",
+          "to": "n2.b"
+        },
+        {
+          "from": "n1.out",
+          "to": "n3.a"
+        },
+        {
+          "from": "B",
+          "to": "n3.b"
+        },
+        {
+          "from": "n2.out",
+          "to": "n4.a"
+        },
+        {
+          "from": "n3.out",
+          "to": "n4.b"
+        },
+        {
+          "from": "n4.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

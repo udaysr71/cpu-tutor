@@ -1,0 +1,55 @@
+id: L00-switches
+content_version: 24
+world: 1
+level: L00
+type: trace
+title: Light a lamp with two switches
+brief: >-
+  A computer is made of switches. Each wire carries a **signal** that is on (1) or off (0): one
+  **bit**. Two switches A and B light a lamp. In series, the current must pass both. In parallel,
+  either one is enough. Fill the **truth table**: lamp = 1 when it lights.
+concepts: [signals]
+terms: [signal, bit, truth table]
+worksheet:
+  diagram:
+    file: diagrams/l00-switches.svg
+    alt: 'Two circuits. Series: battery, switch A, switch B and the lamp in one loop. Parallel: the wire splits into switch A and switch B, joins again, then goes to the lamp.'
+  figure: |2-
+    A  B    series   parallel
+    0  0      ?         ?
+    0  1      ?         ?
+    1  0      ?         ?
+    1  1      ?         ?
+  fields:
+    - { id: s00, label: 'Series, A = 0, B = 0', kind: number, answer: 0 }
+    - { id: s01, label: 'Series, A = 0, B = 1', kind: number, answer: 0 }
+    - { id: s10, label: 'Series, A = 1, B = 0', kind: number, answer: 0 }
+    - { id: s11, label: 'Series, A = 1, B = 1', kind: number, answer: 1 }
+    - { id: p00, label: 'Parallel, A = 0, B = 0', kind: number, answer: 0 }
+    - { id: p01, label: 'Parallel, A = 0, B = 1', kind: number, answer: 1 }
+    - { id: p10, label: 'Parallel, A = 1, B = 0', kind: number, answer: 1 }
+    - { id: p11, label: 'Parallel, A = 1, B = 1', kind: number, answer: 1 }
+hints:
+  - {
+      cost: 0,
+      text: 'A closed switch (1) lets the current pass. Follow the wire from the battery to the lamp.',
+    }
+  - { cost: 0, text: 'In series, one open switch stops the current.' }
+  - { cost: 0, text: 'Series lights only for 1 1. Parallel stays dark only for 0 0.' }
+misconceptions:
+  - match: { field_equals: { field: s01, value: 1 } }
+    hint: 'A is open. Can the current pass A to reach B?'
+    error_type: series-as-parallel
+solution:
+  cost: 0
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Series: 0, 0, 0, 1. The lamp needs A and B.'
+    - 'Parallel: 0, 1, 1, 1. The lamp needs A or B.'
+  why: 'Series switches make AND, and parallel switches make OR: the first two gates, from plain switches.'
+  wrong_answers:
+    - { answers: { s01: 1 }, why_wrong: 'With A open, no current reaches B in series.' }
+why_it_works: 'A truth table lists every input once, so it describes the circuit completely.'
+real_world: 'A car alarm lights a lamp when the door OR the boot is open: two switches in parallel.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L00-bit-def, L00-series-parallel]

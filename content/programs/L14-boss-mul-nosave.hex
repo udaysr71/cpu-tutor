@@ -1,0 +1,28 @@
+; The caller does not save R0.
+@00
+90 80   ; 00  LDI R0, 0x80
+C4      ; 02  LD R1, [R0]
+90 81   ; 03  LDI R0, 0x81
+C8      ; 05  LD R2, [R0]
+E2 16   ; 06  CALL 0x16
+83      ; 08  MOV R0, R3
+90 82   ; 09  LDI R0, 0x82
+C4      ; 0B  LD R1, [R0]
+90 83   ; 0C  LDI R0, 0x83
+C8      ; 0E  LD R2, [R0]
+E2 16   ; 0F  CALL 0x16
+43      ; 11  ADD R0, R3
+94 90   ; 12  LDI R1, 0x90
+D4      ; 14  ST [R1], R0
+F0      ; 15  HALT
+E0      ; 16  mul: PUSH R0
+9C 00   ; 17  LDI R3, 0x00
+90 00   ; 19  mloop: LDI R0, 0x00
+A8      ; 1B  CMP R2, R0
+B1 24   ; 1C  JZ 0x24
+4D      ; 1E  ADD R3, R1
+90 01   ; 1F  LDI R0, 0x01
+58      ; 21  SUB R2, R0
+B0 19   ; 22  JMP 0x19
+E1      ; 24  mdone: POP R0
+E3      ; 25  RET

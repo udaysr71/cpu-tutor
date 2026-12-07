@@ -1,0 +1,67 @@
+id: L15-symtab
+content_version: 16
+world: 5
+level: L15
+type: trace
+title: Be the assembler
+brief: >-
+  A **two-pass assembler** reads the program two times. Pass 1 gives each label its address and
+  puts it in the **symbol table**. Pass 2 writes the bytes. Do pass 1 and part of pass 2 by hand.
+  LDI, the jumps and CALL take 2 bytes; the others take 1. ".org" is a **directive**: it moves to
+  an address.
+concepts: [assembly]
+terms: [symbol table, two-pass assembler, directive, object code]
+requires: [L15-bits]
+worksheet:
+  figure: |2-
+            LDI R0, 0
+            LDI R1, 5
+    start:  ADD R0, R1
+            LDI R2, 1
+            SUB R1, R2
+            JNZ start
+            CALL show
+            HALT
+    show:   LDI R3, 0xF2
+            ST [R3], R0
+            RET
+            .org 0x80
+    table:  .byte 1, 2, 3
+  fields:
+    - { id: start, label: 'Address of the label start', kind: number, base: 16, answer: 0x04 }
+    - { id: show, label: 'Address of the label show', kind: number, base: 16, answer: 0x0D }
+    - { id: table, label: 'Address of the label table', kind: number, base: 16, answer: 0x80 }
+    - { id: jnz, label: 'Bytes of JNZ start (hex)', kind: text, answer: 'B2 04', accept: ['B204'] }
+    - { id: call, label: 'Bytes of CALL show (hex)', kind: text, answer: 'E2 0D', accept: ['E20D'] }
+    - { id: size, label: 'Bytes of code before .org (decimal)', kind: number, answer: 17 }
+hints:
+  - {
+      cost: 0,
+      text: 'Write the address of each line next to it. Start at 00 and add the size of each line.',
+    }
+  - {
+      cost: 5,
+      text: 'The two LDI lines take 4 bytes, so start is at 04. ADD is 1 byte, LDI 2, SUB 1, JNZ 2, CALL 2, HALT 1.',
+    }
+  - { cost: 10, text: 'JNZ is B2 and its second byte is the address of start. CALL is E2.' }
+misconceptions:
+  - match: { field_equals: { field: start, value: '02' } }
+    hint: 'start is the third instruction, but not at address 02. Do addresses count instructions or bytes?'
+    error_type: counted-instructions
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Pass 1: 00 LDI, 02 LDI, 04 start: ADD, 05 LDI, 07 SUB, 08 JNZ, 0A CALL, 0C HALT, 0D show: LDI, 0F ST, 10 RET. The code is 17 bytes.'
+    - '.org 0x80 moves to 80, so table = 80.'
+    - 'Pass 2: JNZ start = B2 04. CALL show = E2 0D.'
+  why: 'Pass 1 is needed because a jump can name a label that comes later in the program.'
+  wrong_answers:
+    - {
+        answers: { start: '02', show: '07' },
+        why_wrong: 'These count instructions. Addresses count bytes.',
+      }
+why_it_works: 'The symbol table is a list of names and addresses. Pass 2 only looks them up.'
+real_world: 'Every assembler and linker keeps a symbol table. A debugger reads it to show names in place of addresses.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L15-twopass, L15-symtab-def, L15-directive-def]

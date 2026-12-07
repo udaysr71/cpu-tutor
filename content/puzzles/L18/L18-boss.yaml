@@ -1,0 +1,131 @@
+id: L18-boss
+content_version: 19
+world: 6
+level: L18
+type: boss
+title: 'L18 boss: a pipeline diagram'
+brief: >-
+  Fill a pipeline diagram for 5 instructions with a load-use hazard, forwarding and a wrong branch
+  guess. Then answer five questions. Pass four of the five.
+concepts: [pipeline]
+terms: [throughput, structural hazard, stall]
+requires: [L18-predict]
+hints:
+  - { cost: 0, text: 'Draw the grid: one row per instruction, one column per cycle.' }
+  - {
+      cost: 5,
+      text: 'A stall holds the instructions in IF and ID for one cycle; a bubble goes on into EX.',
+    }
+  - {
+      cost: 10,
+      text: 'A wrong guess flushes the instructions fetched after the branch, until the branch leaves EX.',
+    }
+sections:
+  - id: diagram
+    title: Hazards in one diagram
+    brief: >-
+      The pipeline forwards from the EX/MEM and MEM/WB pipeline registers into EX. A load gives
+      its data at the end of MEM, so the instruction after it waits one cycle. The branch
+      predictor guesses "not taken"; the branch is decided in EX, and it is taken.
+    worksheet:
+      figure: |-
+        I1: LD  R1, [R0]
+        I2: ADD R2, R1        uses R1 from the load
+        I3: SUB R3, R2        uses R2 from I2
+        I4: JZ  target        taken, but guessed not taken
+            (two wrong instructions are fetched here)
+        I5: target: ST [R0], R3
+
+        Cycle:  1    2    3    4    5    6    7    8
+        I1      IF   ID   EX   MEM  WB
+        I2           IF   ID   ID   EX   ?
+      fields:
+        - { id: bubble, label: 'In which cycle is the bubble in EX?', kind: number, answer: 4 }
+        - { id: i2ex, label: 'In which cycle is I2 in EX?', kind: number, answer: 5 }
+        - {
+            id: from,
+            label: 'I3 gets R2 by forwarding. From which pipeline register: EX/MEM or MEM/WB?',
+            kind: text,
+            answer: 'EX/MEM',
+            accept: ['EXMEM', 'EX-MEM'],
+          }
+        - {
+            id: flushed,
+            label: 'How many instructions does the wrong guess flush?',
+            kind: number,
+            answer: 2,
+          }
+        - { id: i5if, label: 'In which cycle is I5 (the target) fetched?', kind: number, answer: 8 }
+        - { id: total, label: 'In which cycle does I5 finish WB?', kind: number, answer: 12 }
+        - {
+            id: nopipe,
+            label: 'Cycles for the 5 instructions with no pipeline (5 cycles each)',
+            kind: number,
+            answer: 25,
+          }
+    hints:
+      - { cost: 0, text: 'I1 is in MEM in cycle 4. I2 can be in EX in cycle 5 at the earliest.' }
+      - {
+          cost: 5,
+          text: 'I3 is in EX in cycle 6, when I2 is in MEM: its result sits in the EX/MEM register. I4 is in EX in cycle 7.',
+        }
+      - {
+          cost: 10,
+          text: 'The branch leaves EX at the end of cycle 7, so the target is fetched in cycle 8 and ends WB in cycle 12.',
+        }
+    misconceptions:
+      - match: { field_equals: { field: i2ex, value: 4 } }
+        hint: 'The load data is ready only at the end of MEM, in cycle 4. Can I2 use it in EX in cycle 4?'
+        error_type: load-use-no-stall
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'I1: IF 1, ID 2, EX 3, MEM 4, WB 5. I2 waits in ID in cycle 4; a bubble goes into EX in cycle 4.'
+        - 'I2: EX 5, MEM 6. I3: ID 5, EX 6, forwarded from EX/MEM. I4: ID 6, EX 7.'
+        - 'The branch is taken: the 2 instructions fetched in cycles 6 and 7 are flushed. I5: IF 8, ID 9, EX 10, MEM 11, WB 12.'
+        - 'No pipeline: 5 × 5 = 25 cycles.'
+      why: 'Even with a stall and a flush, the pipeline needs 12 cycles in place of 25.'
+      wrong_answers:
+        - {
+            answers: { i2ex: 4 },
+            why_wrong: 'The load data is ready at the end of MEM in cycle 4, so I2 can use it in EX in cycle 5.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What does a pipeline improve?'
+    choices:
+      - 'Throughput: more instructions finish per second.'
+      - 'The latency of one instruction.'
+      - 'The size of the program.'
+      - 'The number of registers.'
+    answer: 0
+    concept: pipeline
+  - id: q2
+    question: 'Which hazard comes from a jump?'
+    choices: ['A control hazard', 'A data hazard', 'A structural hazard', 'A RAW dependency']
+    answer: 0
+    concept: pipeline
+  - id: q3
+    question: 'Two instructions need the one memory port in the same cycle. What hazard is that?'
+    choices: ['A structural hazard', 'A control hazard', 'A data hazard', 'No hazard']
+    answer: 0
+    concept: pipeline
+  - id: q4
+    question: 'Why does a load followed by an instruction that uses its data still need one stall with forwarding?'
+    choices:
+      - 'The load data is ready only at the end of MEM, one stage after EX.'
+      - 'Forwarding is off for loads.'
+      - 'The register file is too slow.'
+      - 'Loads are branches.'
+    answer: 0
+    concept: pipeline
+  - id: q5
+    question: 'A loop jumps back 9 times, then falls through. A 2-bit predictor starts at "strongly taken". How many misses?'
+    choices: ['1', '2', '0', '10']
+    answer: 0
+    concept: pipeline
+why_it_works: 'Hazards are the price of overlap. Forwarding, stalls and prediction keep the results right while most cycles stay busy.'
+real_world: 'A wrong guess in a deep pipeline costs about 15 to 20 cycles, so modern predictors are very large.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L18-diagram, L18-flush, L18-structural, L18-control-def]

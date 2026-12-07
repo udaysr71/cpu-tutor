@@ -1,0 +1,46 @@
+id: L01-nor-min
+content_version: 1
+world: 1
+level: L01
+type: optimize
+title: NOR from NAND
+brief: 'You have NAND and the chips you built. Make NOR: the output is 1 only when A and B are both 0.'
+concepts: [universal-gate, de-morgan]
+terms: [NOR, universal gate, gate count]
+requires: [L01-or]
+allowed_parts: [NAND, NOT, OR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = NOT(A OR B)'
+hidden_tests: []
+stars: { gates: [6, 5, 4], depth: [4, 3, 3] }
+hints:
+  - { cost: 0, text: 'Which chip in your parts bin is closest to NOR?' }
+  - { cost: 5, text: 'NOR is OR followed by one more step. Which step?' }
+  - { cost: 10, text: 'Use your OR chip, then a NOT. Now count NANDs. Can one NAND do two jobs?' }
+misconceptions:
+  - match: { truth_table_equals: 'NAND(A,B)' }
+    hint: 'Test A=1, B=0. What does NOR give? What does your circuit give?'
+    error_type: confused-nand-nor
+  - match: { circuit_equals: wrong/L01-nor-missing-not.json }
+    hint: 'Your circuit gives 1 when A is 1. Is that NOR or OR?'
+    error_type: forgot-final-not
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-nor-min.json
+  steps:
+    - 'Build OR from 3 NANDs: NOT A, NOT B, then NAND of both.'
+    - 'Add a NOT (1 NAND) after the OR.'
+  why: 'NOR = NOT(A OR B). OR from NAND is NAND(NOT A, NOT B), so NOR needs one more inversion.'
+  wrong_answers:
+    - { expression: 'NAND(A,B)', why_wrong: 'Gives 1 when only one input is 1.' }
+    - { circuit: wrong/L01-nor-missing-not.json, why_wrong: 'This is OR. It needs one more NOT.' }
+why_it_works: 'By De Morgan, NOT(A OR B) = (NOT A) AND (NOT B).'
+real_world: 'CMOS NOR uses 4 transistors, like NAND, but its PMOS are in series, so it is slower.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-nor-def, L01-nor-predict]
+unlocks_part: NOR

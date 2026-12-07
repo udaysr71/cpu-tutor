@@ -1,0 +1,49 @@
+id: L21-quant
+content_version: 22
+world: 6
+level: L21
+type: trace
+title: Quantize to INT8
+brief: >-
+  **Quantization** stores each weight as a small integer: q = round(w ÷ scale), with
+  scale = (largest |w|) ÷ 127, so every q fits in **INT8** (−127 to 127). To use a weight, multiply
+  back: w ≈ q × scale. The difference is the error.
+concepts: [ai, numbers]
+terms: [quantization, INT8, FP32, FP16, BF16]
+requires: [L21-neuron]
+worksheet:
+  figure: |-
+    Weights (FP32): 0.5  -1.27  0.034  1.0  -0.5  0.64  -0.01  1.27
+  fields:
+    - { id: scale, label: 'scale', kind: number, answer: 0.01 }
+    - { id: q1, label: 'q of 0.5', kind: number, answer: 50 }
+    - { id: q2, label: 'q of -1.27', kind: number, answer: -127 }
+    - { id: q3, label: 'q of 0.034', kind: number, answer: 3 }
+    - { id: err, label: 'Error of 0.034 after you multiply back', kind: number, answer: 0.004 }
+    - { id: int8, label: 'Bytes for the 8 weights in INT8', kind: number, answer: 8 }
+    - { id: fp32, label: 'Bytes for the 8 weights in FP32', kind: number, answer: 32 }
+hints:
+  - { cost: 0, text: 'The largest |w| is 1.27. Which scale makes it 127?' }
+  - { cost: 5, text: 'scale = 0.01. Then q = w × 100, rounded.' }
+  - { cost: 10, text: '0.034 → 3.4 → 3 → 0.03. FP32 uses 4 bytes per weight.' }
+misconceptions:
+  - match: { field_equals: { field: fp32, value: 8 } }
+    hint: 'FP32 is 32 bits. How many bytes is that per weight?'
+    error_type: bits-as-bytes
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'scale = 1.27 ÷ 127 = 0.01.'
+    - 'q = round(w ÷ 0.01): 50, −127, 3. 3 × 0.01 = 0.03, so the error of 0.034 is 0.004.'
+    - 'INT8: 1 byte per weight = 8 bytes. FP32: 4 bytes per weight = 32 bytes.'
+  why: 'INT8 uses a quarter of the memory of FP32, and the error is at most half a scale step.'
+  wrong_answers:
+    - {
+        answers: { fp32: 8 },
+        why_wrong: 'FP32 is 32 bits = 4 bytes per weight, so 8 weights need 32 bytes.',
+      }
+why_it_works: 'A network tolerates small errors in its weights, so it can trade precision for memory and speed.'
+real_world: 'Phones run AI models in INT8 or even 4-bit; BF16 keeps the range of FP32 with half the bits.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-quant-def, L21-formats, L21-quant-predict]

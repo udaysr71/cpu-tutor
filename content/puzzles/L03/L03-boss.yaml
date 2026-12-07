@@ -1,0 +1,258 @@
+id: L03-boss
+content_version: 1
+world: 1
+level: L03
+type: boss
+title: 'World 1 boss: the parts bin'
+brief: >-
+  Build four parts that the CPU needs, one section at a time. Then answer five questions.
+  Pass four of the five to finish World 1.
+concepts: [mux, decoder, priority-encoder, bus]
+terms: [priority encoder, bus, bus width, splitter]
+requires: [L03-enc4]
+hints:
+  - { cost: 0, text: 'Each section uses a chip you built in this level. Which one?' }
+  - { cost: 5, text: 'Build big parts from small parts: two small decoders make one big decoder.' }
+  - {
+      cost: 10,
+      text: 'For the 8-bit MUX, use one NAND part with width 8 for each NAND of the 1-bit MUX.',
+    }
+sections:
+  - id: mux4
+    title: 4:1 MUX from 2:1 MUXes
+    brief: 'Make a 4:1 MUX. S1 S0 is the number of the data input that goes to OUT.'
+    allowed_parts: [NAND, NOT, AND, OR, MUX]
+    pins:
+      inputs:
+        - { name: D0, width: 1 }
+        - { name: D1, width: 1 }
+        - { name: D2, width: 1 }
+        - { name: D3, width: 1 }
+        - { name: S1, width: 1 }
+        - { name: S0, width: 1 }
+      outputs: [{ name: OUT, width: 1 }]
+    tests:
+      mode: exhaustive
+      expected: >-
+        OUT = (D0 AND NOT S1 AND NOT S0) OR (D1 AND NOT S1 AND S0) OR (D2 AND S1 AND NOT S0)
+        OR (D3 AND S1 AND S0)
+    stars: { gates: [20, 16, 12], depth: [8, 6, 5] }
+    hints:
+      - { cost: 0, text: 'S0 chooses between D0 and D1. Which line chooses between pairs?' }
+      - { cost: 5, text: 'Two MUXes on S0 make the pairs. A third MUX on S1 chooses the pair.' }
+      - {
+          cost: 10,
+          text: 'MUX lo gets D0, D1 and S0. MUX hi gets D2, D3 and S0. MUX top gets lo, hi and S1.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L03-mux4-selects-swapped.json }
+        hint: 'Set S1 S0 = 0 1. The number is 1. Which input must go to OUT?'
+        error_type: mux-select-order
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L03-boss--mux4.json
+      steps:
+        - 'Connect D0, D1 and S0 to MUX lo.'
+        - 'Connect D2, D3 and S0 to MUX hi.'
+        - 'Connect lo to input A and hi to input B of MUX top. Connect S1 to its select line.'
+        - 'Connect top to OUT.'
+      why: 'S0 is the low bit, so it chooses inside each pair. S1 is the high bit, so it chooses the pair.'
+      gate_count_note: '3 MUXes = 12 NANDs.'
+      wrong_answers:
+        - {
+            circuit: wrong/L03-mux4-selects-swapped.json,
+            why_wrong: 'S1 chooses inside the pairs here. S1 S0 = 0 1 then selects D2, not D1.',
+          }
+        - {
+            expression: 'OUT = D0 OR D1 OR D2 OR D3',
+            why_wrong: 'This does not use the select lines.',
+          }
+  - id: dec3
+    title: 3-to-8 decoder
+    brief: 'Make a 3-to-8 decoder with enable from 2-to-4 decoders. A2 A1 A0 = 5 sets Y5.'
+    allowed_parts: [NAND, NOT, AND, OR, DEC2]
+    pins:
+      inputs:
+        [
+          { name: EN, width: 1 },
+          { name: A2, width: 1 },
+          { name: A1, width: 1 },
+          { name: A0, width: 1 },
+        ]
+      outputs:
+        - { name: Y0, width: 1 }
+        - { name: Y1, width: 1 }
+        - { name: Y2, width: 1 }
+        - { name: Y3, width: 1 }
+        - { name: Y4, width: 1 }
+        - { name: Y5, width: 1 }
+        - { name: Y6, width: 1 }
+        - { name: Y7, width: 1 }
+    tests:
+      mode: exhaustive
+      expected: >-
+        Y0 = EN AND NOT A2 AND NOT A1 AND NOT A0; Y1 = EN AND NOT A2 AND NOT A1 AND A0;
+        Y2 = EN AND NOT A2 AND A1 AND NOT A0; Y3 = EN AND NOT A2 AND A1 AND A0;
+        Y4 = EN AND A2 AND NOT A1 AND NOT A0; Y5 = EN AND A2 AND NOT A1 AND A0;
+        Y6 = EN AND A2 AND A1 AND NOT A0; Y7 = EN AND A2 AND A1 AND A0
+    stars: { gates: [45, 38, 33], depth: [9, 8, 7] }
+    hints:
+      - { cost: 0, text: 'A2 is the high bit. Which outputs have A2 = 0?' }
+      - {
+          cost: 5,
+          text: 'One DEC2 makes Y0 to Y3. A second DEC2 makes Y4 to Y7. A2 chooses which one is on.',
+        }
+      - {
+          cost: 10,
+          text: 'Connect EN AND NOT A2 to the EN of the low DEC2. Connect EN AND A2 to the high DEC2.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L03-dec3-halves-swapped.json }
+        hint: 'Set EN = 1 and A2 A1 A0 = 0 0 0. The number is 0. Which output must be 1?'
+        error_type: decoder-halves-swapped
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L03-boss--dec3.json
+      steps:
+        - 'Make elo = EN AND NOT A2, and ehi = EN AND A2.'
+        - 'Connect elo, A1 and A0 to DEC2 lo. Connect its outputs to Y0 to Y3.'
+        - 'Connect ehi, A1 and A0 to DEC2 hi. Connect its outputs to Y4 to Y7.'
+      why: 'A2 turns on one DEC2 through its enable. A1 and A0 choose the output inside that DEC2.'
+      gate_count_note: '2 DEC2 (28) + NOT (1) + 2 AND (4) = 33 NANDs.'
+      wrong_answers:
+        - {
+            circuit: wrong/L03-dec3-halves-swapped.json,
+            why_wrong: 'A2 = 0 turns on the high DEC2 here. The number 0 then sets Y4.',
+          }
+  - id: mux8
+    title: 8-bit 2:1 MUX
+    brief: >-
+      A **bus** is a group of wires that carry one number. Its **bus width** is the number of
+      wires. Make an 8-bit 2:1 MUX: OUT = A when S = 0, and OUT = B when S = 1.
+    allowed_parts: [NAND, NOT, AND, OR, MUX, SPLIT, MERGE]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: S, width: 1 }]
+      outputs: [{ name: OUT, width: 8 }]
+    tests:
+      mode: seeded_random
+      reference: references/mux8.json
+      seed: 3001
+      count: 64
+      edge_cases:
+        - { A: 0, B: 255, S: 0 }
+        - { A: 0, B: 255, S: 1 }
+        - { A: 170, B: 85, S: 0 }
+        - { A: 170, B: 85, S: 1 }
+    stars: { gates: [40, 32, 25], depth: [5, 4, 3] }
+    hints:
+      - {
+          cost: 0,
+          text: 'Each bit of OUT is a 1-bit MUX of the same bit of A and B. All 8 MUXes share S.',
+        }
+      - {
+          cost: 5,
+          text: 'A **splitter** (SPLIT) turns a bus into its wires. A MERGE turns wires into a bus. Split A and B, use 8 MUXes, merge.',
+        }
+      - {
+          cost: 10,
+          text: 'For fewer gates: make NOT S one time. Copy S and NOT S to 8-bit buses with MERGE. Use 8-bit NAND parts.',
+        }
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L03-boss--mux8.json
+      steps:
+        - 'Connect S to both inputs of NAND ns. ns gives NOT S.'
+        - 'Connect S to all 8 inputs of MERGE s8. Connect ns to all 8 inputs of MERGE n8.'
+        - 'Make pa = NAND(A, n8) and pb = NAND(B, s8) with 8-bit NAND parts.'
+        - 'Connect pa and pb to an 8-bit NAND o. Connect o to OUT.'
+      why: 'An 8-bit NAND part is 8 NANDs side by side. So the 1-bit MUX circuit works on each bit.'
+      gate_count_note: >-
+        1 + 3 × 8 = 25 NANDs. Eight MUX chips need 32, because each MUX makes its own NOT S.
+      wrong_answers:
+        - {
+            circuit: wrong/L03-mux8-swapped.json,
+            why_wrong: 'S = 0 selects B here. S = 0 must select A.',
+          }
+  - id: prio4
+    title: 4-to-2 priority encoder
+    brief: >-
+      A **priority encoder** gives the number of the highest input that is 1. More than one
+      input can be 1. D3 has the highest priority. V = 1 when any input is 1.
+    allowed_parts: [NAND, NOT, AND, OR]
+    pins:
+      inputs:
+        [
+          { name: D3, width: 1 },
+          { name: D2, width: 1 },
+          { name: D1, width: 1 },
+          { name: D0, width: 1 },
+        ]
+      outputs: [{ name: Y1, width: 1 }, { name: Y0, width: 1 }, { name: V, width: 1 }]
+    tests:
+      mode: exhaustive
+      expected: 'Y1 = D3 OR D2; Y0 = D3 OR (D1 AND NOT D2); V = D3 OR D2 OR D1 OR D0'
+    stars: { gates: [21, 18, 15], depth: [7, 6, 5] }
+    hints:
+      - { cost: 0, text: 'Set D3 = 1. Do the other inputs change the result?' }
+      - { cost: 5, text: 'Y1 = D3 OR D2. Y0 = 1 for D3, and for D1 when D2 is 0.' }
+      - { cost: 10, text: 'Y0 = D3 OR (D1 AND NOT D2). V is the OR of all four inputs.' }
+    misconceptions:
+      - match: { truth_table_equals: 'Y1 = D3 OR D2; Y0 = D3 OR D1; V = D3 OR D2 OR D1 OR D0' }
+        hint: 'Set D2 = 1 and D1 = 1. D2 has priority, so the number is 2. What must Y0 give?'
+        error_type: encoder-no-priority
+      - match:
+          { truth_table_equals: 'Y1 = D3 OR D2; Y0 = D3 OR (D1 AND NOT D2); V = D3 OR D2 OR D1' }
+        hint: 'Set only D0 = 1. The number is 0, and an input is 1. What must V give?'
+        error_type: valid-ignores-d0
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L03-boss--prio4.json
+      steps:
+        - 'Connect D3 and D2 to OR chip hi. Connect hi to Y1.'
+        - 'Make D1 AND NOT D2. OR it with D3. Connect the result to Y0.'
+        - 'Connect D1 and D0 to OR chip lo. Connect hi and lo to OR chip v. Connect v to V.'
+      why: 'D2 blocks D1 in Y0, because D2 has priority. V reuses hi, so it needs only two more ORs.'
+      gate_count_note: '4 OR (12) + NOT (1) + AND (2) = 15 NANDs.'
+      wrong_answers:
+        - {
+            expression: 'Y1 = D3 OR D2; Y0 = D3 OR D1; V = D3 OR D2 OR D1 OR D0',
+            why_wrong: 'D2 = 1 and D1 = 1 gives 3 here. D2 has priority, so the result must be 2.',
+          }
+        - {
+            expression: 'Y1 = D3 OR D2; Y0 = D3 OR (D1 AND NOT D2); V = D3 OR D2 OR D1',
+            why_wrong: 'V must be 1 when only D0 is 1. Y1 Y0 = 0 0 is the number 0.',
+          }
+mastery_check:
+  - id: q1
+    question: 'A 4:1 MUX has S1 S0 = 1 0. Which input goes to OUT?'
+    choices: [D0, D1, D2, D3]
+    answer: 2
+    concept: mux
+  - id: q2
+    question: 'How many select lines does an 8:1 MUX need?'
+    choices: ['2', '3', '8']
+    answer: 1
+    concept: select-line
+  - id: q3
+    question: 'A 3-to-8 decoder has EN = 0. How many outputs are 1?'
+    choices: ['0', '1', '8']
+    answer: 0
+    concept: enable
+  - id: q4
+    question: 'Priority encoder with D3 highest: D2 = 1, D0 = 1, the rest 0. What is Y1 Y0?'
+    choices: ['0 0', '1 0', '1 1']
+    answer: 1
+    concept: priority-encoder
+  - id: q5
+    question: 'What is the output of a combinational circuit decided by?'
+    choices: ['Only the present inputs', 'The present and past inputs', 'A clock']
+    answer: 0
+    concept: combinational-logic
+why_it_works: 'Big parts are small parts in a tree. Select lines and enables choose the branch.'
+real_world: 'The CPU in World 3 uses these parts to choose registers and decode instructions.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L03-mux4-predict, L03-prio-def, L03-bus-def, L03-combinational-def]

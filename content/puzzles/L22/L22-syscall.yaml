@@ -1,0 +1,62 @@
+id: L22-syscall
+content_version: 23
+world: 7
+level: L22
+type: trace
+side_quest: true
+title: 'Module D: a system call'
+brief: >-
+  A program in user mode asks the kernel for help with a **system call**. Put the steps in order:
+  write the letter of each step. Then answer one question about **exceptions**.
+concepts: [os]
+terms: [system call, exception, privilege ring, scheduler]
+requires: [L21-boss]
+order: 4
+worksheet:
+  figure: |-
+    A  The kernel checks the arguments and does the work.
+    B  The program puts the call number in a register and runs SYSCALL.
+    C  The CPU switches to kernel mode and jumps to the kernel's entry address.
+    D  The kernel returns; the CPU switches back to user mode.
+    E  The program reads the result from a register.
+  fields:
+    - { id: s1, label: 'Step 1', kind: text, answer: 'B' }
+    - { id: s2, label: 'Step 2', kind: text, answer: 'C' }
+    - { id: s3, label: 'Step 3', kind: text, answer: 'A' }
+    - { id: s4, label: 'Step 4', kind: text, answer: 'D' }
+    - { id: s5, label: 'Step 5', kind: text, answer: 'E' }
+    - {
+        id: div,
+        label: 'A divide by 0 stops the program. Is that an exception or an interrupt?',
+        kind: text,
+        answer: 'exception',
+      }
+hints:
+  - { cost: 0, text: 'Who acts first: the program, the CPU or the kernel?' }
+  - { cost: 5, text: 'The program asks (B); the hardware changes mode (C); the kernel works (A).' }
+  - {
+      cost: 10,
+      text: 'B, C, A, D, E. An exception comes from the instruction itself; an interrupt from a device.',
+    }
+misconceptions:
+  - match: { field_equals: { field: s2, value: 'A' } }
+    hint: 'The kernel runs in kernel mode. What must happen before its code can run?'
+    error_type: mode-switch-skipped
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'B: the program sets the call number and runs SYSCALL.'
+    - 'C: the CPU enters kernel mode at a fixed address. A: the kernel does the work.'
+    - 'D: return to user mode. E: the program reads the result.'
+    - 'A divide by 0 is an exception: the instruction itself caused it.'
+  why: 'User programs cannot jump into the kernel; one special instruction is the only door.'
+  wrong_answers:
+    - {
+        answers: { s2: 'A' },
+        why_wrong: 'The kernel code runs only after the CPU has switched to kernel mode (C).',
+      }
+why_it_works: 'A system call is a CALL that also changes the privilege level, like an interrupt that the program asks for.'
+real_world: 'Opening a file, sending a network packet or starting a thread is a system call on every operating system.'
+points: { pass: 10, side_quest: 10 }
+cards: [L22-syscall-def, L22-exception-vs-irq]

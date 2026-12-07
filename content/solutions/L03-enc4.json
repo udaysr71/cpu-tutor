@@ -1,0 +1,163 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "ENC4",
+  "inputs": [
+    {
+      "name": "D0",
+      "width": 1
+    },
+    {
+      "name": "D1",
+      "width": 1
+    },
+    {
+      "name": "D2",
+      "width": 1
+    },
+    {
+      "name": "D3",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Y1",
+      "width": 1
+    },
+    {
+      "name": "Y0",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "o1",
+      "type": "CHIP",
+      "chip": "OR"
+    },
+    {
+      "id": "o0",
+      "type": "CHIP",
+      "chip": "OR"
+    }
+  ],
+  "wires": [
+    {
+      "from": "D2",
+      "to": "o1.A"
+    },
+    {
+      "from": "D3",
+      "to": "o1.B"
+    },
+    {
+      "from": "D1",
+      "to": "o0.A"
+    },
+    {
+      "from": "D3",
+      "to": "o0.B"
+    },
+    {
+      "from": "o1.OUT",
+      "to": "Y1"
+    },
+    {
+      "from": "o0.OUT",
+      "to": "Y0"
+    }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    },
+    "OR": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "na",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "nb",
+          "type": "CHIP",
+          "chip": "NOT"
+        },
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "na.A"
+        },
+        {
+          "from": "B",
+          "to": "nb.A"
+        },
+        {
+          "from": "na.OUT",
+          "to": "n.a"
+        },
+        {
+          "from": "nb.OUT",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

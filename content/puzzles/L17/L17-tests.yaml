@@ -1,0 +1,81 @@
+id: L17-tests
+content_version: 27
+world: 5
+level: L17
+type: trace
+side_quest: true
+title: Tests that catch bugs
+brief: >-
+  A test is useful only if it can fail. Four adder chips have bugs. For each chip, find the test
+  rows that catch it. **Test coverage** is the part of the behavior that the tests check. A
+  **corner case** is an input at the edge of the range.
+concepts: [verification]
+terms: [test coverage, corner case]
+requires: [L17-boss]
+worksheet:
+  figure: |-
+    The spec: S = A + B in 4 bits, and COUT = the carry-out.
+
+    Test rows:  a   A = 3,   B = 0
+                b   A = 2,   B = 2
+                c   A = 15,  B = 1
+                d   A = 0,   B = 8
+
+    Chip X: the carry from bit 1 to bit 2 is lost.
+    Chip Y: COUT is always 0.
+    Chip Z: bit 3 of B is ignored.
+    Chip W: S is wrong only when A = 15 and B = 15.
+  fields:
+    - {
+        id: x,
+        label: 'Rows that catch chip X (for example: a, d)',
+        kind: text,
+        answer: 'b,c',
+        accept: ['c,b'],
+      }
+    - { id: y, label: 'Rows that catch chip Y', kind: text, answer: 'c' }
+    - { id: z, label: 'Rows that catch chip Z', kind: text, answer: 'd' }
+    - {
+        id: w,
+        label: 'Rows that catch chip W (write none if no row does)',
+        kind: text,
+        answer: 'none',
+      }
+    - { id: idle, label: 'The row that catches no chip', kind: text, answer: 'a' }
+    - { id: all, label: 'Rows in a test of every A and every B', kind: number, answer: 256 }
+hints:
+  - { cost: 0, text: 'For each row, compute the right answer, then the answer of each chip.' }
+  - {
+      cost: 5,
+      text: '15 + 1 makes a carry out of every bit. 2 + 2 makes one carry, from bit 1 to bit 2.',
+    }
+  - {
+      cost: 10,
+      text: 'Only 15 + 1 has COUT = 1. Only 0 + 8 uses bit 3 of B. No row has A = 15 and B = 15.',
+    }
+misconceptions:
+  - match: { field_equals: { field: x, value: 'b' } }
+    hint: 'Add 15 and 1 bit by bit. Does a carry go from bit 1 to bit 2?'
+    error_type: missed-ripple-carry
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Row a has no carry and B bit 3 = 0, so it passes on every chip.'
+    - 'Row b needs the carry into bit 2 (X). Row c needs every carry and COUT = 1 (X and Y).'
+    - 'Row d needs bit 3 of B (Z). No row tests A = 15, B = 15, so W passes every row.'
+    - 'A 4-bit A and a 4-bit B give 16 × 16 = 256 rows.'
+  why: 'Each row checks only the paths that it uses. A bug on a path that no row uses stays hidden.'
+  wrong_answers:
+    - {
+        answers: { x: 'b' },
+        why_wrong: 'Row c (15 + 1) also sends a carry from bit 1 to bit 2, so it catches chip X too.',
+      }
+    - {
+        answers: { w: 'd' },
+        why_wrong: 'Chip W fails only when A = 15 and B = 15. Row d has A = 0.',
+      }
+why_it_works: 'A test catches a bug only if the bug changes an output for that input.'
+real_world: 'Chip teams measure coverage and add tests for corner cases until it is high. A 64-bit adder has 2^128 input pairs, so they cannot test all.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L17-coverage-def, L17-corner-why]

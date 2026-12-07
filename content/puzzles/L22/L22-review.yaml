@@ -1,0 +1,70 @@
+id: L22-review
+content_version: 23
+world: 7
+level: L22
+type: trace
+side_quest: true
+title: 'Module E: review an AI-written counter'
+brief: >-
+  An AI wrote this Verilog for "an 8-bit counter: rst sets q to 0; each clock adds 1". Do a
+  **code review**: find the two bugs, and predict what the code really does.
+concepts: [hdl, review]
+terms: [code review]
+requires: [L21-boss]
+order: 5
+worksheet:
+  figure: |-
+    1  module counter (input clk, input rst, output reg [7:0] q);
+    2    always @(posedge clk) begin
+    3      if (rst)
+    4        q <= 8'd1;
+    5      else
+    6        q <= q + 2;
+    7    end
+    8  endmodule
+  fields:
+    - { id: bug1, label: 'Line of the reset bug', kind: number, answer: 4 }
+    - { id: bug2, label: 'Line of the counting bug', kind: number, answer: 6 }
+    - {
+        id: ai,
+        label: 'q after a reset clock and then 3 clocks, with the AI code',
+        kind: number,
+        answer: 7,
+      }
+    - {
+        id: fixed,
+        label: 'q after a reset clock and then 3 clocks, with the fixed code',
+        kind: number,
+        answer: 3,
+      }
+    - {
+        id: wrap,
+        label: 'The fixed counter is at 255. What is q after one more clock?',
+        kind: number,
+        answer: 0,
+      }
+hints:
+  - { cost: 0, text: 'Compare each line with the spec: the reset value and the step.' }
+  - { cost: 5, text: 'Line 4 sets 1, not 0. Line 6 adds 2, not 1.' }
+  - { cost: 10, text: 'AI code: 1, 3, 5, 7. Fixed: 0, 1, 2, 3. 8 bits wrap after 255.' }
+misconceptions:
+  - match: { field_equals: { field: ai, value: 6 } }
+    hint: 'Start from the value that the AI code sets at reset.'
+    error_type: review-assumed-spec
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - "Line 4: reset must give 8'd0. Line 6: the step must be q + 1."
+    - 'AI code: reset gives 1, then 3, 5, 7. Fixed code: 0, then 1, 2, 3.'
+    - '255 + 1 = 256, which is 0 in 8 bits.'
+  why: 'Review against the spec, line by line, and predict values: a test vector catches what reading misses.'
+  wrong_answers:
+    - {
+        answers: { ai: 6 },
+        why_wrong: 'The AI code starts at 1 after reset, not 0: 1 + 2 + 2 + 2 = 7.',
+      }
+why_it_works: 'You can review AI-written hardware because you know what each line must build.'
+real_world: 'Hardware teams test every AI suggestion with a testbench before it goes into a chip.'
+points: { pass: 10, side_quest: 10 }
+cards: [L22-review-why]

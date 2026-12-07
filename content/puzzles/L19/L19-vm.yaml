@@ -1,0 +1,62 @@
+id: L19-vm
+content_version: 20
+world: 6
+level: L19
+type: trace
+title: Virtual memory
+brief: >-
+  With **virtual memory**, each program uses **virtual addresses**. The **MMU** turns them into
+  **physical addresses** with a **page table**. Here a **page** is 16 bytes: the high 4 bits of an
+  8-bit address are the page number and the low 4 bits are the offset.
+concepts: [memory, cache]
+terms: [virtual address, physical address, page, page table, TLB, page fault, MMU]
+requires: [L19-trace]
+worksheet:
+  figure: |-
+    Page table:   virtual page   physical frame
+                  0              5
+                  1              2
+                  3              7
+                  (pages 2 and 4 to F are not in memory)
+  fields:
+    - { id: page, label: 'Virtual page of address 0x3A', kind: number, base: 16, answer: 3 }
+    - { id: phys, label: 'Physical address of 0x3A', kind: number, base: 16, answer: 0x7A }
+    - { id: phys2, label: 'Physical address of 0x05', kind: number, base: 16, answer: 0x55 }
+    - {
+        id: fault,
+        label: 'Which of 0x12, 0x25 and 0x31 causes a page fault?',
+        kind: number,
+        base: 16,
+        answer: 0x25,
+      }
+    - {
+        id: tlb,
+        label: 'Which small cache keeps recent page table entries?',
+        kind: text,
+        answer: 'TLB',
+      }
+hints:
+  - { cost: 0, text: 'The offset does not change. Only the page number is replaced.' }
+  - { cost: 5, text: '0x3A: page 3, offset A. Page 3 is in frame 7.' }
+  - { cost: 10, text: 'Physical = frame × 16 + offset: 0x7A. Page 2 has no frame: a page fault.' }
+misconceptions:
+  - match: { field_equals: { field: phys, value: 0x3A } }
+    hint: 'That is the virtual address. What does the page table say about page 3?'
+    error_type: no-translation
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '0x3A: page 3, offset A. Frame 7, so 0x7A.'
+    - '0x05: page 0, offset 5. Frame 5, so 0x55.'
+    - '0x25 is in page 2, which is not in memory: a page fault. The TLB caches page table entries.'
+  why: 'Each program sees its own memory from address 0; the MMU puts its pages wherever there is room.'
+  wrong_answers:
+    - {
+        answers: { phys: 0x3A },
+        why_wrong: '0x3A is the virtual address. Page 3 maps to frame 7: 0x7A.',
+      }
+why_it_works: 'Pages are a cache too: RAM holds the pages in use, and the disk holds the rest.'
+real_world: 'Real pages are usually 4 KB, and a 64-bit address has four or five levels of page tables.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L19-vm-def, L19-tlb-def, L19-fault-def]

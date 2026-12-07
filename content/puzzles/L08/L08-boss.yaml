@@ -1,0 +1,152 @@
+id: L08-boss
+content_version: 9
+world: 3
+level: L08
+type: boss
+title: 'L08 boss: the program counter'
+brief: >-
+  The **program counter** (PC) holds the address of the next instruction. Build an 8-bit PC in
+  two stages: first it counts, then it can also load a jump address. Then answer five
+  questions. Pass four of the five.
+concepts: [counter, register, program-counter]
+terms: [program counter (PC)]
+requires: [L08-sipo, L08-count4, L08-bus4]
+hints:
+  - { cost: 0, text: 'Use a REG8 chip for the PC. Compute the next value, then load it.' }
+  - { cost: 5, text: 'An INC chip gives PC + 1. MUX8 chips pick the next value.' }
+  - { cost: 10, text: 'The register must load when any of RST, LOAD or INC is 1.' }
+sections:
+  - id: inc
+    title: Counting PC
+    brief: >-
+      At each rising edge: RST = 1 makes PC = 0. Else INC = 1 makes PC = PC + 1. Else PC stays.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, INC, ADD8, DFF, DFFE, REG8]
+    pins:
+      inputs: [{ name: INC, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
+      outputs: [{ name: PC, width: 8 }]
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { INC: 0, RST: 1 }, expected: { PC: 0 } }
+        - { inputs: { INC: 1, RST: 0 }, expected: { PC: 1 } }
+        - { inputs: { INC: 1, RST: 0 }, expected: { PC: 2 } }
+        - { inputs: { INC: 0, RST: 0 }, expected: { PC: 2 } }
+        - { inputs: { INC: 1, RST: 0 }, expected: { PC: 3 } }
+        - { inputs: { INC: 0, RST: 1 }, expected: { PC: 0 } }
+        - { inputs: { INC: 1, RST: 0 }, expected: { PC: 1 } }
+    hints:
+      - { cost: 0, text: 'The next PC is 0 or PC + 1. The register holds when it does not load.' }
+      - { cost: 5, text: 'r.D = MUX8(PC + 1, 0, RST). r.LOAD = INC OR RST.' }
+      - {
+          cost: 10,
+          text: 'i = INC(r.Q). m = MUX8(i.OUT, constant 0, RST). Connect m to r.D and OR(INC, RST) to r.LOAD.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L08-pc-no-reset.json }
+        hint: 'Set RST = 1 and INC = 0. The PC must become 0. Does the register load?'
+        error_type: reset-needs-load
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L08-boss--inc.json
+      steps:
+        - 'Add a REG8 chip r, an INC chip i, a MUX8 chip m, a constant 0 (8 bits) and an OR chip o.'
+        - 'Connect r.Q to i.A. m.A from i.OUT, m.B from the constant, m.S from RST. Connect m.OUT to r.D.'
+        - 'Connect INC and RST to o, o.OUT to r.LOAD, CLK to r.CLK and r.Q to PC.'
+      why: 'The MUX gives the next value, and LOAD decides if the register takes it at the edge.'
+      wrong_answers:
+        - {
+            circuit: wrong/L08-pc-no-reset.json,
+            why_wrong: 'LOAD comes from INC only. With RST = 1 and INC = 0, the register does not load the 0.',
+          }
+  - id: pc
+    title: PC with jump
+    start_from: inc
+    brief: >-
+      Add D and LOAD. Priority: RST first, then LOAD (PC = D, a jump), then INC. Connect the new
+      pins to your counting PC.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, INC, ADD8, DFF, DFFE, REG8]
+    pins:
+      inputs:
+        - { name: D, width: 8 }
+        - { name: INC, width: 1 }
+        - { name: RST, width: 1 }
+        - { name: LOAD, width: 1 }
+        - { name: CLK, width: 1 }
+      outputs: [{ name: PC, width: 8 }]
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { D: 0, INC: 0, RST: 1, LOAD: 0 }, expected: { PC: 0 } }
+        - { inputs: { D: 0, INC: 1, RST: 0, LOAD: 0 }, expected: { PC: 1 } }
+        - { inputs: { D: 64, INC: 0, RST: 0, LOAD: 1 }, expected: { PC: 64 } }
+        - { inputs: { D: 0, INC: 1, RST: 0, LOAD: 0 }, expected: { PC: 65 } }
+        - { inputs: { D: 128, INC: 1, RST: 0, LOAD: 1 }, expected: { PC: 128 } }
+        - { inputs: { D: 0, INC: 0, RST: 0, LOAD: 0 }, expected: { PC: 128 } }
+        - { inputs: { D: 34, INC: 1, RST: 1, LOAD: 1 }, expected: { PC: 0 } }
+        - { inputs: { D: 255, INC: 0, RST: 0, LOAD: 1 }, expected: { PC: 255 } }
+        - { inputs: { D: 0, INC: 1, RST: 0, LOAD: 0 }, expected: { PC: 0 } }
+    hints:
+      - { cost: 0, text: 'Put one more MUX8 in front of the reset MUX: it picks PC + 1 or D.' }
+      - { cost: 5, text: 'LOAD drives the select line of the new MUX, so LOAD wins over INC.' }
+      - {
+          cost: 10,
+          text: 'r.LOAD = INC OR RST OR LOAD. The wrap from 255 to 0 comes free from the INC chip.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L08-pc-inc-first.json }
+        hint: 'Set LOAD = 1 and INC = 1. The PC must jump to D. Which signal selects in your MUX?'
+        error_type: priority-swapped
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L08-boss--pc.json
+      steps:
+        - 'Add a MUX8 chip ml: ml.A from i.OUT, ml.B from D, ml.S from LOAD. Connect ml.OUT to m.A.'
+        - 'Add a second OR chip o2: o2.A from o.OUT, o2.B from LOAD. Connect o2.OUT to r.LOAD.'
+      why: 'The MUX nearest the register has the highest priority. RST is last in the chain, so it wins.'
+      wrong_answers:
+        - {
+            circuit: wrong/L08-pc-inc-first.json,
+            why_wrong: 'INC selects the MUX, so with LOAD = 1 and INC = 1 the PC counts instead of jumping.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is the difference between a synchronous and a ripple counter?'
+    choices:
+      - 'A synchronous counter has all flip-flops on one clock. A ripple counter clocks each bit from the bit before it.'
+      - 'A ripple counter counts down.'
+      - 'A synchronous counter has no flip-flops.'
+      - 'There is no difference.'
+    answer: 0
+    concept: counter
+  - id: q2
+    question: 'Two tri-state buffers drive the same bus wire, one with 0 and one with 1. What is this?'
+    choices: ['High impedance', 'Bus contention', 'A parallel load', 'A clock edge']
+    answer: 1
+    concept: bus
+  - id: q3
+    question: 'A SIPO shift register gets 8 bits, one per clock cycle. How many cycles until the byte is ready?'
+    choices: ['1', '4', '8', '16']
+    answer: 2
+    concept: shift-register
+  - id: q4
+    question: 'What does the program counter hold?'
+    choices:
+      - 'The result of the last ALU operation.'
+      - 'The number of instructions that ran.'
+      - 'The address of the next instruction.'
+      - 'The clock frequency.'
+    answer: 2
+    concept: program-counter
+  - id: q5
+    question: 'A tri-state buffer has its enable at 0. What is its output?'
+    choices: ['0', '1', 'High impedance (Z): it does not drive the wire', 'The last value']
+    answer: 2
+    concept: bus
+why_it_works: 'A register with next-value logic in front of it can count, hold, reset or jump. The priority is the order of the MUXes.'
+real_world: 'Every CPU has a PC like this. A jump or a call loads it; every other instruction increments it.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L08-pc-def, L08-priority-why]

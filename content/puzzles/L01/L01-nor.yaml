@@ -1,0 +1,53 @@
+id: L01-nor
+content_version: 1
+world: 1
+level: L01
+type: optimize
+title: NOR with the fewest NANDs
+brief: >-
+  A **NOR** gate gives 1 only when both of its inputs are 0. Make NOR. Use as few NAND
+  gates as possible. The **gate count** is the number of NAND gates in your circuit,
+  inside chips too.
+concepts: [universal-gate, de-morgan, gate-count]
+terms: [NOR, universal gate, gate count]
+requires: [L01-and, L01-or]
+allowed_parts: [NAND, NOT, AND, OR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = NOT(A OR B)'
+stars: { gates: [6, 5, 4], depth: [4, 3, 3] }
+hints:
+  - { cost: 0, text: 'Which chip in your parts bin is closest to NOR?' }
+  - { cost: 5, text: 'NOR is OR followed by one more step. Which step?' }
+  - { cost: 10, text: 'Use your OR chip, then a NOT. Count the NANDs in each chip.' }
+misconceptions:
+  - match: { truth_table_equals: 'NAND(A,B)' }
+    hint: 'Set A = 1 and B = 0. What must NOR give? What does your circuit give?'
+    error_type: confused-nand-nor
+  - match: { circuit_equals: wrong/L01-nor-no-not.json }
+    hint: 'Your circuit gives 1 when A is 1. Is that NOR or OR?'
+    error_type: forgot-final-not
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L01-nor.json
+  steps:
+    - 'Connect A and B to the inputs of an OR chip (3 NANDs).'
+    - 'Connect the OR output to a NOT chip (1 NAND).'
+    - 'Connect the NOT output to OUT.'
+  why: 'NOR = NOT(A OR B). OR from NAND is NAND(NOT A, NOT B), so NOR needs one more NOT.'
+  gate_count_note: 'OR (3) + NOT (1) = 4 NANDs. AND(NOT A, NOT B) also needs 1 + 1 + 2 = 4.'
+  wrong_answers:
+    - {
+        expression: 'NAND(A,B)',
+        why_wrong: 'NAND gives 1 when only one input is 1. NOR gives 0 there.',
+      }
+    - { circuit: wrong/L01-nor-no-not.json, why_wrong: 'This is OR. It needs one more NOT.' }
+why_it_works: 'By De Morgan, NOT(A OR B) = (NOT A) AND (NOT B). Both forms cost 4 NANDs.'
+real_world: 'A CMOS NOR uses 4 transistors, like NAND. Its PMOS transistors are in series, so it is slower.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L01-nor-def, L01-nor-predict]
+unlocks_part: NOR

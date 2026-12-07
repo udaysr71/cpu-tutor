@@ -1,0 +1,90 @@
+level: L01
+cards:
+  - id: L01-not-def
+    type: definition
+    front: 'What does a NOT gate do?'
+    back: 'It gives the opposite of its input: 0 becomes 1, and 1 becomes 0.'
+    tags: [not]
+  - id: L01-not-predict
+    type: predict
+    front: 'You connect input A to both inputs of a NAND. A = 1. What is the output?'
+    back: '0. NAND(1, 1) = 0, so the circuit is a NOT gate.'
+    tags: [not, nand]
+  - id: L01-and-def
+    type: definition
+    front: 'When does an AND gate give 1?'
+    back: 'Only when all of its inputs are 1.'
+    tags: [and]
+  - id: L01-and-truth
+    type: truth-table
+    front: 'AND truth table: A = 1, B = 0. What is the output? And for NAND?'
+    back: 'AND gives 0. NAND gives 1.'
+    tags: [and, nand]
+  - id: L01-or-why
+    type: why
+    front: 'Why does NAND(NOT A, NOT B) give A OR B?'
+    back: "By De Morgan's law, NOT(NOT A AND NOT B) = A OR B."
+    tags: [or, de-morgan]
+  - id: L01-or-predict
+    type: predict
+    front: 'OR gate: A = 0, B = 0. What is the output?'
+    back: '0. OR gives 1 only when one or both inputs are 1.'
+    tags: [or]
+  - id: L01-nor-def
+    type: definition
+    front: 'When does a NOR gate give 1?'
+    back: 'Only when all of its inputs are 0. NOR = NOT(A OR B).'
+    tags: [nor]
+  - id: L01-nor-predict
+    type: predict
+    front: 'NOR gate: A = 1, B = 0. What is the output?'
+    back: '0. NOR gives 1 only when both inputs are 0.'
+    tags: [nor]
+  - id: L01-xor-def
+    type: definition
+    front: 'When does an XOR gate give 1?'
+    back: 'When its 2 inputs are different.'
+    tags: [xor]
+  - id: L01-xor-compare
+    type: compare
+    front: 'Compare OR and XOR. In which row are they different?'
+    back: 'A = 1, B = 1. OR gives 1. XOR gives 0.'
+    tags: [xor, or]
+  - id: L01-universal-gate
+    type: definition
+    front: 'What is a universal gate?'
+    back: 'A gate type that can make every other logic function. NAND and NOR are universal gates.'
+    tags: [universal-gate]
+  - id: L01-functional-completeness
+    type: definition
+    front: 'What does functional completeness mean for a set of gates?'
+    back: 'The set can build every Boolean function. The set {NAND} is functionally complete.'
+    tags: [universal-gate]
+  - id: L01-gate-count
+    type: which-component
+    front: 'How many NANDs does your OR chip use, counted inside its NOT chips?'
+    back: '3: one NAND for each NOT, and one NAND that joins them.'
+    tags: [gate-count, or]
+  - id: L01-gate-delay
+    type: definition
+    front: 'What is gate delay?'
+    back: 'The time a gate needs to change its output after an input changes.'
+    tags: [gate-delay]
+  - id: L01-fan-in
+    type: definition
+    front: 'What is fan-in?'
+    back: 'The number of inputs of a gate. A 2-input NAND has a fan-in of 2.'
+    tags: [fan-in]
+  - id: L01-fan-out
+    type: definition
+    front: 'What is fan-out?'
+    back: 'The number of gate inputs that one output drives. In the 4-NAND XOR, n1 has a fan-out of 2.'
+    tags: [fan-out]
+  - id: L01-drill-gates-predict
+    type: drill
+    front: 'Gate outputs'
+    drill: { family: gates2, format: predict, members: [AND, OR, NAND, NOR, XOR] }
+  - id: L01-drill-gates-which
+    type: drill
+    front: 'Which gate?'
+    drill: { family: gates2, format: which, members: [AND, OR, NAND, NOR, XOR] }

@@ -1,0 +1,525 @@
+/* The workbench: parts bin, canvas and status panel. Tokens: src/ui/theme/theme.css. */
+.canvas {
+  display: grid;
+  grid-template-columns: 170px 1fr 300px;
+  height: 100vh;
+}
+.flow {
+  position: relative;
+  min-width: 0;
+}
+.bin,
+.status {
+  background: var(--bg-deep);
+  border-right: 1.5px solid var(--line);
+  padding: 14px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.status {
+  border-right: none;
+  border-left: 1.5px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.status > h2 {
+  order: 0;
+}
+h2 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+h2:first-child {
+  margin-top: 0;
+}
+kbd {
+  font-size: 11px;
+  border: 1px solid var(--line2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 5px;
+  color: var(--ink);
+  background: var(--raised);
+}
+
+/* Parts bin: each part is a small printed tile that lifts on hover. */
+.bin-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--card);
+  color: var(--cink);
+  border: 2px solid var(--cink);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--cink);
+}
+.bin-item:hover:not(:disabled) {
+  border-color: var(--cink);
+  transform: translateY(-3px) rotate(-1deg);
+}
+.bin-item:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cink);
+}
+.bin-item kbd {
+  color: var(--cink);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--cink) 35%, transparent);
+}
+.bin-item.chip {
+  background: var(--cu-fill);
+  color: var(--cu-text);
+  border-color: var(--cu);
+  border-style: solid;
+  box-shadow: 0 4px 0 var(--cu);
+}
+.bin-width {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+.bin-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fps {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+}
+.metrics dt {
+  color: var(--muted);
+}
+.metrics dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.metric-pair {
+  display: contents;
+}
+.problems {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+.bad {
+  color: var(--hot);
+}
+.warn {
+  color: var(--cu-text);
+}
+.message {
+  color: var(--sig-text);
+}
+.expected {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.expected input {
+  font-family: var(--font-mono);
+  padding: 6px;
+}
+
+/* Run tests: the one big action of the editor. */
+button.run-tests {
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--sig);
+  border: 2px solid var(--cink);
+  color: var(--cink);
+  border-radius: 12px;
+  box-shadow: var(--press);
+}
+button.run-tests:hover:not(:disabled) {
+  border-color: var(--cink);
+}
+button.run-tests:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--cink);
+}
+
+/* The test report: a printed slip with one line per visible row. */
+.report {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--cink);
+  border: 2px solid var(--cink);
+  font-size: 13px;
+  animation: rise-in 0.4s var(--out-expo);
+}
+.report.bad {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hot) 30%, transparent);
+}
+.report.good {
+  border-color: var(--cink);
+}
+.report strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+.report .misconception {
+  color: var(--cink);
+  border-left: 4px solid var(--hot);
+  padding-left: 8px;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--cink) 25%, transparent);
+  animation: fade-in 0.2s both;
+}
+.rows li .tick {
+  font-weight: 700;
+  animation: pop-in 0.45s var(--spring) both;
+  animation-delay: inherit;
+}
+.rows li.pass .tick {
+  color: #2e7d32;
+}
+.rows li.fail {
+  background: color-mix(in srgb, var(--hot) 18%, transparent);
+}
+.rows li.fail .tick {
+  color: #b3261e;
+}
+.first-fail {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.keys {
+  order: 10;
+}
+.keys .key-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.keys dd {
+  margin: 0;
+  color: var(--muted);
+}
+details.keys-box {
+  margin-top: 18px;
+}
+details.keys-box summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Parts */
+.circuit-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.canvas-input {
+  position: absolute;
+  z-index: 2;
+  font: 600 12px var(--font-mono);
+  padding: 2px 4px;
+  border: 1px solid var(--sig-text);
+  border-radius: 4px;
+}
+.canvas-input.bad {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+.zoom-controls {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 1;
+}
+.zoom-controls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--bg-deep);
+}
+
+/* The goal truth table. */
+.goal {
+  margin: 6px 0 4px;
+}
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.goal-head h2 {
+  margin: 8px 0;
+}
+.goal-count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.goal-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: center;
+  background: var(--raised);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+}
+.goal-table th {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px 4px;
+  border-bottom: 1.5px solid var(--line2);
+}
+.goal-table td {
+  padding: 4px;
+  font-weight: 700;
+}
+.goal-table .sep {
+  border-left: 1.5px solid var(--line2);
+}
+.goal-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.goal-table tbody tr:hover {
+  background: color-mix(in srgb, var(--sig) 14%, transparent);
+}
+.goal-table tbody tr.lit {
+  background: var(--sig);
+  color: var(--cink);
+}
+.goal-table .mark {
+  width: 22px;
+}
+.goal-table tr.ok .mark {
+  color: var(--ok);
+  animation: pop-in 0.4s var(--spring);
+}
+.goal-table tr.no .mark {
+  color: var(--hot);
+}
+.goal-table tr.lit .mark {
+  color: var(--cink);
+}
+
+.test-block {
+  margin: 4px 0 8px;
+}
+button.run-tests kbd {
+  margin-left: 8px;
+  vertical-align: 2px;
+  color: var(--cink);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--cink) 40%, transparent);
+}
+
+/* Test playback, known mistakes and the slowest path. */
+.report .mistake-name {
+  display: block;
+  font-size: 13px;
+}
+.report .misconception p {
+  margin: 2px 0 0;
+}
+button.show-rows {
+  min-height: 44px;
+}
+.goal-table tbody tr.first-wrong {
+  outline: 3px solid var(--hot);
+  outline-offset: -3px;
+}
+.slowest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 4px dashed var(--crit);
+}
+.slowest button {
+  min-height: 44px;
+}
+
+/* Circuit codes and lint. */
+.share-box summary,
+.lint summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.share-box button {
+  min-height: 44px;
+  margin: 4px 8px 4px 0;
+}
+.share-box textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+.share-box .code-in {
+  display: block;
+  margin-top: 8px;
+}
+.lint ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lint-item {
+  border-left: 4px solid var(--hot);
+  padding-left: 8px;
+  margin: 6px 0;
+}
+.lint-item button {
+  min-height: 44px;
+  font-weight: 700;
+}
+.lint-item p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+/* Number format toggle: one segmented control for every bus value. */
+.number-format {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0;
+}
+.number-format > span {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+.number-format button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.number-format button.on {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: var(--cink);
+  font-weight: 700;
+}
+
+/* Time tools (World 3): step counter, step back, reset and the timing strip. */
+.time-panel .tick {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  min-width: 5.5em;
+}
+.time-panel .oscillates {
+  color: var(--hot);
+}
+.strip {
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.strip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.strip-name {
+  width: 3.5em;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+.wave path {
+  fill: none;
+  stroke: var(--cu);
+  stroke-width: 2;
+}
+.wave.bus line {
+  stroke: var(--line);
+}
+.wave.bus text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.wave .edge {
+  fill: var(--ink);
+}
+.clock-row .speed {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.strip-row.state .strip-name {
+  font-style: italic;
+}
+.text-mode textarea {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  padding: 6px;
+}

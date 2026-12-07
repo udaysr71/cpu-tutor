@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/review.schema.json",
+  "title": "Review settings",
+  "description": "content/review.yaml: hard concepts, the daily puzzle, and the look-alike families of drill cards.",
+  "type": "object",
+  "required": ["hard_concepts", "daily", "families"],
+  "additionalProperties": false,
+  "properties": {
+    "hard_concepts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/slug" }
+    },
+    "daily": {
+      "type": "object",
+      "required": ["requires", "brief", "tip"],
+      "additionalProperties": false,
+      "properties": {
+        "requires": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "brief": { "type": "string", "minLength": 1 },
+        "tip": { "type": "string", "minLength": 1 }
+      }
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "inputs", "members"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*$" }
+          },
+          "members": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["name", "expr", "rule"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "expr": { "type": "string", "minLength": 1 },
+                "rule": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  }
+}

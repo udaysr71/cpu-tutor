@@ -1,0 +1,57 @@
+id: L03-enc4
+content_version: 1
+world: 1
+level: L03
+type: build
+title: The 4-to-2 encoder
+brief: >-
+  An **encoder** is the opposite of a decoder. Its inputs are one-hot. It gives the number of
+  the input that is 1. Make a 4-to-2 encoder: D2 = 1 gives Y1 Y0 = 1 0.
+concepts: [encoder, one-hot]
+terms: [encoder]
+requires: [L03-dec2]
+allowed_parts: [NAND, NOT, AND, OR]
+pins:
+  inputs:
+    [{ name: D0, width: 1 }, { name: D1, width: 1 }, { name: D2, width: 1 }, { name: D3, width: 1 }]
+  outputs: [{ name: Y1, width: 1 }, { name: Y0, width: 1 }]
+tests:
+  mode: vectors
+  # Only one-hot rows are tested. 'expected' is the intended answer, for the content check.
+  expected: 'Y1 = D2 OR D3; Y0 = D1 OR D3'
+  vectors:
+    - { inputs: { D0: 1, D1: 0, D2: 0, D3: 0 }, expected: { Y1: 0, Y0: 0 } }
+    - { inputs: { D0: 0, D1: 1, D2: 0, D3: 0 }, expected: { Y1: 0, Y0: 1 } }
+    - { inputs: { D0: 0, D1: 0, D2: 1, D3: 0 }, expected: { Y1: 1, Y0: 0 } }
+    - { inputs: { D0: 0, D1: 0, D2: 0, D3: 1 }, expected: { Y1: 1, Y0: 1 } }
+stars: { gates: [10, 8, 6], depth: [4, 3, 2] }
+hints:
+  - { cost: 0, text: 'The tests use only one-hot inputs. Which inputs give Y0 = 1?' }
+  - { cost: 5, text: 'Y0 = 1 for D1 and D3. Y1 = 1 for D2 and D3.' }
+  - {
+      cost: 10,
+      text: 'Connect D1 and D3 to an OR chip for Y0. Connect D2 and D3 to an OR chip for Y1.',
+    }
+misconceptions:
+  - match: { truth_table_equals: 'Y1 = D1 OR D3; Y0 = D2 OR D3' }
+    hint: 'Set D1 = 1. The number is 1, which is 0 1 in binary. Which output is the low bit?'
+    error_type: encoder-bit-order
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L03-enc4.json
+  steps:
+    - 'Connect D1 and D3 to OR chip o0. Connect o0 to Y0.'
+    - 'Connect D2 and D3 to OR chip o1. Connect o1 to Y1.'
+  why: 'Y0 is the low bit: it is 1 for the numbers 1 and 3. Y1 is the high bit: it is 1 for 2 and 3.'
+  gate_count_note: '2 OR = 6 NANDs. D0 is not used: the number 0 has no 1 bits.'
+  wrong_answers:
+    - {
+        expression: 'Y1 = D1 OR D3; Y0 = D2 OR D3',
+        why_wrong: 'The bits are swapped. D1 = 1 gives 1 0, which is 2.',
+      }
+    - { expression: 'Y1 = D3; Y0 = D3', why_wrong: 'This finds only the number 3.' }
+why_it_works: 'Each output bit is the OR of the inputs whose number has that bit set.'
+real_world: 'A keyboard controller encodes which key is pressed as a number.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L03-encoder-def]

@@ -1,0 +1,74 @@
+id: L19-tlb
+content_version: 30
+world: 6
+level: L19
+type: trace
+side_quest: true
+title: When the TLB misses
+brief: >-
+  On a **TLB miss**, the MMU reads the page table in RAM to find the frame: a **page table walk**.
+  Trace five accesses through a 2-entry TLB that drops the entry used least recently.
+concepts: [memory, cache]
+terms: [TLB miss, page table walk]
+requires: [L19-boss]
+worksheet:
+  figure: |-
+    A page is 16 bytes: page = address bits 7–4, offset = bits 3–0.
+    TLB at the start (most recent first):  page 3 → frame 7,  page 1 → frame 2
+    Page table in RAM: the frame of page p is the byte at 0xE0 + p.
+      [0xE0] = 0x05   [0xE1] = 0x02   [0xE3] = 0x07   [0xE6] = 0x0C
+      [0xE2], [0xE4], [0xE5] = 0xFF: the page is not in memory
+    A walk reads one byte of the page table: 20 cycles.
+
+    Accesses, in order:  0x3A  0x64  0x12  0x68  0x25
+  fields:
+    - { id: p64, label: 'Physical address of 0x64', kind: number, base: 16, answer: 196 }
+    - {
+        id: walk,
+        label: 'Address of the page table byte that the walk for 0x64 reads',
+        kind: number,
+        base: 16,
+        answer: 230,
+      }
+    - { id: hit12, label: 'Is 0x12 a TLB hit? (yes or no)', kind: text, answer: 'no' }
+    - { id: misses, label: 'TLB misses in the five accesses', kind: number, answer: 3 }
+    - { id: cycles, label: 'Cycles spent on walks', kind: number, answer: 60 }
+    - {
+        id: fault,
+        label: 'The access that causes a page fault',
+        kind: number,
+        base: 16,
+        answer: 37,
+      }
+hints:
+  - { cost: 0, text: 'After each access, write the TLB again: the page just used goes first.' }
+  - {
+      cost: 5,
+      text: '0x64 misses and reads [0xE6] = 0x0C: frame C. The TLB is now page 6, page 3, so page 1 is gone.',
+    }
+  - {
+      cost: 10,
+      text: 'Misses: 0x64, 0x12 and 0x25. Each one walks. [0xE2] = 0xFF, so 0x25 is a page fault.',
+    }
+misconceptions:
+  - match: { field_equals: { field: hit12, value: 'yes' } }
+    hint: 'The TLB holds 2 entries. Which entry did page 6 push out?'
+    error_type: tlb-eviction-missed
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '0x3A: page 3 hits → 0x7A. TLB: 3, 1.'
+    - '0x64: page 6 misses; the walk reads [0xE6] = 0x0C → 0xC4. TLB: 6, 3 (page 1 leaves).'
+    - '0x12: page 1 misses; walk → 0x22. TLB: 1, 6. 0x68: page 6 hits → 0xC8.'
+    - '0x25: page 2 misses; the walk reads 0xFF: page fault. 3 walks × 20 = 60 cycles.'
+  why: 'A TLB is a cache of the page table: a miss costs a walk through RAM.'
+  wrong_answers:
+    - {
+        answers: { hit12: 'yes' },
+        why_wrong: 'Page 6 took the place of page 1, the entry used least recently, so 0x12 misses.',
+      }
+why_it_works: 'Most programs touch few pages at a time, so a small TLB hits on almost every access.'
+real_world: 'An x86-64 page table has 4 levels, so a walk can read RAM 4 times. Cores cache the upper levels and walk in hardware.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L19-walk-def, L19-tlb-miss-why]

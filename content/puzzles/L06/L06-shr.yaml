@@ -1,0 +1,46 @@
+id: L06-shr
+content_version: 6
+world: 2
+level: L06
+type: build
+title: Shift right
+brief: >-
+  Make OUT = A shifted right by one place, with a 0 into bit 7. C gets the bit that falls out of
+  bit 0. For an unsigned number, this divides by 2 and rounds down.
+concepts: [shift, bus]
+terms: []
+requires: [L06-shl]
+allowed_parts: [NAND, CONST, SPLIT, MERGE]
+pins:
+  inputs: [{ name: A, width: 8 }]
+  outputs: [{ name: OUT, width: 8 }, { name: C, width: 1 }]
+tests:
+  mode: exhaustive
+  formula: 'OUT = A >> 1; C = bit(A, 0)'
+hints:
+  - { cost: 0, text: 'Shift 0000 0111 right by one place. You get 0000 0011, and a 1 falls out.' }
+  - { cost: 5, text: 'Bit i + 1 of A goes to bit i of OUT. Bit 7 of OUT gets a CONST 0.' }
+  - { cost: 10, text: 'Connect sa.o1 to m.i0, sa.o2 to m.i1, and so on. Connect sa.o0 to C.' }
+unlocks_part: SHR
+misconceptions:
+  - match: { formula_equals: 'OUT = A >> 1; C = bit(A, 7)' }
+    hint: 'Set A = 0000 0001. The 1 falls out of the right end. What does your C give?'
+    error_type: carry-wrong-end
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L06-shr.json
+  steps:
+    - 'Connect A to a splitter sa. Add an 8-bit merger m and a CONST 0 z.'
+    - 'Connect sa.oi to m.i(i − 1) for i = 1 to 7. Connect z to m.i7.'
+    - 'Connect m to OUT and sa.o0 to C.'
+  why: 'Each bit moves to the next lower place, so its value halves. Bit 0 falls out: it is the remainder.'
+  wrong_answers:
+    - {
+        circuit: wrong/L06-shr-carry-msb.json,
+        why_wrong: 'C takes bit 7. In a shift right, the bit that falls out is bit 0.',
+      }
+why_it_works: 'Moving every bit one place right divides by 2. The bit that falls out is the remainder.'
+real_world: 'x / 2 for an unsigned integer compiles to a shift right.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L06-shr-div]

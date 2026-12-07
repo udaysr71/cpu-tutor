@@ -1,0 +1,8 @@
+# Content manifest. Raise content_version on every content change that ships.
+content_version: 30
+# Mixed into each solution key. Not a secret: it ships in the build.
+solution_salt: cpu-tutor-v1
+# Points not tied to one puzzle . Tune after playtests.
+economy:
+  start_points: 55 # cushion for World 1 (the economy check needs 55)
+  rebuild: 10 # rebuild an assisted puzzle from a blank canvas

@@ -1,0 +1,82 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "SR-no-feedback",
+  "inputs": [
+    {
+      "name": "S",
+      "width": 1
+    },
+    {
+      "name": "R",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Q",
+      "width": 1
+    },
+    {
+      "name": "QN",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "CHIP",
+      "chip": "NOT"
+    }
+  ],
+  "wires": [
+    {
+      "from": "S",
+      "to": "Q"
+    },
+    {
+      "from": "S",
+      "to": "n.A"
+    },
+    {
+      "from": "n.OUT",
+      "to": "QN"
+    }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+id: L16-echo
+content_version: 17
+world: 5
+level: L16
+type: program
+title: Switches to lights
+brief: >-
+  Your CPU talks to devices through **memory-mapped I/O**: some addresses are **I/O ports**, not
+  RAM. A load from F0 reads the 8 switches. A store to F1 writes the 8 LEDs, and a store to F2
+  writes the display. Show the switches on the LEDs and on the display.
+concepts: [io]
+terms: [I/O port, memory-mapped I/O, port-mapped I/O]
+requires: [L16-seg7]
+start_program: programs/L16-echo-start.asm
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 200
+  cases:
+    - { name: 'Switches 5A', switches: 0x5a, expect: { leds: 0x5a, display: 0x5a } }
+    - { name: 'Switches 81', switches: 0x81, expect: { leds: 0x81, display: 0x81 } }
+    - { name: 'All off', switches: 0x00, expect: { leds: 0x00, display: 0x00 } }
+hints:
+  - { cost: 0, text: 'Reading a device is a load. Writing a device is a store. Which addresses?' }
+  - { cost: 5, text: 'LD R0, [R1] with R1 = 0xF0 reads the switches.' }
+  - { cost: 10, text: 'Then R1 = 0xF1, ST [R1], R0; R1 = 0xF2, ST [R1], R0; HALT.' }
+misconceptions:
+  - match: { program_equals: programs/L16-echo-port.asm }
+    hint: 'The LEDs stay off. Which address are the LEDs?'
+    error_type: wrong-port
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L16-echo.asm
+  steps:
+    - 'R1 = 0xF0. LD R0, [R1].'
+    - 'R1 = 0xF1. ST [R1], R0. R1 = 0xF2. ST [R1], R0. HALT.'
+  why: 'With memory-mapped I/O, the same LD and ST that use RAM also use the devices.'
+  wrong_answers:
+    - {
+        program: programs/L16-echo-port.asm,
+        why_wrong: 'It writes to F0, the switch port, so the LEDs never change.',
+      }
+why_it_works: 'The address decoder that you built in L10 sends addresses F0 to FF to the devices in place of the RAM.'
+real_world: 'ARM chips use memory-mapped I/O. x86 also has a separate I/O space with IN and OUT instructions: port-mapped I/O.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L16-mmio-def, L16-mmio-vs-port]

@@ -1,0 +1,58 @@
+id: L03-mux2
+content_version: 1
+world: 1
+level: L03
+type: build
+title: The 2:1 multiplexer
+brief: >-
+  A **multiplexer** (MUX) connects one of its data inputs to its output. A **select line**
+  chooses the input. Make a 2:1 MUX: OUT = A when S = 0, and OUT = B when S = 1.
+concepts: [mux, select-line, combinational-logic]
+terms: [combinational logic, MUX, select line]
+requires: [L02-boss]
+allowed_parts: [NAND, NOT, AND, OR]
+pins:
+  inputs: [{ name: A, width: 1 }, { name: B, width: 1 }, { name: S, width: 1 }]
+  outputs: [{ name: OUT, width: 1 }]
+tests:
+  mode: exhaustive
+  expected: 'OUT = (A AND NOT S) OR (B AND S)'
+stars: { gates: [8, 6, 4], depth: [5, 4, 3] }
+hints:
+  - { cost: 0, text: 'Write one AND term for "A when S = 0". Write one for "B when S = 1".' }
+  - { cost: 5, text: 'OUT = (A AND NOT S) OR (B AND S). Which chips make this?' }
+  - {
+      cost: 10,
+      text: "Use NAND parts only: NAND(A, NOT S) and NAND(B, S) go into a third NAND. That is De Morgan's law.",
+    }
+misconceptions:
+  - match: { truth_table_equals: 'OUT = (A AND S) OR (B AND NOT S)' }
+    hint: 'Set S = 0, A = 1 and B = 0. S = 0 selects A. What must OUT give?'
+    error_type: mux-select-swapped
+  - match: { truth_table_equals: 'OUT = A OR B' }
+    hint: 'Set S = 0, A = 0 and B = 1. S = 0 selects A. What must OUT give?'
+    error_type: mux-ignores-select
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L03-mux2.json
+  steps:
+    - 'Connect S to both inputs of NAND ns. ns gives NOT S.'
+    - 'Make pa = NAND(A, ns) and pb = NAND(B, S).'
+    - 'Connect pa and pb to NAND o. Connect o to OUT.'
+  why: 'pa is 0 only when A = 1 and S = 0. pb is 0 only when B = 1 and S = 1. NAND(pa, pb) is 1 when one of them is 0.'
+  gate_count_note: '4 NANDs. AND, OR and NOT chips need 1 + 2 + 2 + 3 = 8.'
+  wrong_answers:
+    - {
+        circuit: wrong/L03-mux2-swapped.json,
+        why_wrong: 'S = 0 selects B here. S = 0 must select A.',
+      }
+    - {
+        expression: 'OUT = A OR B',
+        why_wrong: 'This does not use S. It gives 1 when B = 1 and S = 0.',
+      }
+why_it_works: 'Each AND term lets one input through when S has its value. Only one term can be on at a time.'
+real_world: 'A CPU uses MUXes to choose which register goes to the ALU.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L03-mux-def, L03-mux-predict]
+unlocks_part: MUX

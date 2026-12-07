@@ -1,0 +1,74 @@
+id: L18-stages
+content_version: 19
+world: 6
+level: L18
+type: trace
+title: Five stages at once
+brief: >-
+  A **pipeline** works on several instructions at the same time, like an assembly line. Each
+  instruction goes through 5 **pipeline stages**, one per clock cycle: IF (fetch), ID (decode),
+  EX (execute), MEM (memory) and WB (write-back). A new instruction starts in each cycle.
+concepts: [pipeline]
+terms: [pipeline, pipeline stage, IF, ID, EX, MEM, WB, pipeline register]
+requires: [L17-boss]
+worksheet:
+  figure: |-
+    Cycle:  1    2    3    4    5    6    7
+    I1      IF   ID   EX   MEM  WB
+    I2           IF   ID   EX   MEM  WB
+    I3                IF   ID   ?
+  fields:
+    - { id: i3ex, label: 'In which cycle is I3 in EX?', kind: number, answer: 5 }
+    - {
+        id: five,
+        label: 'Cycles for 5 instructions, from the first IF to the last WB',
+        kind: number,
+        answer: 9,
+      }
+    - { id: hundred, label: 'Cycles for 100 instructions', kind: number, answer: 104 }
+    - {
+        id: nopipe,
+        label: 'Cycles for 100 instructions with no pipeline (5 cycles each)',
+        kind: number,
+        answer: 500,
+      }
+    - {
+        id: speedup,
+        label: 'Speedup for 100 instructions, to the nearest whole number',
+        kind: number,
+        answer: 5,
+      }
+    - {
+        id: latency,
+        label: 'Cycles from IF to WB for one instruction in the pipeline',
+        kind: number,
+        answer: 5,
+      }
+hints:
+  - { cost: 0, text: 'Each row starts one cycle after the row above it.' }
+  - {
+      cost: 5,
+      text: 'The last of n instructions starts in cycle n and needs 4 more cycles: n + 4.',
+    }
+  - { cost: 10, text: '100 + 4 = 104. 500 ÷ 104 is about 4.8.' }
+misconceptions:
+  - match: { field_equals: { field: five, value: 25 } }
+    hint: 'That is the time with no pipeline. In a pipeline, do the instructions wait for each other?'
+    error_type: no-overlap
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'I3 starts in cycle 3, so it is in EX in cycle 5.'
+    - 'n instructions take n + 4 cycles: 9 for 5, 104 for 100.'
+    - 'No pipeline: 100 × 5 = 500. Speedup 500 ÷ 104 ≈ 4.8, about 5. One instruction still takes 5 cycles.'
+  why: 'A pipeline does not make one instruction faster. It finishes one instruction per cycle: more throughput, same latency.'
+  wrong_answers:
+    - {
+        answers: { five: 25 },
+        why_wrong: '25 cycles is the time with no pipeline; in a pipeline, the instructions overlap.',
+      }
+why_it_works: "Pipeline registers between the stages hold each instruction's values, so each stage can work on a different instruction."
+real_world: 'Modern cores have about 14 to 20 stages. Your CPU has 2 steps per instruction and no overlap.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L18-pipeline-def, L18-stages-def, L18-n-plus-4, L18-latency-same]

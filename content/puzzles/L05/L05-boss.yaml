@@ -1,0 +1,231 @@
+id: L05-boss
+content_version: 5
+world: 2
+level: L05
+type: boss
+title: 'L05 boss: add, subtract, compare'
+brief: >-
+  Build an add and subtract unit in three stages. Each stage starts from your circuit of the stage
+  before it. Then answer five questions. Pass four of the five to finish L05.
+concepts: [subtraction, overflow, comparator]
+terms: [subtractor, carry flag, overflow flag, comparator]
+requires: [L05-inc]
+hints:
+  - { cost: 0, text: "In two's complement, −B = NOT B + 1." }
+  - { cost: 5, text: 'XOR with 1 inverts a bit. XOR with 0 keeps it.' }
+  - {
+      cost: 10,
+      text: 'Overflow happens when A and B have the same sign and the sum has the other sign.',
+    }
+sections:
+  - id: addsub
+    title: Add and subtract
+    brief: >-
+      Make OUT = A + B when SUB = 0, and OUT = A − B when SUB = 1. C is the carry-out of the
+      adder: the **carry flag**. SUB works like the select line of your MUX: it picks B or NOT B.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, FA, ADD4, ADD8]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: SUB, width: 1 }]
+      outputs: [{ name: OUT, width: 8 }, { name: C, width: 1 }]
+    tests:
+      mode: seeded_random
+      formula: 'OUT = SUB ? A - B : A + B; C = SUB ? A >= B : (A + B) >> 8'
+      seed: 5101
+      count: 200
+      edge_cases:
+        - { A: 0, B: 0, SUB: 1 }
+        - { A: 5, B: 3, SUB: 1 }
+        - { A: 3, B: 5, SUB: 1 }
+        - { A: 200, B: 100, SUB: 0 }
+        - { A: 255, B: 255, SUB: 1 }
+    hints:
+      - { cost: 0, text: 'A − B = A + (−B). And −B = NOT B + 1.' }
+      - {
+          cost: 5,
+          text: 'B XOR SUB gives B when SUB = 0 and NOT B when SUB = 1. The + 1 is the carry-in: connect SUB to CIN.',
+        }
+      - {
+          cost: 10,
+          text: 'Select SUB and an 8-bit merger, press Shift+W: SUB goes to all 8 bits. Make an 8-bit XOR from 4 NANDs of width 8.',
+        }
+    misconceptions:
+      - match: { formula_equals: 'OUT = SUB ? A - B - 1 : A + B; C = SUB ? A > B : (A + B) >> 8' }
+        hint: 'Set A = 5, B = 3 and SUB = 1. OUT must be 2. What does your circuit give? Where is the + 1?'
+        error_type: sub-missing-plus-one
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L05-boss--addsub.json
+      steps:
+        - 'Connect SUB to all 8 inputs of a merger m. m is SUB on 8 bits.'
+        - 'Make x = B XOR m from 4 NANDs of width 8: t = NAND(B, m), u = NAND(B, t), v = NAND(m, t), x = NAND(u, v).'
+        - 'Add an ADD8 chip ad. Connect A to ad.A, x to ad.B and SUB to ad.CIN.'
+        - 'Connect ad.S to OUT and ad.COUT to C.'
+      why: 'When SUB = 1, the adder gets NOT B and a carry-in of 1. NOT B + 1 is −B, so the sum is A − B.'
+      wrong_answers:
+        - {
+            circuit: wrong/L05-addsub-no-plus-one.json,
+            why_wrong: 'The carry-in is 0. NOT B alone is −B − 1, so 5 − 3 gives 1.',
+          }
+  - id: flags
+    title: Overflow flag
+    start_from: addsub
+    brief: >-
+      Add the **overflow flag** V. V = 1 when the signed result does not fit in 8 bits, for
+      example 100 + 100. The carry flag is for unsigned numbers. V is for signed numbers.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, FA, ADD4, ADD8]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: SUB, width: 1 }]
+      outputs: [{ name: OUT, width: 8 }, { name: C, width: 1 }, { name: V, width: 1 }]
+    tests:
+      mode: seeded_random
+      formula: >-
+        OUT = SUB ? A - B : A + B;
+        C = SUB ? A >= B : (A + B) >> 8;
+        V = (signed(A, 8) + (SUB ? -signed(B, 8) : signed(B, 8)) < -128) | (signed(A, 8) + (SUB ? -signed(B, 8) : signed(B, 8)) > 127)
+      seed: 5102
+      count: 200
+      edge_cases:
+        - { A: 100, B: 100, SUB: 0 }
+        - { A: 200, B: 100, SUB: 0 }
+        - { A: 128, B: 255, SUB: 0 }
+        - { A: 128, B: 1, SUB: 1 }
+        - { A: 127, B: 255, SUB: 1 }
+        - { A: 5, B: 3, SUB: 1 }
+    hints:
+      - {
+          cost: 0,
+          text: 'Two positive numbers cannot give a negative sum. If they do, the sum overflowed.',
+        }
+      - {
+          cost: 5,
+          text: 'Use bit 7 of A, of the adder input B (after the XOR) and of the sum. V = 1 when the two inputs have the same sign and the sum has the other sign.',
+        }
+      - {
+          cost: 10,
+          text: 'V = (A7 XNOR B7) AND (S7 XOR A7). Here B7 is bit 7 after the XOR, and S7 is bit 7 of the sum.',
+        }
+    misconceptions:
+      - match:
+          {
+            formula_equals: 'OUT = SUB ? A - B : A + B; C = SUB ? A >= B : (A + B) >> 8; V = SUB ? A >= B : (A + B) >> 8',
+          }
+        hint: 'Set A = 100 and B = 100 with SUB = 0. The sum 200 is −56 as a signed number. Is C = 1 here?'
+        error_type: carry-as-overflow
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L05-boss--flags.json
+      steps:
+        - 'Keep the add and subtract unit. Split A into sa, the adder B input x into sx, and the sum into ss.'
+        - 'e = XOR(sa.o7, sx.o7) and ne = NOT e: 1 when the signs are the same.'
+        - 'd = XOR(ss.o7, sa.o7): 1 when the sum sign is different from the sign of A.'
+        - 'V = AND(ne, d).'
+      why: 'Numbers with different signs can never overflow. With the same signs, a sum with the other sign is wrong.'
+      wrong_answers:
+        - {
+            circuit: wrong/L05-flags-carry-as-v.json,
+            why_wrong: 'This copies the carry flag. 100 + 100 overflows as signed numbers, but has no carry.',
+          }
+  - id: compare
+    title: Comparator
+    start_from: flags
+    brief: >-
+      A **comparator** compares two numbers. Give EQ = 1 when A = B, LT = 1 when A < B as unsigned
+      numbers, and LTS = 1 when A < B as signed numbers. A CPU compares by a subtraction that it
+      does not store. The SUB pin is gone: tie your subtract input to a CONST 1.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, FA, ADD4, ADD8]
+    pins:
+      inputs: [{ name: A, width: 8 }, { name: B, width: 8 }]
+      outputs: [{ name: EQ, width: 1 }, { name: LT, width: 1 }, { name: LTS, width: 1 }]
+    tests:
+      mode: seeded_random
+      formula: 'EQ = A == B; LT = A < B; LTS = signed(A, 8) < signed(B, 8)'
+      seed: 5103
+      count: 200
+      edge_cases:
+        - { A: 0, B: 0 }
+        - { A: 77, B: 77 }
+        - { A: 255, B: 255 }
+        - { A: 128, B: 127 }
+        - { A: 127, B: 128 }
+        - { A: 0, B: 255 }
+        - { A: 255, B: 0 }
+        - { A: 1, B: 0 }
+    hints:
+      - { cost: 0, text: 'Compute A − B. The flags of the subtraction tell you the answer.' }
+      - {
+          cost: 5,
+          text: 'EQ: the difference is 0. LT: the subtraction has no carry, so LT = NOT C.',
+        }
+      - {
+          cost: 10,
+          text: 'LTS = N XOR V, where N is bit 7 of the difference. EQ = NOT (OR of all 8 bits of the difference).',
+        }
+    misconceptions:
+      - match: { formula_equals: 'EQ = A == B; LT = A < B; LTS = A < B' }
+        hint: 'Set A = 0x80 and B = 0x01. As signed numbers, A is −128. Is −128 < 1?'
+        error_type: signed-compared-unsigned
+    solution:
+      cost: 30
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L05-boss--compare.json
+      steps:
+        - 'Keep the subtract unit and the overflow logic. Connect a CONST 1 where SUB was: to the merger and to the carry-in.'
+        - 'LT = NOT(ad.COUT).'
+        - 'LTS = XOR(ss.o7, V): the sign of the difference, corrected by the overflow.'
+        - 'OR the 8 bits of the difference in a tree of 7 OR chips. EQ = NOT of the result.'
+      why: 'A − B has no carry exactly when A < B as unsigned numbers. For signed numbers, the sign of A − B is the answer, unless the subtraction overflowed.'
+      wrong_answers:
+        - {
+            circuit: wrong/L05-compare-unsigned-lts.json,
+            why_wrong: 'LTS uses the unsigned answer. 0x80 is 128 unsigned but −128 signed.',
+          }
+mastery_check:
+  - id: q1
+    question: '8 bits: 100 + 100 = 200. Which flags are set?'
+    choices: ['C only', 'V only', 'C and V', 'Neither']
+    answer: 1
+    concept: overflow
+  - id: q2
+    question: 'Why does A + NOT B + 1 give A − B?'
+    choices:
+      - 'NOT B is −B.'
+      - 'The carry-in subtracts 1.'
+      - "NOT B + 1 is −B in two's complement."
+      - 'It is true only for unsigned numbers.'
+    answer: 2
+    concept: subtraction
+  - id: q3
+    question: 'An 8-bit ripple-carry adder is slow. Why?'
+    choices:
+      - 'Each XOR gate is slow.'
+      - 'The carry can pass through all 8 full adders, one after the other.'
+      - 'It has 17 inputs.'
+      - 'The CONST parts add a delay.'
+    answer: 1
+    concept: ripple-carry
+  - id: q4
+    question: 'As signed 8-bit numbers, is 0x80 < 0x01?'
+    choices:
+      [
+        'Yes: 0x80 is −128.',
+        'No: 0x80 is 128.',
+        'They are equal.',
+        'There is no answer: it overflows.',
+      ]
+    answer: 0
+    concept: comparator
+  - id: q5
+    question: 'What does a carry-lookahead adder change?'
+    choices:
+      - 'It uses fewer gates.'
+      - 'It adds only signed numbers.'
+      - 'It removes the carry-out.'
+      - 'It computes all carries at the same time from generate and propagate signals.'
+    answer: 3
+    concept: carry-lookahead
+why_it_works: 'One adder does it all: NOT B and a carry-in of 1 make subtraction, and the flags of a subtraction compare.'
+real_world: 'A CMP instruction subtracts, sets the flags and throws the result away. A branch then reads the flags.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L05-sub-why, L05-flags-def, L05-cmp-why, L05-drill-fa-predict, L05-drill-fa-which]

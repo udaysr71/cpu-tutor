@@ -1,0 +1,57 @@
+level: L11
+cards:
+  - id: L11-datapath-def
+    type: definition
+    front: 'What is the datapath of a CPU?'
+    back: 'The parts that hold and change data: registers, the ALU, the buses and the MUXes between them.'
+    tags: [datapath]
+  - id: L11-control-def
+    type: definition
+    front: 'What is a control signal?'
+    back: 'A signal that tells one part of the datapath what to do in this cycle, for example the op code or a write enable.'
+    tags: [control]
+  - id: L11-controlword-def
+    type: definition
+    front: 'What is a control word?'
+    back: 'All control signals for one clock cycle together, for example RA, RB, OP, WA and WE.'
+    tags: [control]
+  - id: L11-writeback-def
+    type: definition
+    front: 'What is write-back?'
+    back: 'The step that writes a result into the register file at the clock edge.'
+    tags: [datapath]
+  - id: L11-fetch-def
+    type: predict
+    front: 'PC = 3. One fetch cycle runs. What do IR and PC hold after it?'
+    back: 'IR = the byte at address 3. PC = 4.'
+    tags: [datapath, program-counter]
+  - id: L11-ir-def
+    type: definition
+    front: 'What does the instruction register (IR) hold?'
+    back: 'The instruction that the CPU is running now, while the PC already points to the next one.'
+    tags: [datapath]
+  - id: L11-rtl-def
+    type: definition
+    front: 'What does R2 ← R0 + R1 mean in register transfer notation (RTL)?'
+    back: 'At the next clock edge, R2 takes the sum of R0 and R1.'
+    tags: [datapath]
+  - id: L11-cycle-def
+    type: definition
+    front: 'What is the difference between an instruction cycle and a clock cycle?'
+    back: 'A clock cycle is one period of the clock. An instruction cycle is all the clock cycles of one instruction: fetch, decode, execute.'
+    tags: [datapath]
+  - id: L11-single-multi
+    type: why
+    front: 'Why is a multi-cycle CPU often faster per clock than a single-cycle CPU?'
+    back: 'Each cycle does a short step, so the clock can be fast. A single-cycle CPU must fit the slowest instruction in one cycle.'
+    tags: [datapath]
+  - id: L11-critical-why
+    type: why
+    front: 'Why does the critical path set the maximum clock frequency?'
+    back: 'All signals must settle before the next clock edge. The slowest path takes the longest, so the period must be at least that long.'
+    tags: [datapath, clock]
+  - id: L11-mar-mdr
+    type: definition
+    front: 'What are the MAR and the MDR?'
+    back: 'The memory address register holds the address of a memory access. The memory data register holds the data read or to write.'
+    tags: [datapath, memory]

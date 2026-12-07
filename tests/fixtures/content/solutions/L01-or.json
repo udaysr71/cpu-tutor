@@ -1,0 +1,24 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "OR",
+  "inputs": [
+    { "name": "A", "width": 1 },
+    { "name": "B", "width": 1 }
+  ],
+  "outputs": [{ "name": "OUT", "width": 1 }],
+  "parts": [
+    { "id": "na", "type": "NAND" },
+    { "id": "nb", "type": "NAND" },
+    { "id": "n", "type": "NAND" }
+  ],
+  "wires": [
+    { "from": "A", "to": "na.a" },
+    { "from": "A", "to": "na.b" },
+    { "from": "B", "to": "nb.a" },
+    { "from": "B", "to": "nb.b" },
+    { "from": "na.out", "to": "n.a" },
+    { "from": "nb.out", "to": "n.b" },
+    { "from": "n.out", "to": "OUT" }
+  ]
+}

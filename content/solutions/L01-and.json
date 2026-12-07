@@ -1,0 +1,86 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "AND",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    },
+    {
+      "name": "B",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "n",
+      "type": "NAND"
+    },
+    {
+      "id": "inv",
+      "type": "CHIP",
+      "chip": "NOT"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "n.a"
+    },
+    {
+      "from": "B",
+      "to": "n.b"
+    },
+    {
+      "from": "n.out",
+      "to": "inv.A"
+    },
+    {
+      "from": "inv.OUT",
+      "to": "OUT"
+    }
+  ],
+  "chips": {
+    "NOT": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "n",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "A",
+          "to": "n.a"
+        },
+        {
+          "from": "A",
+          "to": "n.b"
+        },
+        {
+          "from": "n.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

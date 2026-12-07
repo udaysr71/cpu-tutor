@@ -1,0 +1,176 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MUX4-wrong-selects",
+  "inputs": [
+    {
+      "name": "D0",
+      "width": 1
+    },
+    {
+      "name": "D1",
+      "width": 1
+    },
+    {
+      "name": "D2",
+      "width": 1
+    },
+    {
+      "name": "D3",
+      "width": 1
+    },
+    {
+      "name": "S1",
+      "width": 1
+    },
+    {
+      "name": "S0",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "lo",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "hi",
+      "type": "CHIP",
+      "chip": "MUX"
+    },
+    {
+      "id": "top",
+      "type": "CHIP",
+      "chip": "MUX"
+    }
+  ],
+  "wires": [
+    {
+      "from": "D0",
+      "to": "lo.A"
+    },
+    {
+      "from": "D1",
+      "to": "lo.B"
+    },
+    {
+      "from": "S1",
+      "to": "lo.S"
+    },
+    {
+      "from": "D2",
+      "to": "hi.A"
+    },
+    {
+      "from": "D3",
+      "to": "hi.B"
+    },
+    {
+      "from": "S1",
+      "to": "hi.S"
+    },
+    {
+      "from": "lo.OUT",
+      "to": "top.A"
+    },
+    {
+      "from": "hi.OUT",
+      "to": "top.B"
+    },
+    {
+      "from": "S0",
+      "to": "top.S"
+    },
+    {
+      "from": "top.OUT",
+      "to": "OUT"
+    }
+  ],
+  "chips": {
+    "MUX": {
+      "inputs": [
+        {
+          "name": "A",
+          "width": 1
+        },
+        {
+          "name": "B",
+          "width": 1
+        },
+        {
+          "name": "S",
+          "width": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "OUT",
+          "width": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "ns",
+          "type": "NAND"
+        },
+        {
+          "id": "pa",
+          "type": "NAND"
+        },
+        {
+          "id": "pb",
+          "type": "NAND"
+        },
+        {
+          "id": "o",
+          "type": "NAND"
+        }
+      ],
+      "wires": [
+        {
+          "from": "S",
+          "to": "ns.a"
+        },
+        {
+          "from": "S",
+          "to": "ns.b"
+        },
+        {
+          "from": "A",
+          "to": "pa.a"
+        },
+        {
+          "from": "ns.out",
+          "to": "pa.b"
+        },
+        {
+          "from": "B",
+          "to": "pb.a"
+        },
+        {
+          "from": "S",
+          "to": "pb.b"
+        },
+        {
+          "from": "pa.out",
+          "to": "o.a"
+        },
+        {
+          "from": "pb.out",
+          "to": "o.b"
+        },
+        {
+          "from": "o.out",
+          "to": "OUT"
+        }
+      ]
+    }
+  }
+}

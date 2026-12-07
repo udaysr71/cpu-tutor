@@ -1,0 +1,162 @@
+id: L20-boss
+content_version: 21
+world: 6
+level: L20
+type: boss
+title: 'L20 boss: SMT and a spec sheet'
+brief: >-
+  Fill an issue-slot count for one thread and for two SMT threads. Then read the spec sheet of an
+  example CPU. Then answer five questions. Pass four of the five.
+concepts: [parallelism]
+terms:
+  [
+    speculative execution,
+    execution unit,
+    resource contention,
+    fine-grained multithreading,
+    coarse-grained multithreading,
+    SIMD,
+    vector register,
+    GPU,
+  ]
+requires: [L20-threads]
+hints:
+  - {
+      cost: 0,
+      text: 'A 4-wide core has 4 issue slots per cycle. Count the slots that a thread uses.',
+    }
+  - { cost: 5, text: 'With SMT, a cycle uses the slots of both threads, but never more than 4.' }
+  - { cost: 10, text: 'Bandwidth = channels × bytes per transfer × transfers per second.' }
+sections:
+  - id: slots
+    title: Issue slots
+    brief: >-
+      One core issues up to 4 instructions per cycle. The table shows how many instructions each
+      thread is ready to issue in each of 8 cycles. Thread A waits for a cache miss in cycles 3
+      to 5.
+    worksheet:
+      figure: |-
+        Cycle:     1  2  3  4  5  6  7  8
+        Thread A:  2  3  0  0  0  1  2  2
+        Thread B:  1  1  3  2  2  0  1  1
+        Slots: 4 per cycle, 32 in 8 cycles
+      fields:
+        - { id: used-a, label: 'Slots that thread A uses alone', kind: number, answer: 10 }
+        - { id: empty-a, label: 'Empty slots with thread A alone', kind: number, answer: 22 }
+        - { id: used-smt, label: 'Slots used with A and B on SMT', kind: number, answer: 21 }
+        - { id: empty-smt, label: 'Empty slots with SMT', kind: number, answer: 11 }
+    hints:
+      - { cost: 0, text: 'Add the numbers of thread A. 32 slots minus that is empty.' }
+      - { cost: 5, text: 'With SMT, each cycle uses A + B, but at most 4. Cycle 2: 3 + 1 = 4.' }
+      - { cost: 10, text: 'Per cycle with SMT: 3, 4, 3, 2, 2, 1, 3, 3.' }
+    misconceptions:
+      - match: { field_equals: { field: used-smt, value: 20 } }
+        hint: 'That is two copies of thread A. Which thread fills the slots while A waits?'
+        error_type: smt-doubles-one-thread
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - 'A alone: 2 + 3 + 0 + 0 + 0 + 1 + 2 + 2 = 10 used, 22 empty.'
+        - 'SMT: 3 + 4 + 3 + 2 + 2 + 1 + 3 + 3 = 21 used, 11 empty.'
+      why: 'B runs while A waits for memory: SMT turns stall cycles into work.'
+      wrong_answers:
+        - {
+            answers: { used-smt: 20 },
+            why_wrong: "Thread B is not a copy of A; add B's numbers, at most 4 per cycle.",
+          }
+  - id: spec
+    title: Read a spec sheet
+    brief: Read the spec sheet of an example desktop CPU (not a real product) and answer.
+    worksheet:
+      figure: |-
+        Cores:      8, each with SMT (2 threads)
+        L1 cache:   48 KB data + 32 KB instructions, per core
+        L2 cache:   1 MB per core
+        L3 cache:   32 MB, shared
+        Memory:     DDR5-5600, 2 channels of 64 bits
+        Clock:      4.0 GHz
+      fields:
+        - { id: logical, label: 'Logical processors', kind: number, answer: 16 }
+        - { id: l1d, label: 'L1 data cache of all cores together (KB)', kind: number, answer: 384 }
+        - { id: l2, label: 'L2 cache of all cores together (MB)', kind: number, answer: 8 }
+        - {
+            id: bw,
+            label: 'Peak memory bandwidth in GB/s (each transfer moves 8 bytes per channel)',
+            kind: number,
+            answer: 89.6,
+          }
+        - {
+            id: ram,
+            label: 'A RAM access takes 80 ns. How many clock cycles is that?',
+            kind: number,
+            answer: 320,
+          }
+    hints:
+      - { cost: 0, text: 'Multiply each per-core number by 8 cores.' }
+      - { cost: 5, text: 'DDR5-5600 makes 5,600 million transfers per second on each channel.' }
+      - { cost: 10, text: '2 × 8 bytes × 5.6 G = 89.6 GB/s. 80 ns × 4 cycles per ns = 320.' }
+    misconceptions:
+      - match: { field_equals: { field: bw, value: 44.8 } }
+        hint: 'That is one channel. How many channels does this CPU have?'
+        error_type: one-channel-only
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      steps:
+        - '8 cores × 2 = 16 logical processors. 8 × 48 KB = 384 KB of L1 data. 8 × 1 MB = 8 MB of L2.'
+        - '2 channels × 8 bytes × 5,600 M/s = 89.6 GB/s.'
+        - '4 GHz = 4 cycles per ns, so 80 ns = 320 cycles.'
+      why: 'A RAM access costs hundreds of cycles; that is why the caches take so much of the chip.'
+      wrong_answers:
+        - { answers: { bw: 44.8 }, why_wrong: '44.8 GB/s is one channel; two channels double it.' }
+mastery_check:
+  - id: q1
+    question: 'Why is "8 cores / 16 threads" not the same as 16 cores?'
+    choices:
+      - 'Two threads of one core share its execution units and caches.'
+      - 'Threads are slower than cores by law.'
+      - 'The operating system cannot use threads.'
+      - 'It is the same.'
+    answer: 0
+    concept: parallelism
+  - id: q2
+    question: 'What does speculative execution do?'
+    choices:
+      - 'It runs instructions after a predicted branch before the branch is decided, and drops them if the guess was wrong.'
+      - 'It runs each instruction two times.'
+      - 'It guesses the result of an ADD.'
+      - 'It stops the CPU when it is not sure.'
+    answer: 0
+    concept: parallelism
+  - id: q3
+    question: 'When does SMT help most?'
+    choices:
+      - 'When one thread often waits, for example on cache misses.'
+      - 'When both threads use the same unit all the time.'
+      - 'When there is only one thread.'
+      - 'Never.'
+    answer: 0
+    concept: parallelism
+  - id: q4
+    question: 'What is SIMD?'
+    choices:
+      - 'One instruction that works on several data values at once, in a vector register.'
+      - 'Several cores that run one program.'
+      - 'A kind of cache.'
+      - 'A slow mode of the CPU.'
+    answer: 0
+    concept: parallelism
+  - id: q5
+    question: 'What happens in a context switch?'
+    choices:
+      - 'The operating system saves the registers of one thread and loads those of another.'
+      - 'The CPU changes its clock.'
+      - 'The cache is cleared.'
+      - 'A thread moves to the GPU.'
+    answer: 0
+    concept: parallelism
+why_it_works: 'Every trick in this level fills more issue slots: more instructions per cycle from one thread (superscalar, out-of-order) or from two (SMT).'
+real_world: 'Your phone mixes big and small cores and switches threads between them many times per second to save power.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L20-slots, L20-spec-bw, L20-spec, L20-simd-def, L20-cores-vs-threads]

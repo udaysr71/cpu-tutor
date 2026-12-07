@@ -1,0 +1,85 @@
+id: L12-decode
+content_version: 13
+world: 4
+level: L12
+type: build
+title: Instruction decoder
+brief: >-
+  Your **ISA** has eight instructions in one byte. Bits 7–5 are the **opcode**. Bits 4–3 are RD,
+  the register that is written. Bits 2–1 are RS, the source register. LOADI uses bits 2–0 as an
+  **immediate** value. Opcodes: 0 AND, 1 OR, 2 MOV, 3 NOT, 4 ADD, 5 SUB, 6 LOADI, 7 HALT. Build the
+  **decoder**: from IR, make the control word of your datapath and HALT.
+concepts: [isa, control]
+terms:
+  [
+    ISA,
+    machine code,
+    instruction,
+    instruction format,
+    opcode,
+    operand,
+    immediate,
+    register field,
+    encoding,
+    decoding,
+  ]
+requires: [L11-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, NOR, XOR, MUX]
+pins:
+  inputs: [{ name: IR, width: 8 }]
+  outputs:
+    - { name: IMM, width: 8 }
+    - { name: ISEL, width: 1 }
+    - { name: OP, width: 3 }
+    - { name: RA, width: 2 }
+    - { name: RB, width: 2 }
+    - { name: WA, width: 2 }
+    - { name: WE, width: 1 }
+    - { name: HALT, width: 1 }
+tests:
+  mode: exhaustive
+  formula: 'IMM = IR & 7; ISEL = (IR >> 5) == 6; OP = ((IR >> 5) == 2) | ((IR >> 5) >= 6) ? 1 : IR >> 5; RA = (IR >> 6) == 1 ? (IR >> 1) & 3 : (IR >> 3) & 3; RB = (IR >> 1) & 3; WA = (IR >> 3) & 3; WE = (IR >> 5) != 7; HALT = (IR >> 5) == 7'
+hints:
+  - {
+      cost: 0,
+      text: 'Opcodes 0, 1, 3, 4 and 5 are the ALU op codes, so OP is the opcode for them. MOV, LOADI and HALT use OR (1).',
+    }
+  - {
+      cost: 5,
+      text: 'WA = RD and RB = RS. MOV and NOT (opcodes 2 and 3) read RS on port A; the others read RD. IMM = bits 2–0.',
+    }
+  - {
+      cost: 10,
+      text: 'HALT = b7 AND b6 AND b5. ISEL = b7 AND b6 AND NOT b5. OP: bit 2 = b7 AND NOT b6, bit 1 = NOT b7 AND b6 AND b5, bit 0 = b5 OR b6.',
+    }
+unlocks_part: DECODE
+misconceptions:
+  - match: { circuit_equals: wrong/L12-decode-ra-rd.json }
+    hint: 'MOV R1, R2 copies R2. Which register does port A read for MOV and NOT?'
+    error_type: mov-reads-rd
+  - match: { circuit_equals: wrong/L12-decode-swapped.json }
+    hint: 'Bits 4–3 name the register that is written. Which field goes to WA?'
+    error_type: register-fields-swapped
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L12-decode.json
+  steps:
+    - 'Split IR into bits. IMM = merge(b0, b1, b2, 0, 0, 0, 0, 0). RB = merge(b1, b2). WA = merge(b3, b4).'
+    - 'sel = NOT b7 AND b6 (MOV or NOT). RA = MUX(RD, RS, sel), one MUX for each bit.'
+    - 'HALT = b7 AND b6 AND b5, WE = NOT HALT, ISEL = b7 AND b6 AND NOT b5.'
+    - 'OP bit 2 = b7 AND NOT b6. OP bit 1 = sel AND b5. OP bit 0 = b5 OR b6.'
+  why: 'The decoder is the control-word table of your ISA, made of gates: one opcode in, one control word out.'
+  wrong_answers:
+    - {
+        circuit: wrong/L12-decode-ra-rd.json,
+        why_wrong: 'Port A always reads RD, so MOV and NOT use the wrong source register.',
+      }
+    - {
+        circuit: wrong/L12-decode-swapped.json,
+        why_wrong: 'RD and RS are swapped, so the result goes into the source register.',
+      }
+why_it_works: 'The opcodes were chosen to match the ALU op codes. Good encoding makes the decoder small.'
+real_world: 'RISC-V puts the register fields at the same bits in every format, for the same reason: a fast, simple decoder.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L12-isa-def, L12-opcode-def, L12-format-def, L12-encode-predict, L12-decode-predict]

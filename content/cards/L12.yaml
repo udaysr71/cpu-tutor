@@ -1,0 +1,67 @@
+level: L12
+cards:
+  - id: L12-isa-def
+    type: definition
+    front: 'What is an instruction set architecture (ISA)?'
+    back: 'The contract between programs and the CPU: the instructions, the registers and how each instruction is encoded.'
+    tags: [isa]
+  - id: L12-opcode-def
+    type: definition
+    front: 'What is the opcode of an instruction?'
+    back: 'The field that says which operation to do. In your ISA it is bits 7–5.'
+    tags: [isa]
+  - id: L12-format-def
+    type: definition
+    front: 'What is the instruction format of your ISA?'
+    back: 'Bits 7–5 opcode, bits 4–3 RD, bits 2–1 RS. LOADI uses bits 2–0 as the immediate value.'
+    tags: [isa]
+  - id: L12-encode-predict
+    type: predict
+    front: 'Encode SUB R2, R3 (opcode 5) as one byte.'
+    back: '5 × 32 + 2 × 8 + 3 × 2 = 160 + 16 + 6 = 182 = 0xB6.'
+    tags: [isa]
+  - id: L12-decode-predict
+    type: predict
+    front: 'IR = 0x9A. Which instruction is it?'
+    back: '0x9A = 100 11 01 0: opcode 4 (ADD), RD = 3, RS = 1. ADD R3, R1.'
+    tags: [isa]
+  - id: L12-tstate-def
+    type: definition
+    front: 'What is a T-state?'
+    back: 'One clock cycle of an instruction. Your CPU has two: T0 fetch and T1 execute.'
+    tags: [control]
+  - id: L12-hardwired-def
+    type: compare
+    front: 'Hardwired control or microcoded control: which is the control unit you built?'
+    back: 'Hardwired: gates make the control signals. Microcoded control reads them from a table in a control store.'
+    tags: [control]
+  - id: L12-halt-def
+    type: why
+    front: 'Why must HALT act only in an execute step?'
+    back: 'In a fetch step, IR still holds the old instruction. Only in the execute step is IR the instruction that runs now.'
+    tags: [control]
+  - id: L12-machinecode-def
+    type: definition
+    front: 'What is machine code?'
+    back: 'A program as the bytes that the CPU reads and runs.'
+    tags: [isa]
+  - id: L12-risc-cisc
+    type: compare
+    front: 'RISC and CISC: what is the difference?'
+    back: 'RISC has few, simple instructions of a fixed length. CISC has many, complex instructions, often of variable length.'
+    tags: [isa]
+  - id: L12-microcode-def
+    type: definition
+    front: 'What is microcode?'
+    back: 'A table of microinstructions in a control store. Each microinstruction is one control word for one step.'
+    tags: [control]
+  - id: L12-loadstore-def
+    type: definition
+    front: 'What is a load-store architecture?'
+    back: 'An ISA in which only LOAD and STORE use memory. All other instructions use registers.'
+    tags: [isa]
+  - id: L12-trace-predict
+    type: predict
+    front: 'Your CPU runs LOADI R0, 6 / LOADI R1, 3 / ADD R0, R1. What is in R0 after the third execute step?'
+    back: 'R0 = 6 + 3 = 9.'
+    tags: [isa, control]

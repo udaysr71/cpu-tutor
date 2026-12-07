@@ -1,0 +1,47 @@
+id: L00-bits
+content_version: 24
+world: 1
+level: L00
+type: trace
+title: Counting with bits
+brief: >-
+  A group of bits is a **binary** number. Each place is worth twice the place to its right: 1, 2,
+  4, 8, and so on. With n bits there are 2ⁿ patterns.
+concepts: [signals, numbers]
+terms: [binary]
+requires: [L00-switches]
+worksheet:
+  figure: |-
+    Places:   8 4 2 1
+    0101  =   0 + 4 + 0 + 1 = 5
+  fields:
+    - { id: b101, label: 'Value of 101', kind: number, answer: 5 }
+    - { id: b1111, label: 'Largest value of 4 bits', kind: number, answer: 15 }
+    - { id: n3, label: 'Patterns of 3 bits', kind: number, answer: 8 }
+    - { id: b8, label: 'Patterns of 8 bits', kind: number, answer: 256 }
+    - { id: need, label: 'Fewest bits for 100 different values', kind: number, answer: 7 }
+hints:
+  - { cost: 0, text: 'Write the places 8, 4, 2, 1 over the bits.' }
+  - { cost: 0, text: 'Each extra bit doubles the patterns: 2, 4, 8, 16, …' }
+  - { cost: 0, text: '6 bits give 64 patterns, 7 bits give 128.' }
+misconceptions:
+  - match: { field_equals: { field: b1111, value: 16 } }
+    hint: '4 bits have 16 patterns, but one of them is 0. What is the largest?'
+    error_type: off-by-one-range
+solution:
+  cost: 0
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - '101 = 4 + 1 = 5. 1111 = 8 + 4 + 2 + 1 = 15.'
+    - '3 bits: 2³ = 8 patterns. 8 bits: 256.'
+    - '100 values need 7 bits: 2⁷ = 128 ≥ 100, but 2⁶ = 64 < 100.'
+  why: 'Patterns count from 0, so n bits hold the values 0 to 2ⁿ − 1.'
+  wrong_answers:
+    - {
+        answers: { b1111: 16 },
+        why_wrong: '16 is the number of patterns; the largest value is 15.',
+      }
+why_it_works: 'Two signals per wire are easy to tell apart, even with noise; many wires together give large numbers.'
+real_world: 'A byte is 8 bits, so it has 256 values; a 64-bit CPU works on 64 bits at once.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L00-places, L00-patterns]

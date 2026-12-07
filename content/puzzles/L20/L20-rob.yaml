@@ -1,0 +1,77 @@
+id: L20-rob
+content_version: 30
+world: 6
+level: L20
+type: trace
+side_quest: true
+title: Retire in order
+brief: >-
+  Instructions finish out of order, but they **retire** in order: a result reaches the register
+  file only when every older instruction has retired. That gives a **precise exception**: the
+  operating system sees every instruction before the fault done, and none after it.
+concepts: [out-of-order]
+terms: [retire, precise exception]
+requires: [L20-boss]
+worksheet:
+  figure: |-
+    Reorder buffer, oldest at the top:
+      1  ADD R1, R2       done
+      2  LD  R3, [R0]     waiting for the cache
+      3  SUB R2, R1       done
+      4  ST  [R5], R2     done, with a page fault on its address
+      5  OR  R0, R1       done
+
+    An entry retires when it is done and every older entry has retired.
+    An entry with a fault does not retire: the core throws it and every younger
+    entry away, then runs the handler.
+  fields:
+    - { id: now, label: 'Entries that retire this cycle', kind: text, answer: '1' }
+    - {
+        id: r2,
+        label: 'Has R2 in the register file changed yet? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: next,
+        label: 'Entry 2 finishes. Entries that retire before the fault is taken (for example: 1, 4)',
+        kind: text,
+        answer: '2,3',
+        accept: ['3,2'],
+      }
+    - { id: flush, label: 'Entries thrown away', kind: text, answer: '4,5', accept: ['5,4'] }
+    - {
+        id: fault,
+        label: 'Entry at which the handler later restarts the program',
+        kind: number,
+        answer: 4,
+      }
+hints:
+  - { cost: 0, text: 'Walk from the top. Stop at the first entry that is not done.' }
+  - { cost: 5, text: 'Entry 2 waits, so entries 3 to 5 wait too, even though they are done.' }
+  - {
+      cost: 10,
+      text: 'When entry 2 is done, 2 and 3 retire. Entry 4 has the fault: it and entry 5 are thrown away.',
+    }
+misconceptions:
+  - match: { field_equals: { field: next, value: '2,3,5' } }
+    hint: 'Entry 5 is younger than the store that failed. Can the program see its result?'
+    error_type: retired-past-exception
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Entry 1 is done and oldest: it retires. Entry 2 is not done, so retirement stops.'
+    - 'SUB is done, but it has not retired, so R2 in the register file is unchanged.'
+    - 'When the load finishes, 2 and 3 retire. Entry 4 has the fault, so 4 and 5 are thrown away.'
+    - 'The handler fixes the page and the program restarts at entry 4, the store.'
+  why: 'In-order retirement makes the state exactly that of a CPU that ran one instruction at a time.'
+  wrong_answers:
+    - {
+        answers: { next: '2,3,5' },
+        why_wrong: 'Entry 5 comes after the faulting store, so its result must not reach the registers.',
+      }
+why_it_works: 'Work done out of order stays hidden in the reorder buffer until retirement makes it real.'
+real_world: 'The same rule lets a core throw away the work after a mispredicted branch: nothing after it has retired.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L20-retire-def, L20-precise-why]

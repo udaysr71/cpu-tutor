@@ -1,0 +1,79 @@
+id: L21-neuron
+content_version: 22
+world: 6
+level: L21
+type: program
+title: One neuron on your CPU
+brief: >-
+  A **neuron** computes a dot product of its inputs x and **weights** w, then an **activation
+  function**. Use **ReLU**: a negative sum becomes 0. Store ReLU(x0·w0 + x1·w1 + x2·w2 + x3·w3) at
+  address 90. x is at 80–83 (0 to 15); w is at 84–87 as signed bytes. The sum fits in a signed
+  byte.
+concepts: [ai, loops]
+terms: [neuron, weight, activation function, ReLU]
+requires: [L21-mac]
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 3000
+  cases:
+    - {
+        name: 'All weights 1',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 1, 1, 1, 1] }],
+        expect: { mem: [{ at: 0x90, bytes: [10] }] },
+      }
+    - {
+        name: 'Mixed weights',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 2, 255, 0, 3] }],
+        expect: { mem: [{ at: 0x90, bytes: [12] }] },
+      }
+    - {
+        name: 'Negative sum',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 255, 255, 255, 255] }],
+        expect: { mem: [{ at: 0x90, bytes: [0] }] },
+      }
+    - {
+        name: 'Large inputs',
+        data: [{ at: 0x80, bytes: [15, 1, 0, 2, 3, 251, 9, 20] }],
+        expect: { mem: [{ at: 0x90, bytes: [80] }] },
+      }
+    - {
+        name: 'Small negative',
+        data: [{ at: 0x80, bytes: [2, 3, 0, 0, 246, 5, 0, 0] }],
+        expect: { mem: [{ at: 0x90, bytes: [0] }] },
+      }
+hints:
+  - {
+      cost: 0,
+      text: 'Your CPU has no multiply. Which loop from L13 multiplies? Which number should be its counter?',
+    }
+  - {
+      cost: 5,
+      text: 'Add w to the sum x times: x is small, and adding a signed byte wraps to the right signed result.',
+    }
+  - {
+      cost: 10,
+      text: 'After the four products, OR R0 with 0 to set N from bit 7. JN to a line that sets R0 = 0. Then store at 90.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L21-neuron-norelu.asm }
+    hint: 'A negative sum is stored as F6. What must ReLU do with a negative sum?'
+    error_type: relu-missing
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L21-neuron.asm
+  steps:
+    - 'R0 = 0. For each of the 4 inputs: R2 = x (counter), R3 = w; add R3 to R0, R2 times.'
+    - 'Keep the input pointer on the stack while R1 is a temporary register.'
+    - 'OR R0 with 0 to set N. If N = 1, R0 = 0 (ReLU). Store R0 at 90.'
+  why: "Two's complement addition wraps: adding 255 is the same as subtracting 1, so signed weights need no special code."
+  wrong_answers:
+    - {
+        program: programs/L21-neuron-norelu.asm,
+        why_wrong: 'With no ReLU, a negative sum is stored as a large unsigned byte.',
+      }
+why_it_works: 'Your CPU just ran a tiny neural network layer: 4 multiplies, 3 additions and one activation.'
+real_world: 'A large language model does the same thing billions of times for each word it writes.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-neuron-def, L21-relu-def, L21-signed-add]

@@ -1,0 +1,71 @@
+id: L12-control
+content_version: 13
+world: 4
+level: L12
+type: build
+title: Control unit
+brief: >-
+  Build the **control unit** as a state machine with two **T-states**. T = 0 is fetch and T = 1 is
+  execute; each clock edge goes to the other one. HALT in an execute step sets H = 1. Then the
+  machine stops: T stays 0. RST sets T = 0 and H = 0.
+concepts: [control, fsm]
+terms: [control unit, hardwired control, T-state, HALT]
+requires: [L12-decode]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, NOR, XOR, MUX, DFF]
+pins:
+  inputs: [{ name: HALT, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
+  outputs: [{ name: T, width: 1 }, { name: H, width: 1 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { HALT: 0, RST: 1 }, expected: { T: 0, H: 0 } }
+    - { inputs: { HALT: 0, RST: 0 }, expected: { T: 1, H: 0 } }
+    - { inputs: { HALT: 0, RST: 0 }, expected: { T: 0, H: 0 } }
+    - { inputs: { HALT: 0, RST: 0 }, expected: { T: 1, H: 0 } }
+    - { inputs: { HALT: 1, RST: 0 }, expected: { T: 0, H: 1 } }
+    - { inputs: { HALT: 0, RST: 0 }, expected: { T: 0, H: 1 } }
+    - { inputs: { HALT: 1, RST: 0 }, expected: { T: 0, H: 1 } }
+    - { inputs: { HALT: 0, RST: 1 }, expected: { T: 0, H: 0 } }
+    - { inputs: { HALT: 1, RST: 0 }, expected: { T: 1, H: 0 } }
+    - { inputs: { HALT: 1, RST: 0 }, expected: { T: 0, H: 1 } }
+hints:
+  - { cost: 0, text: 'Write the next-state table: T, H, RST and HALT in; the next T and H out.' }
+  - {
+      cost: 5,
+      text: 'Next T = 1 only when RST = 0, H = 0 and T = 0. That is one NOR of three signals.',
+    }
+  - {
+      cost: 10,
+      text: 'Next H = NOT RST AND (H OR (T AND HALT)). Use two DFFs: ft for T and fh for H.',
+    }
+unlocks_part: CTRL
+misconceptions:
+  - match: { circuit_equals: wrong/L12-control-any-step.json }
+    hint: 'HALT came in a fetch step, and the machine stopped. In which T-state is IR the new instruction?'
+    error_type: halt-any-step
+  - match: { circuit_equals: wrong/L12-control-no-hold.json }
+    hint: 'H = 1, but T still changes. What must H do to the next T?'
+    error_type: halt-does-not-stop
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L12-control.json
+  steps:
+    - 'Add two DFF chips: ft (T) and fh (H). Connect CLK to both.'
+    - 'ft.D = NOR(RST OR fh.Q, ft.Q).'
+    - 'fh.D = NOT RST AND (fh.Q OR (ft.Q AND HALT)).'
+  why: 'This is hardwired control: the next state and the control signals come from gates, not from a stored table.'
+  wrong_answers:
+    - {
+        circuit: wrong/L12-control-any-step.json,
+        why_wrong: 'HALT is not gated with T, so an old HALT in IR stops the machine during a fetch.',
+      }
+    - {
+        circuit: wrong/L12-control-no-hold.json,
+        why_wrong: 'H does not hold T at 0, so the halted machine still fetches.',
+      }
+why_it_works: 'Two bits of state are enough: T says which step of the instruction runs, and H says if the machine runs at all.'
+real_world: 'Simple CPUs such as the 6502 count T-states the same way; each instruction takes a fixed number of them.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L12-tstate-def, L12-hardwired-def, L12-halt-def]

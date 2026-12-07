@@ -1,0 +1,105 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MAJ",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 1
+    },
+    {
+      "name": "B",
+      "width": 1
+    },
+    {
+      "name": "C",
+      "width": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "OUT",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "ab",
+      "type": "NAND"
+    },
+    {
+      "id": "ac",
+      "type": "NAND"
+    },
+    {
+      "id": "bc",
+      "type": "NAND"
+    },
+    {
+      "id": "m",
+      "type": "NAND"
+    },
+    {
+      "id": "mi",
+      "type": "NAND"
+    },
+    {
+      "id": "o",
+      "type": "NAND"
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "ab.a"
+    },
+    {
+      "from": "B",
+      "to": "ab.b"
+    },
+    {
+      "from": "A",
+      "to": "ac.a"
+    },
+    {
+      "from": "C",
+      "to": "ac.b"
+    },
+    {
+      "from": "B",
+      "to": "bc.a"
+    },
+    {
+      "from": "C",
+      "to": "bc.b"
+    },
+    {
+      "from": "ab.out",
+      "to": "m.a"
+    },
+    {
+      "from": "ac.out",
+      "to": "m.b"
+    },
+    {
+      "from": "m.out",
+      "to": "mi.a"
+    },
+    {
+      "from": "m.out",
+      "to": "mi.b"
+    },
+    {
+      "from": "mi.out",
+      "to": "o.a"
+    },
+    {
+      "from": "bc.out",
+      "to": "o.b"
+    },
+    {
+      "from": "o.out",
+      "to": "OUT"
+    }
+  ]
+}

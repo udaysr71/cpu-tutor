@@ -1,0 +1,74 @@
+id: L07-dlatch
+content_version: 7
+world: 3
+level: L07
+type: build
+title: D latch
+brief: >-
+  Build a **D latch**. When E = 1, Q follows D: the latch is **transparent**. When E = 0, Q keeps
+  its last value. Use the SR chip. A D latch has no forbidden state.
+concepts: [latch, state, enable]
+terms: [D latch, transparent]
+requires: [L07-sr]
+allowed_parts: [NAND, NOT, AND, OR, SR]
+pins:
+  inputs: [{ name: D, width: 1 }, { name: E, width: 1 }]
+  outputs: [{ name: Q, width: 1 }]
+tests:
+  mode: clocked
+  vectors:
+    - { inputs: { D: 1, E: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, E: 1 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, E: 1 }, expected: { Q: 1 } }
+    - { inputs: { D: 1, E: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, E: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 1, E: 0 }, expected: { Q: 1 } }
+    - { inputs: { D: 0, E: 1 }, expected: { Q: 0 } }
+    - { inputs: { D: 0, E: 0 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, E: 0 }, expected: { Q: 0 } }
+    - { inputs: { D: 1, E: 1 }, expected: { Q: 1 } }
+stars: { gates: [9, 6, 4] }
+hints:
+  - {
+      cost: 0,
+      text: 'The SR chip sets Q with S = 1 and resets Q with R = 1. Which of them does D = 1 need?',
+    }
+  - {
+      cost: 5,
+      text: 'Connect S = D AND E. Connect R = (NOT D) AND E. When E = 0, S and R are both 0, so the latch holds.',
+    }
+  - {
+      cost: 10,
+      text: 'For 3 stars, use 4 NANDs. s = NAND(D, E) and r = NAND(s, E) already are the inverted S and R of the loop.',
+    }
+unlocks_part: DLATCH
+misconceptions:
+  - match: { circuit_equals: wrong/L07-dlatch-no-enable.json }
+    hint: 'Set E = 0. Then change D. Q must not change. What does E do in your circuit?'
+    error_type: latch-no-enable
+  - match: { circuit_equals: wrong/L07-dlatch-one-side.json }
+    hint: 'Set D = 1 with E = 1, then E = 0, then D = 0. Q must stay 1. Does E stop the reset input too?'
+    error_type: latch-enable-one-side
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L07-dlatch.json
+  steps:
+    - 'With chips: S = D AND E and R = (NOT D) AND E go into an SR chip. Q of the chip is Q. That uses 9 NANDs.'
+    - 'With 4 NANDs: make s = NAND(D, E) and r = NAND(s, E).'
+    - 'Make q = NAND(s, qn) and qn = NAND(r, q). Connect q to Q.'
+  why: 'When E = 1, S and R are D and NOT D, so Q becomes D. When E = 0, S = 0 and R = 0, so the latch holds. S and R are never both 1.'
+  gate_count_note: '4 NANDs. NAND(s, E) is NAND(NOT D, E) when E = 1, and 1 when E = 0, so it needs no NOT.'
+  wrong_answers:
+    - {
+        circuit: wrong/L07-dlatch-no-enable.json,
+        why_wrong: 'Q is a copy of D. It does not keep a value when E = 0.',
+      }
+    - {
+        circuit: wrong/L07-dlatch-one-side.json,
+        why_wrong: 'E controls only S. When E = 0 and D = 0, R = 1 resets the latch.',
+      }
+why_it_works: 'The enable E opens and closes a gate in front of the latch. Open, Q follows D. Closed, the loop keeps the last D.'
+real_world: 'Latches hold values in some fast CPU paths. Most registers use flip-flops, which you build next.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L07-dlatch-def, L07-transparent]

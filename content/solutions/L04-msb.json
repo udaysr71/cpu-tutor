@@ -1,0 +1,42 @@
+{
+  "format": "cpu-tutor/netlist",
+  "version": 1,
+  "name": "MSB-LSB",
+  "inputs": [
+    {
+      "name": "A",
+      "width": 8
+    }
+  ],
+  "outputs": [
+    {
+      "name": "MSB",
+      "width": 1
+    },
+    {
+      "name": "LSB",
+      "width": 1
+    }
+  ],
+  "parts": [
+    {
+      "id": "sp",
+      "type": "SPLIT",
+      "width": 8
+    }
+  ],
+  "wires": [
+    {
+      "from": "A",
+      "to": "sp.in"
+    },
+    {
+      "from": "sp.o7",
+      "to": "MSB"
+    },
+    {
+      "from": "sp.o0",
+      "to": "LSB"
+    }
+  ]
+}

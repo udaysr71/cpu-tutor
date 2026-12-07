@@ -1,0 +1,4 @@
+level: L01
+cards:
+  - { id: L01-nor-def, type: definition, front: 'What is NOR?', back: 'NOT(A OR B).' }
+  - { id: L01-nor-predict, type: predict, front: 'NOR(1, 0) = ?', back: '0' }

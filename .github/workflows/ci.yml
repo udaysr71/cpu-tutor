@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          # Node runs the TypeScript scripts directly (type stripping), so it must be 24 or newer.
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      # Every reference solution passes and every wrong answer fails (CLAUDE.md rule 6).
+      - run: npm run build:content -- --check
+      - run: npm run economy
+      - run: npm run build
+      # The single-file playtest page still builds.
+      - run: npm run package:playtest
+      # UI tests against the built app (Playwright's Chromium in CI, Edge locally).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui

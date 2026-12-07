@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpu-tutor.local/schemas/achievements.schema.json",
+  "title": "Achievements",
+  "description": "content/achievements.yaml: few, hard achievements tied to mastery. Earned achievements are derived from the event log.",
+  "type": "object",
+  "required": ["achievements"],
+  "additionalProperties": false,
+  "properties": {
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "text", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "secret": { "type": "boolean" },
+          "rule": { "$ref": "#/$defs/rule" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "puzzle"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "pass" },
+            "puzzle": { "type": "string" },
+            "section": { "type": "string" },
+            "max_gates": { "type": "integer", "minimum": 1 },
+            "max_depth": { "type": "integer", "minimum": 1 },
+            "no_help": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "puzzle"],
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "boss_clean" }, "puzzle": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "level"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["level_clean", "level_stars"] },
+            "level": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": { "kind": { "enum": ["fixed_next_run", "rebuild", "skip_test"] } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "days"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["review_gap", "review_streak"] },
+            "days": { "type": "integer", "minimum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "error_type"],
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "mistake" }, "error_type": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "mistakes" },
+            "count": { "type": "integer", "minimum": 2 }
+          }
+        }
+      ]
+    }
+  }
+}

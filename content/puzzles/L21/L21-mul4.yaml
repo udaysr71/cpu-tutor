@@ -1,0 +1,57 @@
+id: L21-mul4
+content_version: 22
+world: 6
+level: L21
+type: build
+title: 4 × 4 multiplier
+brief: >-
+  A neural network is mostly **matrix multiplication**, and that is mostly multiplying. Build a
+  **shift-and-add multiplier**: P = A × B. For each 1 bit of B, add A shifted left by the place of
+  that bit. This is long multiplication in binary.
+concepts: [ai, arithmetic]
+terms: [matrix multiplication, shift-and-add multiplier, array multiplier]
+requires: [L20-boss]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, ADD8]
+pins:
+  inputs: [{ name: A, width: 4 }, { name: B, width: 4 }]
+  outputs: [{ name: P, width: 8 }]
+tests:
+  mode: exhaustive
+  formula: 'P = A * B'
+hints:
+  - { cost: 0, text: 'Multiply 1011 by 0110 on paper in binary. What do you add on each line?' }
+  - { cost: 5, text: 'Line i is A << i when bit i of B is 1, else 0. A MUX8 picks it.' }
+  - {
+      cost: 10,
+      text: 'Make A << i with SPLIT and MERGE (zeros in the low bits). Add the four lines with three ADD8 chips.',
+    }
+unlocks_part: MUL4
+misconceptions:
+  - match: { circuit_equals: wrong/L21-mul4-no-shift.json }
+    hint: '3 × 2 gives 3. Must each line be shifted?'
+    error_type: partial-product-not-shifted
+  - match: { circuit_equals: wrong/L21-mul4-or.json }
+    hint: '3 × 3 gives 7, not 9. Do you add the lines or OR them?'
+    error_type: partials-ored
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L21-mul4.json
+  steps:
+    - "Split A and B. For i = 0 to 3, MERGE an 8-bit A << i: A's bits at places i to i + 3, zeros elsewhere."
+    - 'MUX8 m_i: A = 0, B = A << i, S = B bit i.'
+    - 'Three ADD8 chips: m0 + m1, + m2, + m3 = P.'
+  why: 'Each 1 bit of B adds one shifted copy of A, just as each digit adds one line in long multiplication.'
+  wrong_answers:
+    - {
+        circuit: wrong/L21-mul4-no-shift.json,
+        why_wrong: 'The lines are not shifted, so 3 × 2 = 3 + 0.',
+      }
+    - {
+        circuit: wrong/L21-mul4-or.json,
+        why_wrong: 'OR in place of ADD loses the carries: 3 × 3 = 3 OR 6 = 7.',
+      }
+why_it_works: 'Your ALU had no multiply; now multiplying is one pass through gates, not a loop.'
+real_world: 'An array multiplier lays out the same rows in parallel; a 64-bit multiplier has 64 rows and finishes in a few cycles.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-shift-add, L21-mul-predict]

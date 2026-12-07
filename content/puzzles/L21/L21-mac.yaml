@@ -1,0 +1,73 @@
+id: L21-mac
+content_version: 22
+world: 6
+level: L21
+type: build
+title: MAC unit
+brief: >-
+  A **dot product** is a chain of **multiply-accumulate** (MAC) steps: ACC = ACC + A × B. Build a
+  MAC unit with your MUL4 chip, an adder and an accumulator register. At each clock edge: CLR = 1
+  sets ACC = 0; else EN = 1 adds A × B (wrap at 256); else ACC keeps its value.
+concepts: [ai]
+terms: [dot product, multiply-accumulate (MAC)]
+requires: [L21-mul4]
+allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, ADD8, REG8, MUL4]
+pins:
+  inputs:
+    - { name: A, width: 4 }
+    - { name: B, width: 4 }
+    - { name: EN, width: 1 }
+    - { name: CLR, width: 1 }
+    - { name: CLK, width: 1 }
+  outputs: [{ name: ACC, width: 8 }]
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - { inputs: { A: 0, B: 0, EN: 0, CLR: 1 }, expected: { ACC: 0 } }
+    - { inputs: { A: 3, B: 4, EN: 1, CLR: 0 }, expected: { ACC: 12 } }
+    - { inputs: { A: 2, B: 5, EN: 1, CLR: 0 }, expected: { ACC: 22 } }
+    - { inputs: { A: 7, B: 7, EN: 0, CLR: 0 }, expected: { ACC: 22 } }
+    - { inputs: { A: 15, B: 15, EN: 1, CLR: 0 }, expected: { ACC: 247 } }
+    - { inputs: { A: 1, B: 8, EN: 1, CLR: 0 }, expected: { ACC: 255 } }
+    - { inputs: { A: 1, B: 1, EN: 1, CLR: 0 }, expected: { ACC: 0 } }
+    - { inputs: { A: 5, B: 5, EN: 1, CLR: 0 }, expected: { ACC: 25 } }
+    - { inputs: { A: 5, B: 5, EN: 1, CLR: 1 }, expected: { ACC: 0 } }
+    - { inputs: { A: 6, B: 2, EN: 1, CLR: 0 }, expected: { ACC: 12 } }
+hints:
+  - {
+      cost: 0,
+      text: 'Three parts: a multiplier, an adder and a register. How do they connect in a loop?',
+    }
+  - { cost: 5, text: 'acc.Q + mul.P goes back into the register. A MUX8 picks 0 when CLR = 1.' }
+  - { cost: 10, text: 'LOAD = EN OR CLR. D = MUX8(acc.Q + A × B, 0, CLR). ACC = acc.Q.' }
+unlocks_part: MAC
+misconceptions:
+  - match: { circuit_equals: wrong/L21-mac-no-acc.json }
+    hint: 'ACC shows only the last product. Where does the old ACC go?'
+    error_type: mac-no-accumulate
+  - match: { circuit_equals: wrong/L21-mac-no-clear.json }
+    hint: 'CLR = 1 does not set ACC to 0. Which value must the register load then?'
+    error_type: mac-clear-ignored
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  circuit: solutions/L21-mac.json
+  steps:
+    - 'MUL4 mul: A, B. ADD8 add: A = acc.Q, B = mul.P, CIN = 0.'
+    - 'MUX8 mc: A = add.S, B = 0, S = CLR. acc.D = mc.OUT.'
+    - 'acc.LOAD = EN OR CLR. ACC = acc.Q.'
+  why: 'A MAC does in one cycle what your CPU needs about 70 cycles for in software.'
+  wrong_answers:
+    - {
+        circuit: wrong/L21-mac-no-acc.json,
+        why_wrong: 'It loads A × B alone, so the sum of the products is lost.',
+      }
+    - {
+        circuit: wrong/L21-mac-no-clear.json,
+        why_wrong: 'CLR only enables the load, so ACC takes ACC + A × B in place of 0.',
+      }
+why_it_works: 'A neuron, a filter and a matrix product are all long chains of MACs.'
+real_world: 'An AI accelerator has thousands of MAC units working at the same time; a TPU arranges them in a systolic array.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-mac-def, L21-dot-predict]

@@ -1,0 +1,212 @@
+id: L12-boss
+content_version: 13
+world: 4
+level: L12
+type: boss
+title: 'L12 boss: your CPU runs a program'
+brief: >-
+  Encode a program of five instructions by hand. Then build a CPU from your parts and run the
+  program from a ROM. Then answer five questions. Pass four of the five.
+concepts: [isa, control, datapath]
+terms:
+  [
+    microarchitecture,
+    fixed length,
+    variable length,
+    accumulator,
+    load-store architecture,
+    RISC,
+    CISC,
+    microcode,
+    microinstruction,
+    control store,
+  ]
+requires: [L12-control]
+hints:
+  - {
+      cost: 0,
+      text: 'Byte = opcode × 32 + RD × 8 + RS × 2. For LOADI: opcode × 32 + RD × 8 + value.',
+    }
+  - { cost: 5, text: 'Each instruction takes two clock cycles: fetch (T = 0) and execute (T = 1).' }
+  - {
+      cost: 10,
+      text: 'Load PC and IR only in a fetch step. Write the register file only in an execute step.',
+    }
+sections:
+  - id: rom
+    title: Encode the program
+    brief: >-
+      Put the program in a ROM, one byte for each address: LOADI R0, 6 / LOADI R1, 3 / ADD R0, R1
+      / ADD R0, R0 / HALT. This is **machine code**: the bytes that the CPU reads.
+    allowed_parts: [NAND, CONST, SPLIT, MERGE, MUX8, BUS4]
+    pins:
+      inputs: [{ name: ADDR, width: 3 }]
+      outputs: [{ name: BYTE, width: 8 }]
+    tests:
+      mode: vectors
+      vectors:
+        - { inputs: { ADDR: 0 }, expected: { BYTE: 0xC6 } }
+        - { inputs: { ADDR: 1 }, expected: { BYTE: 0xCB } }
+        - { inputs: { ADDR: 2 }, expected: { BYTE: 0x82 } }
+        - { inputs: { ADDR: 3 }, expected: { BYTE: 0x80 } }
+        - { inputs: { ADDR: 4 }, expected: { BYTE: 0xE0 } }
+    hints:
+      - { cost: 0, text: 'LOADI is opcode 6: 6 × 32 = 192 = 0xC0. Add RD × 8 and the value.' }
+      - { cost: 5, text: 'ADD R0, R1: opcode 4, RD = 0, RS = 1. 4 × 32 + 0 × 8 + 1 × 2 = 0x82.' }
+      - {
+          cost: 10,
+          text: 'Eight constants into two BUS4 chips; ADDR bits 1–0 are SEL, and bit 2 picks the BUS4 with a MUX8.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L12-rom-swapped.json }
+        hint: 'ADD R0, R1 writes R0. Which field holds the register that is written?'
+        error_type: encode-fields-swapped
+      - match: { circuit_equals: wrong/L12-rom-halt-zero.json }
+        hint: 'Byte 0x00 is AND R0, R0. Which opcode is HALT in your ISA?'
+        error_type: halt-is-not-zero
+    solution:
+      cost: 20
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L12-boss--rom.json
+      steps:
+        - 'Bytes: 0xC6, 0xCB, 0x82, 0x80, 0xE0, then 0 at addresses 5 to 7.'
+        - 'Constants b0–b3 into BUS4 r0 and b4–b7 into BUS4 r1. SEL = ADDR bits 1–0.'
+        - 'A MUX8 picks r0 or r1 with ADDR bit 2.'
+      why: 'Hand assembly turns each line into fields, and each field into bits at a fixed place.'
+      wrong_answers:
+        - {
+            circuit: wrong/L12-rom-swapped.json,
+            why_wrong: 'ADD R0, R1 is encoded as 0x88, which is ADD R1, R0: the sum goes into R1.',
+          }
+        - {
+            circuit: wrong/L12-rom-halt-zero.json,
+            why_wrong: 'HALT is opcode 7 (0xE0). Byte 0x00 is AND R0, R0, so the CPU does not stop.',
+          }
+  - id: cpu
+    title: Run the program
+    brief: >-
+      Build the CPU: the PC, the program ROM, IR, your decoder (DECODE), your control unit (CTRL)
+      and your datapath (DATAPATH). Fetch: IR ← ROM[PC] and PC ← PC + 1. Execute: the decoded
+      instruction writes its register. RST sets PC = 0 and IR = 0. Y shows the ALU output.
+    allowed_parts:
+      [
+        NAND,
+        CONST,
+        SPLIT,
+        MERGE,
+        NOT,
+        AND,
+        OR,
+        NOR,
+        MUX,
+        MUX8,
+        INC,
+        REG8,
+        BUS4,
+        DATAPATH,
+        DECODE,
+        CTRL,
+      ]
+    pins:
+      inputs: [{ name: RST, width: 1 }, { name: CLK, width: 1 }]
+      outputs:
+        - { name: PC, width: 8 }
+        - { name: IR, width: 8 }
+        - { name: T, width: 1 }
+        - { name: H, width: 1 }
+        - { name: Y, width: 8 }
+    tests:
+      mode: clocked
+      clock: CLK
+      vectors:
+        - { inputs: { RST: 1 }, expected: { PC: 0, IR: 0, T: 0, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 1, IR: 0xC6, T: 1, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 1, IR: 0xC6, T: 0, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 2, IR: 0xCB, T: 1, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 2, IR: 0xCB, T: 0, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 3, IR: 0x82, T: 1, H: 0, Y: 9 } }
+        - { inputs: { RST: 0 }, expected: { PC: 3, IR: 0x82, T: 0, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 4, IR: 0x80, T: 1, H: 0, Y: 18 } }
+        - { inputs: { RST: 0 }, expected: { PC: 4, IR: 0x80, T: 0, H: 0 } }
+        - { inputs: { RST: 0 }, expected: { PC: 5, IR: 0xE0, T: 1, H: 0, Y: 18 } }
+        - { inputs: { RST: 0 }, expected: { PC: 5, IR: 0xE0, T: 0, H: 1, Y: 18 } }
+        - { inputs: { RST: 0 }, expected: { PC: 5, IR: 0xE0, T: 0, H: 1, Y: 18 } }
+    hints:
+      - { cost: 0, text: 'Start from your L11 fetch unit. Copy your ROM from the first section.' }
+      - { cost: 5, text: 'fetch = NOR(T, H). PC and IR load when fetch = 1 or RST = 1.' }
+      - {
+          cost: 10,
+          text: 'dec.IR from ir.Q; every decoder output to the datapath pin of the same name, but dp.WE = dec.WE AND T. dec.HALT → ctrl.HALT.',
+        }
+    misconceptions:
+      - match: { circuit_equals: wrong/L12-cpu-write-in-fetch.json }
+        hint: 'R0 changed in a fetch step. When may the register file be written?'
+        error_type: write-in-fetch
+      - match: { circuit_equals: wrong/L12-cpu-pc-every-cycle.json }
+        hint: 'PC skips addresses. In which T-state must PC move on?'
+        error_type: pc-every-cycle
+    solution:
+      cost: 40
+      unlock_after: { hint: 3, failed_runs: 3 }
+      circuit: solutions/L12-boss--cpu.json
+      steps:
+        - 'PC: REG8 pc, D = MUX8(INC(pc.Q), 0, RST). IR: REG8 ir, D = MUX8(ROM[pc bits 2–0], 0, RST).'
+        - 'ld = RST OR NOR(ctrl.T, ctrl.H). ld → pc.LOAD and ir.LOAD.'
+        - 'ir.Q → dec.IR. Decoder outputs → datapath, with dp.WE = dec.WE AND ctrl.T.'
+        - 'dec.HALT → ctrl.HALT, RST → ctrl.RST. CLK to pc, ir, dp and ctrl. Outputs: pc.Q, ir.Q, T, H, dp.Y.'
+      why: 'Fetch changes only PC and IR; execute changes only the register file. Each part changes in its own T-state.'
+      wrong_answers:
+        - {
+            circuit: wrong/L12-cpu-write-in-fetch.json,
+            why_wrong: 'WE is not gated with T, so each fetch runs the old instruction again: ADD R0, R1 adds twice.',
+          }
+        - {
+            circuit: wrong/L12-cpu-pc-every-cycle.json,
+            why_wrong: 'PC loads in every cycle, so the execute step skips the next instruction.',
+          }
+mastery_check:
+  - id: q1
+    question: 'What is the difference between an ISA and a microarchitecture?'
+    choices:
+      - 'The ISA is what a program sees: instructions, registers and encoding. The microarchitecture is how one CPU builds it.'
+      - 'They are two names for the same thing.'
+      - 'The ISA is the hardware; the microarchitecture is the software.'
+      - 'The microarchitecture is the list of opcodes.'
+    answer: 0
+    concept: isa
+  - id: q2
+    question: 'What is a load-store architecture?'
+    choices:
+      - 'Only LOAD and STORE use memory; all other instructions use registers.'
+      - 'Every instruction can read memory.'
+      - 'A CPU with no registers.'
+      - 'A CPU that has only an accumulator.'
+    answer: 0
+    concept: isa
+  - id: q3
+    question: 'Which is true for RISC compared with CISC?'
+    choices:
+      - 'RISC has fewer, simpler instructions, often of one fixed length.'
+      - 'RISC has more addressing modes.'
+      - 'RISC instructions have variable length.'
+      - 'RISC CPUs have no registers.'
+    answer: 0
+    concept: isa
+  - id: q4
+    question: 'What is microcode?'
+    choices:
+      - 'A table in a control store: each microinstruction is one control word for one step.'
+      - 'Very short machine code.'
+      - 'The gates of a hardwired control unit.'
+      - 'The program in the ROM.'
+    answer: 0
+    concept: control
+  - id: q5
+    question: 'Your CPU runs a 5-instruction program. How many clock cycles until H = 1?'
+    choices: ['5', '10', '6', '2']
+    answer: 1
+    concept: control
+why_it_works: 'Machine code is only bytes. The decoder gives them meaning, the control unit gives them time, and the datapath does the work.'
+real_world: 'Every CPU runs this loop, billions of times a second: fetch, decode, execute.'
+points: { pass: 30, section: 15, star: 5 }
+cards: [L12-machinecode-def, L12-risc-cisc, L12-microcode-def, L12-loadstore-def, L12-trace-predict]

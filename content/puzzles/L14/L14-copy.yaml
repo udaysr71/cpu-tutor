@@ -1,0 +1,73 @@
+id: L14-copy
+content_version: 15
+world: 5
+level: L14
+type: program
+title: Copy an array
+brief: >-
+  An **array** is bytes next to each other in memory. A **pointer** is a register that holds an
+  address. Copy N bytes from address 81 to address A0. N is at 80. LD R3, [R0] reads the byte at
+  the address in R0: this is **register-indirect addressing**.
+concepts: [memory, loops]
+terms: [load, store, array, pointer, addressing mode, indirect addressing, effective address]
+requires: [L14-sp]
+program_tests:
+  format: hex
+  cpu: references/cpu.json
+  max_cycles: 2000
+  cases:
+    - {
+        name: 'N = 3',
+        data: [{ at: 0x80, bytes: [3, 7, 8, 9] }],
+        expect: { mem: [{ at: 0xA0, bytes: [7, 8, 9, 0] }] },
+      }
+    - {
+        name: 'N = 0',
+        data: [{ at: 0x80, bytes: [0, 5] }],
+        expect: { mem: [{ at: 0xA0, bytes: [0] }, { at: 0x81, bytes: [5] }] },
+      }
+    - {
+        name: 'N = 5',
+        data: [{ at: 0x80, bytes: [5, 10, 20, 30, 40, 50] }],
+        expect: { mem: [{ at: 0xA0, bytes: [10, 20, 30, 40, 50, 0] }] },
+      }
+stars: { bytes: [30, 25, 22] }
+hints:
+  - { cost: 0, text: 'You need two pointers and one counter. Which register holds each?' }
+  - {
+      cost: 5,
+      text: 'R0 = 0x81 (source), R1 = 0xA0 (destination), R2 = N. Each pass: load, store, then move both pointers on.',
+    }
+  - {
+      cost: 10,
+      text: 'LD R3, [R0] is C0 | 3 × 4 | 0 = CC. ST [R1], R3 is D0 | 1 × 4 | 3 = D7. Test R2 at the top of the loop.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L14-copy-stuck.hex }
+    hint: 'Every byte lands at A0. Does the destination pointer move on?'
+    error_type: pointer-not-moved
+  - match: { program_equals: programs/L14-copy-end.hex }
+    hint: 'N = 0 copied bytes. Does the loop test the counter before it copies?'
+    error_type: loop-test-at-end
+solution:
+  cost: 30
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L14-copy.hex
+  steps:
+    - 'R2 = [80]. R0 = 0x81, R1 = 0xA0.'
+    - 'Loop: if R2 = 0, go to HALT. R3 = [R0]. [R1] = R3.'
+    - 'R0 = R0 + 1, R1 = R1 + 1, R2 = R2 − 1. Jump back.'
+  why: 'A pointer turns one instruction into an access to any element: change the register, and the same LD reads the next byte.'
+  wrong_answers:
+    - {
+        program: programs/L14-copy-stuck.hex,
+        why_wrong: 'R1 never moves, so each byte overwrites the one before at A0.',
+      }
+    - {
+        program: programs/L14-copy-end.hex,
+        why_wrong: 'The test is at the end, so N = 0 copies 256 bytes.',
+      }
+why_it_works: 'The effective address is the address that the instruction really uses: here, the value in the pointer register.'
+real_world: 'The C function memcpy is this loop. Fast versions copy 8, 16 or 64 bytes per pass.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L14-pointer-def, L14-modes, L14-ea-def]
