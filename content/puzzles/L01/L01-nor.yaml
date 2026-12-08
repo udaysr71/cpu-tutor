@@ -1,5 +1,5 @@
 id: L01-nor
-content_version: 1
+content_version: 32
 world: 1
 level: L01
 type: optimize
@@ -47,7 +47,7 @@ solution:
       }
     - { circuit: wrong/L01-nor-no-not.json, why_wrong: 'This is OR. It needs one more NOT.' }
 why_it_works: 'By De Morgan, NOT(A OR B) = (NOT A) AND (NOT B). Both forms cost 4 NANDs.'
-real_world: 'A CMOS NOR uses 4 transistors, like NAND. Its PMOS transistors are in series, so it is slower.'
+real_world: 'A CMOS NOR uses 4 transistors, like NAND. Its pMOS transistors are in series, so it is slower.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L01-nor-def, L01-nor-predict]
 unlocks_part: NOR

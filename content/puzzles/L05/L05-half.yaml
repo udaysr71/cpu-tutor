@@ -9,7 +9,7 @@ brief: >-
   on the canvas. Go through the worked example, then run the tests.
 concepts: [half-adder, addition]
 terms: [half adder, sum, carry]
-requires: [L04-boss]
+requires: [L04-boss, L05-lesson]
 allowed_parts: [NAND, XOR, AND, OR]
 pins:
   inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]

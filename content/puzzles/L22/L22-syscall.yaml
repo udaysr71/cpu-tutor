@@ -10,7 +10,7 @@ brief: >-
   write the letter of each step. Then answer one question about **exceptions**.
 concepts: [os]
 terms: [system call, exception, privilege ring, scheduler]
-requires: [L21-boss]
+requires: [L21-boss, L22-lesson]
 order: 4
 worksheet:
   figure: |-

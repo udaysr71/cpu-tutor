@@ -1,0 +1,67 @@
+id: L02-lesson
+content_version: 31
+world: 1
+level: L02
+type: lesson
+title: 'Lesson: Boolean algebra'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - universal-gate
+  - sop
+  - parity
+  - de-morgan
+terms:
+  - Boolean algebra
+  - De Morgan's laws
+  - complement
+  - literal
+  - minterm
+  - maxterm
+  - SOP
+  - POS
+  - canonical form
+  - XNOR
+  - majority
+  - parity bit
+lesson: lessons/L02.md
+requires: [L01-or]
+worksheet:
+  fields:
+    - id: dm
+      label:
+        'By De Morgan, NOT (A AND B) equals which: (NOT A) OR (NOT B), or (NOT A) AND (NOT B)? (write
+        OR or AND)'
+      kind: text
+      answer: OR
+    - id: minterms
+      label: A function of 3 inputs is 1 in 3 rows. How many minterms does its SOP have?
+      kind: number
+      answer: 3
+    - id: parity
+      label: The data bits 1011 have three 1s. What must the even parity bit be?
+      kind: number
+      answer: 1
+hints:
+  - cost: 0
+    text: '"Not both" means at least one is not.'
+  - cost: 0
+    text: One minterm for each row where the output is 1.
+  - cost: 0
+    text: The parity bit makes the count of 1s even.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - NOT (A AND B) = (NOT A) OR (NOT B).
+    - 'Each 1-row gives one minterm: 3.'
+    - Three 1s is odd, so the parity bit is 1, which makes four.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        dm: AND
+      why_wrong: 'NOT (A AND B) is "not both": that is (NOT A) OR (NOT B).'
+points:
+  pass: 0

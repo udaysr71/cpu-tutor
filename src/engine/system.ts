@@ -6,6 +6,7 @@
  * The CPU circuit has these pins:
  *   inputs  CLK, RST, DIN (8)
  *   outputs ADDR (8), DOUT (8), MWE, HALT, and for the viewer PC, IR, SP (8), R0–R3 (8), Z, N, C,
+ *           V (optional: the course CPU has it),
  *           T (2: the step of the instruction; 0 = fetch)
  *
  * One cycle: the clock falls; DIN takes the byte at ADDR (the memory answers in the same cycle);
@@ -62,7 +63,7 @@ export interface MachineView {
   ir: number;
   sp: number;
   regs: [number, number, number, number];
-  flags: { Z: number; N: number; C: number };
+  flags: { Z: number; N: number; C: number; V: number };
   memory: number[];
   leds: number;
   switches: number;
@@ -241,7 +242,7 @@ export class Computer {
       ir: o.IR ?? 0,
       sp: o.SP ?? 0,
       regs: [o.R0 ?? 0, o.R1 ?? 0, o.R2 ?? 0, o.R3 ?? 0],
-      flags: { Z: o.Z ?? 0, N: o.N ?? 0, C: o.C ?? 0 },
+      flags: { Z: o.Z ?? 0, N: o.N ?? 0, C: o.C ?? 0, V: o.V ?? 0 },
       memory: this.memory.slice(),
       leds: this.leds,
       switches: this.switchesNow(),

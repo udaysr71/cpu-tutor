@@ -84,6 +84,7 @@ describe('puzzle schema', () => {
       'program',
       'boss',
       'worked',
+      'lesson',
     ]);
   });
 

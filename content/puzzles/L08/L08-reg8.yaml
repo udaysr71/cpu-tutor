@@ -10,7 +10,7 @@ brief: >-
   flip-flop: a **synchronous design**.
 concepts: [register, flip-flop, bus]
 terms: [register, parallel load, synchronous design]
-requires: [L07-boss]
+requires: [L07-boss, L08-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, DFF, DFFE]
 pins:
   inputs: [{ name: D, width: 8 }, { name: LOAD, width: 1 }, { name: CLK, width: 1 }]

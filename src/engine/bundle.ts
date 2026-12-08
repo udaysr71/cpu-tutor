@@ -11,9 +11,9 @@ export const BUNDLE_FORMAT = 'cpu-tutor/content-bundle';
 /**
  * 2: mastery questions carry `answer_hash` in place of `answer`. 3: `codex` and `errors`.
  * 4: `renames`. 5: `achievements`. 6: `review`, and drill cards with their `family`.
- * 7: `programs`, and program puzzles. 8: `guide`.
+ * 7: `programs`, and program puzzles. 8: `guide`. 9: lessons inside puzzles; no `guide`.
  */
-export const BUNDLE_VERSION = 8;
+export const BUNDLE_VERSION = 9;
 
 /** Old id → current id, chains resolved (content/migrations.yaml). */
 export interface Renames {
@@ -46,8 +46,25 @@ export type PublicSection = Omit<BossSection, 'solution' | 'worksheet'> & {
   worksheet?: PublicWorksheet;
 };
 
+/**
+ * A lesson as shipped. The body is a small Markdown: "## " headings, paragraphs, "- " lists,
+ * **bold**, `code`, [[term]] (a Codex term), {{puzzle-id}} (a link to a puzzle) and, on a line of
+ * its own, ![alt text](diagrams/name.svg) (a drawn figure, whose SVG is in `diagrams`).
+ */
+export interface PublicLesson {
+  body: string;
+  /** The sources the lesson is based on, as full references. */
+  sources: string[];
+  /** Checked SVG markup of each diagram the body names, by path. */
+  diagrams: Record<string, string>;
+}
+
 /** A puzzle as shipped: the solution keeps only its price and unlock rule. */
-export type PublicPuzzle = Omit<Puzzle, 'solution' | 'sections' | 'mastery_check' | 'worksheet'> & {
+export type PublicPuzzle = Omit<
+  Puzzle,
+  'solution' | 'sections' | 'mastery_check' | 'worksheet' | 'lesson'
+> & {
+  lesson?: PublicLesson;
   solution?: PublicSolution;
   worksheet?: PublicWorksheet;
   sections?: PublicSection[];
@@ -80,22 +97,6 @@ export interface Bundle {
   netlists: Record<string, Netlist>;
   /** Program texts the app needs at run time: start programs and misconception programs. */
   programs: Record<string, string>;
-  /** The Guide (content/guide/): readable chapters, in order. */
-  guide: GuideChapter[];
-}
-
-/**
- * One chapter of the Guide. The body is a small Markdown: "## " headings, paragraphs, "- "
- * lists, **bold**, `code`, [[term]] (a Codex term) and {{puzzle-id}} (a link to a puzzle).
- */
-export interface GuideChapter {
-  id: string;
-  title: string;
-  /** The levels the chapter goes with, for example [L00, L01]. */
-  levels: string[];
-  /** The sources the chapter is based on, as full references. */
-  sources: string[];
-  body: string;
 }
 
 /** The part of a solution that stays locked until the player unlocks it. */

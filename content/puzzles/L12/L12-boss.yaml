@@ -1,5 +1,5 @@
 id: L12-boss
-content_version: 13
+content_version: 34
 world: 4
 level: L12
 type: boss
@@ -187,7 +187,7 @@ mastery_check:
     question: 'Which is true for RISC compared with CISC?'
     choices:
       - 'RISC has fewer, simpler instructions, often of one fixed length.'
-      - 'RISC has more addressing modes.'
+      - 'RISC has more instructions.'
       - 'RISC instructions have variable length.'
       - 'RISC CPUs have no registers.'
     answer: 0

@@ -1,5 +1,5 @@
 id: L16-irq
-content_version: 27
+content_version: 34
 world: 5
 level: L16
 type: trace
@@ -16,8 +16,10 @@ worksheet:
     Rules of the interrupt line:
       1  The CPU first ends the instruction that runs now.
       2  It pushes the address of the next instruction: SP ← SP − 1, then [SP] ← address.
-      3  It sets interrupt enable to 0 and jumps to the address in the vector at 0xFE.
-      4  RETI pops the address into the PC and sets interrupt enable to 1.
+         Then it pushes the flags in the same way.
+      3  It sets interrupt enable to 0 and jumps to the address in the vector register
+         at 0xFE (in the I/O window).
+      4  RETI pops the flags, pops the address into the PC and sets interrupt enable to 1.
 
     Before:  SP = 0xF0, interrupt enable = 1, [0xFE] = 0xC0.
       0x20  ADD R0, R1     (1 byte)
@@ -31,7 +33,7 @@ worksheet:
         base: 16,
         answer: 33,
       }
-    - { id: sp, label: 'What is SP while the ISR runs?', kind: number, base: 16, answer: 239 }
+    - { id: sp, label: 'What is SP when the ISR starts?', kind: number, base: 16, answer: 238 }
     - {
         id: pc,
         label: 'What is the first address of the ISR?',
@@ -52,9 +54,18 @@ worksheet:
         answer: 'yes',
       }
     - { id: end, label: 'Which instruction ends the ISR?', kind: text, answer: 'RETI' }
+    - {
+        id: flags,
+        label: 'An ISR with SUB R2, R3 runs between CMP R0, R1 and JZ. Without saved flags, is JZ still right? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
 hints:
   - { cost: 0, text: 'The ADD ends first. Which address comes after a 1-byte instruction at 0x20?' }
-  - { cost: 5, text: 'The push takes SP from 0xF0 to 0xEF. The vector holds 0xC0.' }
+  - {
+      cost: 5,
+      text: 'Two pushes, the address and the flags, take SP from 0xF0 to 0xEE. The vector holds 0xC0.',
+    }
   - {
       cost: 10,
       text: 'Interrupt enable is 0 during the ISR. The interrupted program still needs its R0.',
@@ -68,9 +79,10 @@ solution:
   unlock_after: { hint: 3, failed_runs: 3 }
   steps:
     - 'The ADD at 0x20 ends. The next instruction is at 0x21, so the CPU pushes 0x21.'
-    - 'SP goes from 0xF0 to 0xEF. The CPU reads 0xC0 from the vector and jumps there.'
+    - 'The CPU pushes 0x21, then the flags: SP goes from 0xF0 to 0xEE. It reads 0xC0 from the vector and jumps there.'
     - 'Interrupt enable is now 0, so a second IRQ waits until RETI.'
     - 'The program does not know that the ISR ran, so the ISR must save R0 and restore it. RETI ends the ISR.'
+    - "The ISR's own SUB changes the flags. Without the saved flags, the JZ after the CMP would test the SUB."
   why: 'An interrupt is a CALL that the hardware makes between two instructions. The program must see no change.'
   wrong_answers:
     - {
@@ -78,6 +90,6 @@ solution:
         why_wrong: 'The ADD ends first. Pushing 0x20 would run the ADD a second time after RETI.',
       }
 why_it_works: 'The CPU stops only between instructions, so the interrupted program sees every instruction run once.'
-real_world: 'On x86, IRET ends an interrupt handler; on ARM, ERET does. Both restore the PC and the status flags.'
+real_world: 'On x86, IRET (interrupt return) ends an interrupt handler; on ARM, ERET (exception return) does. Both restore the PC and the status flags.'
 points: { pass: 10, no_fail: 5, side_quest: 10 }
-cards: [L16-reti-def, L16-irq-between]
+cards: [L16-reti-def, L16-irq-between, L16-irq-flags]

@@ -9,7 +9,7 @@ brief: >-
   shifted left by one place. C gets the bit that falls out of bit 7.
 concepts: [shift, bus]
 terms: [shift, logical shift]
-requires: [L05-boss]
+requires: [L05-boss, L06-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE]
 pins:
   inputs: [{ name: A, width: 8 }]

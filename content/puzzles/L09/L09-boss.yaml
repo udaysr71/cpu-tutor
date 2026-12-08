@@ -1,5 +1,5 @@
 id: L09-boss
-content_version: 10
+content_version: 34
 world: 3
 level: L09
 type: boss
@@ -74,37 +74,37 @@ sections:
   - id: detect
     title: '"101" detector'
     brief: >-
-      Z = 1 when the last three bits of X, with the newest last, are 1, 0, 1. Overlaps count: 10101
-      gives Z = 1 twice. RST = 1 clears the history. Here the state is the last three bits. Build the detector.
+      FOUND = 1 when the last three bits of X, with the newest last, are 1, 0, 1. Overlaps count: 10101
+      gives FOUND = 1 twice. RST = 1 clears the history. Here the state is the last three bits. Build the detector.
     allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
     pins:
       inputs: [{ name: X, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
-      outputs: [{ name: Z, width: 1 }]
+      outputs: [{ name: FOUND, width: 1 }]
     tests:
       mode: clocked
       clock: CLK
       vectors:
-        - { inputs: { X: 0, RST: 1 }, expected: { Z: 0 } }
-        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 1, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
-        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
-        - { inputs: { X: 1, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 0, RST: 0 }, expected: { Z: 0 } }
-        - { inputs: { X: 1, RST: 0 }, expected: { Z: 1 } }
-        - { inputs: { X: 1, RST: 1 }, expected: { Z: 0 } }
+        - { inputs: { X: 0, RST: 1 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { FOUND: 1 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { FOUND: 1 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 0, RST: 0 }, expected: { FOUND: 0 } }
+        - { inputs: { X: 1, RST: 0 }, expected: { FOUND: 1 } }
+        - { inputs: { X: 1, RST: 1 }, expected: { FOUND: 0 } }
     hints:
       - { cost: 0, text: 'Keep the last three bits in a 3-bit shift register.' }
-      - { cost: 5, text: 'Z is output logic on the state: 1 only for the state 101.' }
+      - { cost: 5, text: 'FOUND is output logic on the state: 1 only for the state 101.' }
       - {
           cost: 10,
-          text: 'With f0 the newest bit: Z = f2.Q AND (NOT f1.Q) AND f0.Q. Clear each D with NOT RST.',
+          text: 'With f0 the newest bit: FOUND = f2.Q AND (NOT f1.Q) AND f0.Q. Clear each D with NOT RST.',
         }
     misconceptions:
       - match: { circuit_equals: wrong/L09-detect-short.json }
-        hint: 'After RST, the input 0, 1 gives Z = 1. But there was no first 1. Check all three bits.'
+        hint: 'After RST, the input 0, 1 gives FOUND = 1. But there was no first 1. Check all three bits.'
         error_type: detector-too-short
     solution:
       cost: 30
@@ -112,12 +112,12 @@ sections:
       circuit: solutions/L09-boss--detect.json
       steps:
         - 'Add DFF chips f0, f1, f2 on CLK. f0.D = (NOT RST) AND X, f1.D = (NOT RST) AND f0.Q, f2.D = (NOT RST) AND f1.Q.'
-        - 'Add a NOT n1 on f1.Q. Z = AND(AND(f2.Q, n1.OUT), f0.Q).'
+        - 'Add a NOT n1 on f1.Q. FOUND = AND(AND(f2.Q, n1.OUT), f0.Q).'
       why: 'The state holds the last three bits, so the output logic only has to recognize one state.'
       wrong_answers:
         - {
             circuit: wrong/L09-detect-short.json,
-            why_wrong: 'Z looks only at the last two bits, 0 and 1. It misses the first 1 of the pattern.',
+            why_wrong: 'FOUND looks only at the last two bits, 0 and 1. It misses the first 1 of the pattern.',
           }
 mastery_check:
   - id: q1

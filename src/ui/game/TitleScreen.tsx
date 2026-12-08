@@ -14,7 +14,8 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
   const bundle = useGame((s) => s.bundle)!;
   const progress = useGame((s) => s.progress);
   const persistent = useGame((s) => s.persistent);
-  const built = bundle.puzzles.filter((p) => puzzleProgress(progress, p.id).passed).length;
+  const parts = bundle.puzzles.filter((p) => p.type !== 'lesson');
+  const built = parts.filter((p) => puzzleProgress(progress, p.id).passed).length;
   const due = dueCards(progress.cards, new Date().toISOString()).length;
   const fresh = built === 0;
 
@@ -32,7 +33,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
   const facts = fresh
     ? []
     : [
-        `${built} of ${bundle.puzzles.length} parts built`,
+        `${built} of ${parts.length} parts built`,
         ...(due > 0 ? [`${due} card${due === 1 ? '' : 's'} due`] : []),
       ];
 

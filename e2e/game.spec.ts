@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import type { AttemptEvent, EventPayload, GameEvent } from '../src/core/events.ts';
-import type { Netlist } from '../src/engine/index.ts';
+import { displayAnswer, type Netlist, type Puzzle } from '../src/engine/index.ts';
 import { exportSave, packSave } from '../src/storage/index.ts';
 import { buildContent, loadContent } from '../scripts/lib/content.ts';
 import { recordWithPoints } from '../scripts/lib/economy.ts';
@@ -120,6 +120,31 @@ function canvasOf(page: Page) {
 const balance = (page: Page) => page.locator('.balance');
 const card = (page: Page, title: string) => page.locator('.puzzle-card', { hasText: title });
 
+/** Reads the lesson of a level: answers its self-check and goes back to the map. */
+async function readLesson(page: Page, level: string) {
+  const src = content.puzzles.find((e) => e.puzzle.id === `${level}-lesson`)!.puzzle as Puzzle;
+  await card(page, src.title).click();
+  for (const f of src.worksheet!.fields) {
+    const name = `${f.label}${f.kind === 'number' && f.base === 16 ? ' (hex)' : ''}`;
+    await page.getByLabel(name, { exact: true }).fill(displayAnswer(f));
+  }
+  await page.getByRole('button', { name: /^Check/ }).click();
+  await expect(page.locator('.result .stamp-head')).toHaveText('Passed');
+  const close = page.locator('.pass-moment .pm-close');
+  if (await close.isVisible().catch(() => false)) await close.click();
+  await page.getByRole('button', { name: '← Map' }).click();
+}
+
+/** Opens a puzzle from the map, reading its level's lesson first when the puzzle waits for it. */
+async function openPuzzle(page: Page, title: string) {
+  const c = card(page, title).first();
+  if (await c.isDisabled()) {
+    const p = bundle.puzzles.find((x) => x.title === title)!;
+    await readLesson(page, p.level);
+  }
+  await card(page, title).first().click();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: /^(Start|Continue)/ }).click();
@@ -130,14 +155,16 @@ test('a new game shows the map, the start points and only the first puzzles open
   page,
 }) => {
   await expect(balance(page)).toContainText(String(START));
-  await expect(card(page, 'Light a lamp with two switches')).toBeEnabled();
-  await expect(card(page, 'NOT from NAND')).toBeEnabled();
+  // Each level opens with its lesson: a new game can read the first two, and play nothing yet.
+  await expect(card(page, 'Lesson: switches, bits and transistors')).toBeEnabled();
+  await expect(card(page, 'Lesson: logic gates and NAND')).toBeEnabled();
+  await expect(card(page, 'NOT from NAND')).toBeDisabled();
   await expect(page.locator('.puzzle-card:disabled')).toHaveCount(bundle.puzzles.length - 2);
   await expect(page.getByText('Boss · 0 of 3')).toHaveCount(0); // locked bosses say "Locked"
 });
 
 test('build NOT by hand, pass, earn points and pack the chip', async ({ page }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   // Place a NAND at the pointer, then wire it.
@@ -164,7 +191,7 @@ test('build NOT by hand, pass, earn points and pack the chip', async ({ page }) 
 test('canvas editing: toggle an input, move a part, select and delete a wire, undo, zoom', async ({
   page,
 }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const out = page.locator('dt', { hasText: /^OUT$/ }).locator('xpath=following-sibling::dd[1]');
@@ -239,22 +266,27 @@ test('the Codex lists the terms of opened puzzles and searches them', async ({ p
   await page.getByRole('button', { name: 'Codex' }).click();
   await expect(page.getByText(`0 of ${bundle.codex.length} terms met.`)).toBeVisible();
   await page.getByRole('button', { name: '← Map' }).click();
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   await page.getByRole('button', { name: '← Map' }).click();
   await page.getByRole('button', { name: 'Codex' }).click();
-  await expect(page.getByText(`2 of ${bundle.codex.length} terms met.`)).toBeVisible();
+  // Reading the L01 lesson meets every term it teaches.
+  const l01 = bundle.puzzles.find((p) => p.id === 'L01-lesson')!;
+  await expect(
+    page.getByText(`${l01.terms.length} of ${bundle.codex.length} terms met.`),
+  ).toBeVisible();
   const terms = page.locator('.codex-entry dt');
-  await expect(terms).toHaveText(['NAND', 'NOT']);
+  await expect(terms).toHaveCount(l01.terms.length);
   await page.getByLabel('Search the Codex').fill('opposite');
   await expect(terms).toHaveText(['NOT']);
-  await page.getByRole('button', { name: 'Open NOT from NAND' }).click();
-  await expect(page.getByRole('heading', { name: 'NOT from NAND' })).toBeVisible();
+  // Each term links to the lesson that teaches it.
+  await page.getByRole('button', { name: 'Read the lesson: Lesson: logic gates and NAND' }).click();
+  await expect(page.getByRole('heading', { name: 'Lesson: logic gates and NAND' })).toBeVisible();
 });
 
 test('hint 1 is free, hint 2 needs a run after it and costs points after a confirm', async ({
   page,
 }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   await page.getByRole('button', { name: 'Open hint 1 · free' }).click();
   // The next paid hint opens only after a failed run since hint 1.
   await expect(page.getByRole('button', { name: 'Open hint 2 · 5 points' })).toBeDisabled();
@@ -318,7 +350,7 @@ test('the boss screen opens the mastery check after all sections and passes with
 }) => {
   const sections = ['xor4', 'majority', 'parity'].map((s) => pass('L02-boss', s));
   await importSave(page, saveUntil('L02-boss', sections));
-  await card(page, 'Gate workshop').click();
+  await openPuzzle(page, 'Gate workshop');
   await expect(page.getByText('Sections · 3 of 3 passed')).toBeVisible();
   // Right answers, from content/puzzles/L02/L02-boss.yaml.
   const right = [1, 0, 1, 1, 1];
@@ -328,15 +360,17 @@ test('the boss screen opens the mastery check after all sections and passes with
   await page.getByRole('button', { name: 'Submit answers' }).click();
   await expect(page.getByText('5 of 5 right.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Boss cleared' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next: The 2:1 multiplexer' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Next: Lesson: choosing and routing bits' }),
+  ).toBeVisible();
 });
 
 test('build a boss section by hand: XOR from 4 NANDs passes and counts for the boss', async ({
   page,
 }) => {
   await importSave(page, saveUntil('L02-boss'));
-  await card(page, 'Gate workshop').click();
-  await card(page, 'XOR from 4 NANDs').click();
+  await openPuzzle(page, 'Gate workshop');
+  await openPuzzle(page, 'XOR from 4 NANDs');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   // Place 4 NANDs at the pointer, in a column right of the inputs.
@@ -370,7 +404,7 @@ test('build a boss section by hand: XOR from 4 NANDs passes and counts for the b
 test('a failed run stops at the first wrong row, sets the switches to it and names the mistake', async ({
   page,
 }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   await c.wire(['in1', 'out'], ['out1', 'in']);
@@ -389,7 +423,7 @@ test('a failed run stops at the first wrong row, sets the switches to it and nam
 });
 
 test('copy, paste and duplicate parts; the draft comes back after a reload', async ({ page }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const parts = page.locator('.part-item');
@@ -414,12 +448,12 @@ test('copy, paste and duplicate parts; the draft comes back after a reload', asy
   await page.waitForTimeout(800);
   await page.reload();
   await page.getByRole('button', { name: /^(Start|Continue)/ }).click();
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   await expect(parts).toHaveCount(4);
 });
 
 test('lint checks list problems with a hint; a click selects the parts', async ({ page }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const lint = page.locator('details.lint');
   await expect(lint.locator('summary')).toHaveText('Checks: 2 things to look at');
   await lint.locator('summary').click();
@@ -436,7 +470,7 @@ test('lint checks list problems with a hint; a click selects the parts', async (
 test('a circuit code copies the circuit and loads it back; a wrong puzzle refuses it', async ({
   page,
 }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const nand = await c.place('n', 0, 150);
@@ -462,7 +496,7 @@ test('a circuit code copies the circuit and loads it back; a wrong puzzle refuse
 
   // AND has two inputs, so the NOT circuit does not fit.
   await page.getByRole('button', { name: '← Map' }).click();
-  await card(page, 'AND from NAND').click();
+  await openPuzzle(page, 'AND from NAND');
   await share.locator('summary').click();
   await share.getByLabel('Paste a code').fill(code);
   await share.getByRole('button', { name: 'Load code' }).click();
@@ -472,7 +506,7 @@ test('a circuit code copies the circuit and loads it back; a wrong puzzle refuse
 });
 
 test('touch: one finger moves a part and draws a wire', async ({ page }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const nand = await c.place('n', 0, 150);
@@ -503,7 +537,7 @@ test('touch: one finger moves a part and draws a wire', async ({ page }) => {
 test('a named mistake earns a secret achievement: a toast, then the achievements screen', async ({
   page,
 }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   await c.wire(['in1', 'out'], ['out1', 'in']);
@@ -524,7 +558,7 @@ test('a stuck player borrows a loaner chip; the next puzzles open', async ({ pag
   const hint = (i: number): EventPayload => ({ type: 'hint_opened', puzzle: 'L01-not', hint: i });
   const fail: EventPayload = { ...(pass('L01-not') as AttemptEvent), status: 'fail', stars: 0 };
   await importSave(page, saveUntil('L01-not', [hint(0), fail, hint(1), fail, hint(2), fail]));
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Borrow the NOT chip · free' }).click();
   await expect(page.locator('.loan-row')).toContainText('The reference NOT chip is in your');
@@ -542,7 +576,7 @@ test('a skip test: the L02 boss opens early; passing it skips L02 and lends XNOR
   await expect(card(page, 'Gate workshop')).toContainText('Skip test');
   const sections = ['xor4', 'majority', 'parity'].map((s) => pass('L02-boss', s));
   await importSave(page, saveUntil('L01-not', [...early, ...sections]));
-  await card(page, 'Gate workshop').click();
+  await openPuzzle(page, 'Gate workshop');
   await expect(page.locator('.skip-note')).toContainText('Skip test.');
   const right = [1, 0, 1, 1, 1];
   const questions = page.locator('.questions > li');
@@ -554,7 +588,7 @@ test('a skip test: the L02 boss opens early; passing it skips L02 and lends XNOR
   await page.getByRole('button', { name: '← Map' }).click();
   await expect(card(page, "De Morgan's law")).toContainText('Skipped · play for points');
   await expect(page.locator('.tray-chip.loaner')).toContainText('XNOR');
-  await expect(card(page, 'The 2:1 multiplexer')).toBeEnabled();
+  await expect(card(page, 'Lesson: choosing and routing bits')).toBeEnabled();
 });
 
 test('a drill card asks for a choice; a wrong choice counts as Again', async ({ page }) => {
@@ -618,7 +652,7 @@ test('World 2: a bus puzzle shows its values in the number format the player pic
   page,
 }) => {
   await importSave(page, saveUntil('L04-ones'));
-  await card(page, "One's complement").click();
+  await openPuzzle(page, "One's complement");
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   // The known mistake: copy A to OUT.
@@ -652,7 +686,7 @@ test('World 2: a worked example walks through the half adder, and its circuit pa
 }) => {
   await importSave(page, saveUntil('L05-half', packs('NOT', 'AND', 'XOR')));
   await expect(card(page, 'Worked example: half adder')).toContainText('Worked example');
-  await card(page, 'Worked example: half adder').click();
+  await openPuzzle(page, 'Worked example: half adder');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   await expect(page.locator('.part-item')).toHaveCount(6);
@@ -675,7 +709,7 @@ test('World 2: a faded puzzle starts with its parts on the canvas and no wires',
 }) => {
   await importSave(page, saveUntil('L05-full', packs('NOT', 'AND', 'OR', 'XOR')));
   await expect(card(page, 'Full adder')).toContainText('Wire the parts');
-  await card(page, 'Full adder').click();
+  await openPuzzle(page, 'Full adder');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   // 5 pins, 5 chips that are needed and 1 NOT that is not.
@@ -692,7 +726,7 @@ test('World 2: a staged boss section starts from the circuit of the section befo
     page,
     saveUntil('L06-boss', [{ ...pass('L06-boss', 'logic'), netlist: logic } as EventPayload]),
   );
-  await card(page, 'L06 boss: the ALU').click();
+  await openPuzzle(page, 'L06 boss: the ALU');
   await page
     .getByRole('button', { name: /All eight operations/ })
     .first()
@@ -709,7 +743,7 @@ test('World 3: the SR latch walkthrough steps through time; step back and reset 
   page,
 }) => {
   await importSave(page, saveUntil('L07-sr', packs('NOT')));
-  await card(page, 'Worked example: SR latch').click();
+  await openPuzzle(page, 'Worked example: SR latch');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const time = page.getByRole('region', { name: 'Time' });
@@ -748,7 +782,7 @@ test('World 3: a D latch with no enable fails at the step where it must hold', a
       { type: 'chip_packed', puzzle: 'L07-sr', name: 'SR', netlist: sr },
     ]),
   );
-  await card(page, 'D latch').click();
+  await openPuzzle(page, 'D latch');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   await c.wire(['in1', 'out'], ['out1', 'in']);
@@ -786,7 +820,7 @@ test('World 3: Tick CLK gives two steps; the flip-flop with load takes D at the 
   page,
 }) => {
   await importSave(page, saveUntil('L07-dffe', packsFrom(...L07_CHIPS)));
-  await card(page, 'Flip-flop with load').click();
+  await openPuzzle(page, 'Flip-flop with load');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const p = bundle.puzzles.find((x) => x.id === 'L07-dffe')!;
@@ -806,7 +840,7 @@ test('World 3: Tick CLK gives two steps; the flip-flop with load takes D at the 
 
 test('World 3: a toggle made from a latch oscillates, and the report says so', async ({ page }) => {
   await importSave(page, saveUntil('L07-boss', packsFrom(...L07_CHIPS)));
-  await card(page, 'L07 boss').click();
+  await openPuzzle(page, 'L07 boss');
   await page
     .getByRole('button', { name: /Toggle flip-flop/ })
     .first()
@@ -835,7 +869,7 @@ test('World 3: the PC boss names a swapped priority; the goal table shows bus va
       ),
     ),
   );
-  await card(page, 'L08 boss').click();
+  await openPuzzle(page, 'L08 boss');
   await page
     .getByRole('button', { name: /PC with jump/ })
     .first()
@@ -867,7 +901,7 @@ test('World 3: the timing strip shows the state of each flip-flop of a one-hot r
       ),
     ),
   );
-  await card(page, 'One-hot ring').click();
+  await openPuzzle(page, 'One-hot ring');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const p = bundle.puzzles.find((x) => x.id === 'L09-ring')!;
@@ -927,7 +961,7 @@ test('World 4: R2 ← R0 + R1 on a datapath with both ALU inputs from one port g
       ),
     ),
   );
-  await card(page, 'Register file and ALU').click();
+  await openPuzzle(page, 'Register file and ALU');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   const p = bundle.puzzles.find((x) => x.id === 'L11-datapath')!;
@@ -958,7 +992,7 @@ test('World 4: the CPU runs its program to HALT; a write in a fetch step is name
       ),
     ),
   );
-  await card(page, 'L12 boss').click();
+  await openPuzzle(page, 'L12 boss');
   await page
     .getByRole('button', { name: /Run the program/ })
     .first()
@@ -976,7 +1010,7 @@ test('World 5: a program in hex runs on the CPU; the tests name a loop tested at
   page,
 }) => {
   await importSave(page, saveUntil('L13-sum'));
-  await card(page, 'Loop: sum 1 to N').click();
+  await openPuzzle(page, 'Loop: sum 1 to N');
   const editor = page.getByLabel('Program text');
   await editor.fill(content.programs['programs/L13-sum-end-test.hex']!);
   await expect(page.getByLabel('Program listing')).toContainText('JNZ 0x07');
@@ -994,7 +1028,7 @@ test('World 5: a program in hex runs on the CPU; the tests name a loop tested at
 
 test('World 5: a worksheet marks each field and names a known wrong value', async ({ page }) => {
   await importSave(page, saveUntil('L15-symtab'));
-  await card(page, 'Be the assembler').click();
+  await openPuzzle(page, 'Be the assembler');
   const field = (name: string) => page.getByLabel(name, { exact: true });
   await field('What is the address of the label start? (hex)').fill('02');
   await field('What is the address of the label show? (hex)').fill('0D');
@@ -1012,7 +1046,7 @@ test('World 5: a worksheet marks each field and names a known wrong value', asyn
 
 test('World 5: an assembly program with labels passes on the CPU', async ({ page }) => {
   await importSave(page, saveUntil('L15-bits'));
-  await card(page, 'Assembly: count the 1 bits').click();
+  await openPuzzle(page, 'Assembly: count the 1 bits');
   await expect(page.getByLabel('Program text')).toHaveValue(/your loop here/);
   await page.getByLabel('Program text').fill(content.programs['programs/L15-bits.asm']!);
   await expect(page.getByLabel('Program listing')).toContainText('JNC 0x0D');
@@ -1022,7 +1056,7 @@ test('World 5: an assembly program with labels passes on the CPU', async ({ page
 
 test('World 5: the I/O panel shows the switches, which the player can flip', async ({ page }) => {
   await importSave(page, saveUntil('L16-echo'));
-  await card(page, 'Switches to lights').click();
+  await openPuzzle(page, 'Switches to lights');
   await page.getByLabel('Program text').fill(content.programs['programs/L16-echo.asm']!);
   await expect(page.getByRole('group', { name: 'Switches 5A' })).toBeVisible();
   await page.getByTitle('Switch 0').click();
@@ -1094,7 +1128,7 @@ test('the parts bin lists chips and opens one in the sandbox; a note is saved', 
   await expect(page.getByRole('heading', { name: 'Sandbox' })).toBeVisible();
   await page.getByRole('button', { name: '← Parts bin' }).click();
   await page.getByRole('button', { name: '← Map' }).click();
-  await card(page, 'OR from NAND').click();
+  await openPuzzle(page, 'OR from NAND');
   await page.getByText('My note').click();
   await page.getByLabel('My note').fill('OR = NAND of two NOTs');
   await page.getByRole('button', { name: 'Save note' }).click();
@@ -1118,7 +1152,7 @@ test('help works offline from the app; the poster prints the progress; the app h
 
 test('a breakpoint stops Run before its instruction', async ({ page }) => {
   await importSave(page, saveUntil('L13-sum'));
-  await card(page, 'Loop: sum 1 to N').click();
+  await openPuzzle(page, 'Loop: sum 1 to N');
   await page.getByLabel('Program text').fill(content.programs['programs/L13-sum.hex']!);
   await page.getByTitle('Breakpoint at 0A: Run stops here').click();
   await page.getByLabel('Speed').selectOption('0');
@@ -1128,7 +1162,7 @@ test('a breakpoint stops Run before its instruction', async ({ page }) => {
 });
 
 test('a circuit can be built as text and moved with the keyboard', async ({ page }) => {
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const c = canvasOf(page);
   await expect(c.cv).toHaveAttribute('data-view', /,/);
   await page.getByText('Edit as text').click();
@@ -1144,22 +1178,36 @@ test('a circuit can be built as text and moved with the keyboard', async ({ page
   await expect(page.getByRole('heading', { name: 'Passed' })).toBeVisible();
 });
 
-test('the Guide reads by chapter, shows a term, and links back from a puzzle', async ({ page }) => {
-  await page.getByRole('button', { name: 'Guide', exact: true }).click();
-  const chapter = page.getByRole('article', { name: 'From switches to gates' });
-  await expect(chapter).toContainText('Shannon');
-  await chapter.getByRole('button', { name: 'transistor', exact: true }).first().click();
-  await expect(page.getByRole('status')).toContainText(
-    'A switch that an electric signal opens and closes.',
-  );
-  await page.getByRole('button', { name: 'Numbers and arithmetic →' }).click();
-  await expect(page.getByRole('article', { name: 'Numbers and arithmetic' })).toBeVisible();
+test('text typed at once after opening "Edit as text" is kept', async ({ page }) => {
+  await openPuzzle(page, 'NOT from NAND');
+  const c = canvasOf(page);
+  await expect(c.cv).toHaveAttribute('data-view', /,/);
+  // Open the editor and type in the same task, so the toggle event of <details> fires after the
+  // typing, as it can on a fast or a slow machine. It must not put back the old circuit.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('.text-mode summary')!.click();
+    const ta = document.querySelector<HTMLTextAreaElement>('.text-mode textarea')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    set.call(ta, 'NAND n1\nA -> n1.a\nA -> n1.b\nn1.out -> OUT\n');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.getByRole('button', { name: 'Apply to the canvas' }).click();
+  await expect(c.wires).toHaveCount(3);
+});
+
+test('a lesson teaches with drawn diagrams, shows a term, and is linked from its puzzles', async ({
+  page,
+}) => {
+  await openPuzzle(page, 'Lesson: switches, bits and transistors');
+  const lesson = page.getByRole('article', { name: 'Lesson: switches, bits and transistors' });
+  await expect(lesson).toContainText('Shannon');
+  await expect(lesson.getByRole('img', { name: /Two transistor symbols/ })).toBeVisible();
+  await lesson.getByRole('button', { name: 'CMOS', exact: true }).first().click();
+  await expect(page.getByRole('status')).toContainText('Complementary metal–oxide–semiconductor');
   await page.getByRole('button', { name: '← Map' }).click();
-  await card(page, 'NOT from NAND').click();
-  await page.getByRole('button', { name: /Read in the Guide/ }).click();
-  await expect(page.getByRole('article', { name: 'From switches to gates' })).toBeVisible();
-  await page.getByRole('button', { name: '← Puzzle' }).click();
-  await expect(page.getByRole('heading', { name: 'NOT from NAND' })).toBeVisible();
+  await openPuzzle(page, 'NOT from NAND');
+  await page.getByRole('button', { name: /Read the lesson/ }).click();
+  await expect(page.getByRole('article', { name: 'Lesson: logic gates and NAND' })).toBeVisible();
 });
 
 test('a runtime error goes to the error log and into "Report a problem"', async ({ page }) => {
@@ -1171,7 +1219,7 @@ test('a runtime error goes to the error log and into "Report a problem"', async 
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Error log' })).toContainText('test boom');
   await page.getByRole('button', { name: '← Map' }).click();
-  await card(page, 'NOT from NAND').click();
+  await openPuzzle(page, 'NOT from NAND');
   const href = await page.getByRole('link', { name: 'Report a problem' }).getAttribute('href');
   expect(decodeURIComponent(href!)).toContain('test boom');
 });

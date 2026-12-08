@@ -1,5 +1,5 @@
 id: L18-predict
-content_version: 19
+content_version: 32
 world: 6
 level: L18
 type: build
@@ -45,7 +45,7 @@ hints:
     }
   - {
       cost: 10,
-      text: 'Next bit 1 = TAKEN ? (s1 OR s0) : (s1 AND s0). Next bit 0 = TAKEN ? (s1 OR NOT s0) : (s1 AND NOT s0).',
+      text: 'If TAKEN: next bit 1 = s1 OR s0, next bit 0 = s1 OR NOT s0. Else: next bit 1 = s1 AND s0, next bit 0 = s1 AND NOT s0.',
     }
 unlocks_part: BP2
 misconceptions:

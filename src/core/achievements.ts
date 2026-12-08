@@ -159,7 +159,8 @@ function earnedAt(rule: AchievementRule, f: Facts, rules: AchievementRules): num
       return bossClean(rule.puzzle);
     case 'level_clean':
     case 'level_stars': {
-      const ps = rules.puzzles.filter((p) => p.level === rule.level);
+      // Lessons have no stars and nothing to get wrong: level feats count the puzzles only.
+      const ps = rules.puzzles.filter((p) => p.level === rule.level && p.type !== 'lesson');
       return all(
         ps.flatMap((p) => {
           if (rule.kind === 'level_clean')
@@ -186,6 +187,7 @@ function earnedAt(rule: AchievementRule, f: Facts, rules: AchievementRules): num
           (p) =>
             p.level === level &&
             !p.sections &&
+            p.type !== 'lesson' &&
             !(f.passes.get(p.id) ?? []).some((x) => x.seq < seq),
         );
         return early ? [seq] : [];

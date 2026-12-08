@@ -1,5 +1,5 @@
 id: L08-sipo
-content_version: 9
+content_version: 34
 world: 3
 level: L08
 type: build
@@ -55,6 +55,6 @@ solution:
         why_wrong: 'SIN goes into bit 3 and the bits move down. This shifts right, not left.',
       }
 why_it_works: 'A chain of flip-flops on one clock is a queue: each edge moves every bit one step.'
-real_world: 'A serial link such as USB sends one bit at a time. A shift register turns the bits back into bytes.'
+real_world: 'A serial link such as USB (the plug for keyboards and memory sticks) sends one bit at a time. A shift register turns the bits back into bytes.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L08-shift-def, L08-serial-def]

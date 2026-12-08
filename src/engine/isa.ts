@@ -8,12 +8,13 @@
  *   0 AND rd, rs   1 OR rd, rs    2 XOR rd, rs   3 NOT rd      (rd ← NOT rd)
  *   4 ADD rd, rs   5 SUB rd, rs   6 SHL rd       7 SHR rd
  *   8 MOV rd, rs   9 LDI rd, n    (2 bytes)      A CMP rd, rs  (flags of rd − rs)
- *   B Jcc addr     (2 bytes; cc in bits 3–0: 0 JMP, 1 JZ, 2 JNZ, 3 JC, 4 JNC, 5 JN)
+ *   B Jcc addr     (2 bytes; cc in bits 3–0: 0 JMP, 1 JZ, 2 JNZ, 3 JC, 4 JNC, 5 JN,
+ *                  6 JV, 7 JL: jump if N ≠ V, the signed less-than after CMP)
  *   C LD rd, [rs]  D ST [rd], rs
  *   E PUSH rd (B = 0), POP rd (B = 1), CALL addr (B = 2, 2 bytes), RET (B = 3)
  *   F HALT (B = 0), NOP (B = 1)
  *
- * Opcodes 0–7 are the ALU op codes. ALU operations and CMP set the flags Z, N and C.
+ * Opcodes 0–7 are the ALU op codes. ALU operations and CMP set the flags Z, N, C and V.
  */
 
 export const REGISTERS = ['R0', 'R1', 'R2', 'R3'] as const;
@@ -45,6 +46,8 @@ export const INSTRUCTIONS: readonly OpInfo[] = [
   { mnemonic: 'JC', byte: 0xb3, shape: 'addr' },
   { mnemonic: 'JNC', byte: 0xb4, shape: 'addr' },
   { mnemonic: 'JN', byte: 0xb5, shape: 'addr' },
+  { mnemonic: 'JV', byte: 0xb6, shape: 'addr' },
+  { mnemonic: 'JL', byte: 0xb7, shape: 'addr' },
   { mnemonic: 'LD', byte: 0xc0, shape: 'ld' },
   { mnemonic: 'ST', byte: 0xd0, shape: 'st' },
   { mnemonic: 'PUSH', byte: 0xe0, shape: 'r' },

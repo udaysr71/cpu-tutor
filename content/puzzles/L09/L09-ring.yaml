@@ -1,5 +1,5 @@
 id: L09-ring
-content_version: 10
+content_version: 34
 world: 3
 level: L09
 type: build
@@ -55,6 +55,6 @@ solution:
         why_wrong: 'RST clears all four bits. The ring has no 1, so it stays in a state that is not in the diagram.',
       }
 why_it_works: 'One flip-flop per state costs more flip-flops but makes the next-state logic and the outputs trivial.'
-real_world: 'FPGA tools often pick one-hot encoding, because flip-flops are cheap there and logic is slow.'
+real_world: 'FPGA (a chip whose logic you can configure after it is made) tools often pick one-hot encoding, because flip-flops are cheap there and logic is slow.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L09-onehot-def, L09-reset-why]

@@ -127,6 +127,33 @@ describe('the course CPU', () => {
     expect([run(3, 9), run(7, 7), run(9, 3)]).toEqual([1, 2, 3]);
   });
 
+  it('compares signed numbers with JL (N ≠ V), where JN fails on overflow', () => {
+    const run = (a: number, b: number, jump: string) => {
+      const m = new Computer(
+        cpu,
+        image(`
+          LDI R0, ${a}
+          LDI R1, ${b}
+          LDI R2, 0
+          CMP R0, R1
+          ${jump} less
+          HALT
+        less: LDI R2, 1
+          HALT`),
+      );
+      m.run(200);
+      return { r2: m.view().regs[2], v: m.view().flags.V };
+    };
+    // 100 − (−100) = 200 overflows: N = 1, V = 1. JN wrongly says "less"; JL is right.
+    expect(run(100, 0x9c, 'JN')).toEqual({ r2: 1, v: 1 });
+    expect(run(100, 0x9c, 'JL').r2).toBe(0);
+    expect(run(0x9c, 100, 'JL').r2).toBe(1);
+    expect(run(3, 9, 'JL').r2).toBe(1);
+    expect(run(9, 3, 'JL').r2).toBe(0);
+    expect(run(0x80, 0x80, 'JV').r2).toBe(0);
+    expect(run(0x80, 1, 'JV').r2).toBe(1);
+  });
+
   it('steps one instruction, steps back, and reads the switches', () => {
     const m = new Computer(cpu, image('LDI R1, 0xF0\nLD R0, [R1]\nHALT'), 0x5a);
     m.stepInstruction();

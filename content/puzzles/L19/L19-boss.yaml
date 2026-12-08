@@ -1,5 +1,5 @@
 id: L19-boss
-content_version: 20
+content_version: 34
 world: 6
 level: L19
 type: boss
@@ -40,7 +40,7 @@ sections:
       **LRU** (least recently used) line. Run the trace through both caches and count the hits.
     worksheet:
       figure: |-
-        Trace: 00 40 04 00 40 08 44 04 00 48 40 0C 01 41 05 45
+        Trace (hex addresses): 00 40 04 00 40 08 44 04 00 48 40 0C 01 41 05 45
       fields:
         - {
             id: dm,
@@ -130,10 +130,11 @@ sections:
   - id: loops
     title: Rows or columns
     brief: >-
-      A 4 × 4 byte array starts at 80, stored row by row. A tiny direct-mapped cache has 2 lines of
+      A 4 × 4 byte array starts at 0x80, stored row by row. A tiny direct-mapped cache has 2 lines of
       4 bytes. One loop reads the array row by row, the other column by column. Count the misses of each loop.
     worksheet:
       figure: |-
+        Addresses (hex):
         Row 0: 80 81 82 83
         Row 1: 84 85 86 87
         Row 2: 88 89 8A 8B
@@ -193,10 +194,10 @@ mastery_check:
   - id: q2
     question: 'What does a write-back cache do on a store?'
     choices:
-      - 'It writes only the cache line and marks it dirty; RAM gets it when the line leaves.'
+      - 'It writes only the cache line and marks it as changed; RAM gets it when the line leaves.'
       - 'It writes RAM at once, every time.'
       - 'It ignores the store.'
-      - 'It flushes the whole cache.'
+      - 'It empties the whole cache.'
     answer: 0
     concept: cache
   - id: q3

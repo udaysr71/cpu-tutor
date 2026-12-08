@@ -1,5 +1,5 @@
 id: L22-verilog
-content_version: 23
+content_version: 34
 world: 7
 level: L22
 type: trace
@@ -11,7 +11,7 @@ brief: >-
   testbench, and give the outputs.
 concepts: [hdl]
 terms: [hardware description language, Verilog, testbench, synthesis]
-requires: [L21-boss]
+requires: [L21-boss, L22-lesson]
 order: 1
 worksheet:
   figure: |-
@@ -59,7 +59,7 @@ solution:
   why: 'One line of Verilog is your L06 ALU section: an adder, an AND and a MUX.'
   wrong_answers:
     - { answers: { y2: '0F' }, why_wrong: 'op = 1 picks a + b = 0x12; 0x0F is a OR b.' }
-why_it_works: 'An HDL is a netlist in text: the synthesis tool does what you did by hand with NAND gates.'
+why_it_works: 'An HDL (hardware description language) is a netlist in text: the synthesis tool does what you did by hand with NAND gates.'
 real_world: 'Every modern chip is written in Verilog, VHDL or SystemVerilog and checked with millions of testbench vectors.'
 points: { pass: 10, side_quest: 10 }
 cards: [L22-hdl-def, L22-synthesis]

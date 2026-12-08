@@ -1,12 +1,11 @@
 id: L21-quant
-content_version: 22
+content_version: 33
 world: 6
 level: L21
 type: trace
 title: Quantize to INT8
 brief: >-
-  **Quantization** stores each weight as a small integer: q = round(w ÷ scale), with
-  scale = (largest |w|) ÷ 127, so every q fits in **INT8** (−127 to 127). To use a weight, multiply
+  **Quantization** stores each weight as a small integer: q = w ÷ scale, rounded to the nearest whole number, with scale = (the largest weight, ignoring its sign) ÷ 127, so every q fits in −127 to 127. **INT8** holds −128 to 127, but this scheme leaves −128 out, so that w and −w give q and −q. To use a weight, multiply
   back: w ≈ q × scale. The difference is the error. Quantize the weights below.
 concepts: [ai, numbers]
 terms: [quantization, INT8, FP32, FP16, BF16]

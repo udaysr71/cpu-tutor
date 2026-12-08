@@ -656,6 +656,14 @@ errors:
     name: 'Load passed a store to its address'
     front: 'What is wrong? A load runs before an older store to the same address and keeps the old value.'
     back: 'The core must check the store address and run the load again when they match.'
+  - id: lost-update-missed
+    name: 'Lost update not seen'
+    front: 'What is wrong? Two cores each run LD, ADD 1, ST on a counter of 5, and the answer says it ends at 7.'
+    back: 'Both cores loaded 5 before either one stored, so both stored 6. One addition is lost.'
+  - id: coherence-is-atomic
+    name: 'Coherence taken for atomicity'
+    front: 'What is wrong? "The caches are coherent, so two cores can safely run LD, ADD, ST on one counter."'
+    back: 'Coherence makes each access correct alone. Only an atomic operation makes the three steps one step.'
   - id: btb-tag-ignored
     name: 'BTB address not checked'
     front: 'What is wrong? Fetch of 0x35 takes the target of the branch at 0x31, because both use index 1.'

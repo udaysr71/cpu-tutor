@@ -5,7 +5,7 @@
 import { puzzleProgress, unitKey } from '../../core/progress.ts';
 import { levelLabel } from './phases.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
-import { GuideLink } from './GuideScreen.tsx';
+import { LessonLink } from './LessonText.tsx';
 import { hasStars, starText } from './common.tsx';
 import { useGame } from './store.ts';
 
@@ -80,7 +80,7 @@ export function LevelScreen({ level }: { level: string }) {
         <h2>New terms</h2>
         <p>{terms.join(', ')}</p>
         <button onClick={() => open({ kind: 'codex' })}>Open the Codex</button>{' '}
-        <GuideLink level={level} from={{ kind: 'level', level }} />
+        <LessonLink level={level} />
       </section>
       <section aria-label="In real computers">
         <h2>In real computers</h2>

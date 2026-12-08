@@ -1,0 +1,69 @@
+id: L15-lesson
+content_version: 31
+world: 5
+level: L15
+type: lesson
+title: 'Lesson: assembly and the toolchain'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - assembly
+  - loops
+  - isa
+terms:
+  - assembly language
+  - mnemonic
+  - assembler
+  - label
+  - symbol table
+  - two-pass assembler
+  - directive
+  - pseudo-instruction
+  - disassembler
+  - emulator
+  - compiler
+  - linker
+  - loader
+  - object code
+  - toolchain
+lesson: lessons/L15.md
+requires: [L14-boss]
+worksheet:
+  fields:
+    - id: pass
+      label: 'In which pass does a two-pass assembler give each label its address: 1 or 2?'
+      kind: number
+      answer: 1
+    - id: size
+      label: On your CPU, how many bytes does CALL take?
+      kind: number
+      answer: 2
+    - id: tool
+      label: Which program turns bytes back into assembly text?
+      kind: text
+      answer: disassembler
+      accept:
+        - a disassembler
+hints:
+  - cost: 0
+    text: Pass 1 builds the symbol table.
+  - cost: 0
+    text: LDI, the jumps and CALL take 2 bytes.
+  - cost: 0
+    text: It does the opposite of an assembler.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - Pass 1 gives each label its address.
+    - 'CALL takes 2 bytes: the opcode and the address.'
+    - A disassembler turns bytes back into text.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        pass: 2
+      why_wrong: Pass 2 writes the bytes. The addresses come from pass 1, the symbol table.
+points:
+  pass: 0

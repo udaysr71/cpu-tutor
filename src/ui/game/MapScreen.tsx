@@ -101,7 +101,6 @@ export function MapScreen() {
           >
             Daily puzzle{dailyDone ? ' ✓' : ''}
           </button>
-          <button onClick={() => open({ kind: 'guide' })}>Guide</button>
           <button onClick={() => open({ kind: 'codex' })}>Codex</button>
           <button onClick={() => open({ kind: 'achievements' })}>Achievements</button>
           <button onClick={() => open({ kind: 'stats' })}>Stats</button>
@@ -213,7 +212,9 @@ export function MapScreen() {
       </section>
       {levels.map((level, li) => {
         const ps = bundle.puzzles.filter((p) => p.level === level);
-        const done = ps.filter((p) => puzzleProgress(progress, p.id).passed).length;
+        // Lessons are read, not built: the count is of puzzles only.
+        const parts = ps.filter((p) => p.type !== 'lesson');
+        const done = parts.filter((p) => puzzleProgress(progress, p.id).passed).length;
         const nextHere = ps.find(
           (p) => isOpen(p, progress) && !puzzleProgress(progress, p.id).passed,
         );
@@ -228,7 +229,7 @@ export function MapScreen() {
           <section key={level} className="level">
             <div className="level-head">
               <h2>{levelLabel(level)}</h2>
-              {done === ps.length && (
+              {done === parts.length && (
                 <button
                   className="link level-summary"
                   onClick={() => open({ kind: 'level', level })}
@@ -238,10 +239,10 @@ export function MapScreen() {
                 </button>
               )}
               <p className="level-status">
-                {done} of {ps.length} built
+                {done} of {parts.length} built
                 {nextHere
                   ? ` · next: ${nextHere.title}`
-                  : done === ps.length
+                  : done === parts.length
                     ? ' · all built'
                     : !anyOpen && li > 0
                       ? ` · opens when you finish ${levels[li - 1]}`

@@ -149,7 +149,7 @@ function MachinePanel({
       </div>
       <p className="flags">
         Flags:{' '}
-        {(['Z', 'N', 'C'] as const).map((f) => (
+        {(['Z', 'N', 'C', 'V'] as const).map((f) => (
           <span key={f} className={view.flags[f] ? 'on' : ''}>
             {f} {view.flags[f]}
           </span>

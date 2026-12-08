@@ -1,5 +1,5 @@
 id: L17-boss
-content_version: 18
+content_version: 32
 world: 5
 level: L17
 type: boss
@@ -29,7 +29,7 @@ sections:
     brief: >-
       Sort the 8 bytes at addresses 80 to 87 from small to large (unsigned), in place. At HALT,
       SP must be F0. Bubble sort: compare each pair of neighbours and swap them when they are in
-      the wrong order; 7 passes are enough.
+      the wrong order; 7 passes are enough. If each pass skips the numbers already in place, 8 items take 7 + 6 + 5 + 4 + 3 + 2 + 1 = 28 compares: about n × n / 2 for n items.
     program_tests:
       format: asm
       cpu: references/cpu.json

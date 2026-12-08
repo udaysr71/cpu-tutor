@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 260" role="img">
+  <!-- One 7-segment digit with its bars a to g, and the bit of SEG for each bar. -->
+  <g class="wire">
+    <line x1="96" y1="30" x2="174" y2="30" class="rail" />
+    <line x1="180" y1="36" x2="180" y2="114" class="rail" />
+    <line x1="180" y1="126" x2="180" y2="204" class="rail" />
+    <line x1="96" y1="210" x2="174" y2="210" class="rail" />
+    <line x1="90" y1="126" x2="90" y2="204" class="rail" />
+    <line x1="90" y1="36" x2="90" y2="114" class="rail" />
+    <line x1="96" y1="120" x2="174" y2="120" class="rail" />
+  </g>
+  <text class="label" x="129" y="22">a</text>
+  <text class="label" x="190" y="80">b</text>
+  <text class="label" x="190" y="170">c</text>
+  <text class="label" x="129" y="232">d</text>
+  <text class="label" x="70" y="170">e</text>
+  <text class="label" x="70" y="80">f</text>
+  <text class="label" x="129" y="106">g</text>
+  <text class="note" x="260" y="50">bit 0 of SEG = bar a</text>
+  <text class="note" x="260" y="76">bit 1 of SEG = bar b</text>
+  <text class="note" x="260" y="102">bit 2 of SEG = bar c</text>
+  <text class="note" x="260" y="128">bit 3 of SEG = bar d</text>
+  <text class="note" x="260" y="154">bit 4 of SEG = bar e</text>
+  <text class="note" x="260" y="180">bit 5 of SEG = bar f</text>
+  <text class="note" x="260" y="206">bit 6 of SEG = bar g</text>
+  <text class="note" x="260" y="232">bit 7 = the dot (stays 0)</text>
+</svg>

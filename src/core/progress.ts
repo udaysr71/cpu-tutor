@@ -557,11 +557,24 @@ export function puzzleProgress(progress: Progress, id: string, section?: string)
  * A puzzle is open when every puzzle it requires is passed, lent (a loaner chip) or skipped.
  * A boss is also open early, as a skip test, once a puzzle of its level is open.
  */
+/**
+ * A lesson (id "LXX-lesson") counts as done when the player has passed any puzzle of its level or
+ * a later one. Saves from before the lessons existed keep every unlock; a pure function of the log.
+ */
+function lessonPassedOver(id: string, progress: Progress): boolean {
+  if (!/^L\d\d-lesson$/.test(id)) return false;
+  const level = id.slice(0, 3);
+  return Object.entries(progress.puzzles).some(
+    ([key, p]) => p.passed && !key.endsWith('-lesson') && key.slice(0, 3) >= level,
+  );
+}
+
 export function isOpen(puzzle: Pick<PublicPuzzle, 'id' | 'requires'>, progress: Progress): boolean {
   const done = (r: string) =>
     progress.puzzles[r]?.passed === true ||
     progress.puzzles[r]?.loaned === true ||
-    progress.skipped.includes(r);
+    progress.skipped.includes(r) ||
+    lessonPassedOver(r, progress);
   return (puzzle.requires ?? []).every(done) || progress.earlyBosses.includes(puzzle.id);
 }
 

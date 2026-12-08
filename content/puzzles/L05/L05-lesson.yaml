@@ -1,0 +1,71 @@
+id: L05-lesson
+content_version: 33
+world: 2
+level: L05
+type: lesson
+title: 'Lesson: adding with gates'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - ripple-carry
+  - addition
+  - bus
+  - subtraction
+terms:
+  - half adder
+  - sum
+  - carry
+  - full adder
+  - carry-in
+  - carry-out
+  - ripple-carry adder
+  - incrementer
+  - subtractor
+  - carry flag
+  - overflow flag
+  - comparator
+  - carry-lookahead adder
+  - generate
+  - propagate
+  - critical path
+lesson: lessons/L05.md
+requires: [L04-boss]
+worksheet:
+  fields:
+    - id: add
+      label: What is 0101 + 0011 in binary? (4 bits)
+      kind: text
+      answer: '1000'
+    - id: cout
+      label: A full adder gets A = 1, B = 1 and carry-in 1. What is its carry-out?
+      kind: number
+      answer: 1
+    - id: flag
+      label: 'Which flag shows that a signed result did not fit: carry or overflow?'
+      kind: text
+      answer: overflow
+      accept:
+        - V
+hints:
+  - cost: 0
+    text: Add column by column from the right, with carries.
+  - cost: 0
+    text: 1 + 1 + 1 = 11 in binary.
+  - cost: 0
+    text: C is for unsigned numbers.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 5 + 3 = 8 = 1000.
+    - '1 + 1 + 1 = 3 = 11: sum 1, carry-out 1.'
+    - The overflow flag V is for signed numbers.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        flag: carry
+      why_wrong: Carry shows an unsigned result that does not fit. Signed is overflow (V).
+points:
+  pass: 0

@@ -13,6 +13,7 @@ import {
 import { Balance } from '../game/Balance.tsx';
 import { hasStars, useOpenedOnce } from '../game/common.tsx';
 import { HelpPanel } from '../game/HelpPanel.tsx';
+import { LessonArticle } from '../game/LessonText.tsx';
 import { PassMoment } from '../game/PassMoment.tsx';
 import { ResultPanel } from '../game/PuzzleScreen.tsx';
 import { RichText } from '../game/RichText.tsx';
@@ -146,6 +147,12 @@ export function WorksheetBench({
       </header>
       <div className="worksheet-bench">
         <section className="program-editor worksheet" aria-label="Worksheet">
+          {section === undefined && puzzle.lesson && (
+            <>
+              <LessonArticle title={puzzle.title} lesson={puzzle.lesson} />
+              <h2 className="self-check">Check what you learned</h2>
+            </>
+          )}
           {sheet.diagram && (
             <figure
               className="diagram"

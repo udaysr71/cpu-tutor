@@ -75,3 +75,8 @@ cards:
     front: 'Why can the carry flag stop a Fibonacci loop?'
     back: 'C = 1 after ADD means the sum did not fit in 8 bits. The next number would be wrong.'
     tags: [loops, flags]
+  - id: L13-signed-jl
+    type: why
+    front: 'After CMP 100, −100, N = 1. Why is JN wrong as "less than" here, and which jump is right?'
+    back: '100 − (−100) = 200 overflows a signed byte, so V = 1 and N is wrong. JL jumps when N ≠ V, which is right even with overflow.'
+    tags: [branches, flags]

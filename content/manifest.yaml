@@ -1,5 +1,5 @@
 # Content manifest. Raise content_version on every content change that ships.
-content_version: 30
+content_version: 34
 # Mixed into each solution key. Not a secret: it ships in the build.
 solution_salt: cpu-tutor-v1
 # Points not tied to one puzzle . Tune after playtests.

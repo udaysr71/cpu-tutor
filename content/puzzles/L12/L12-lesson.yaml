@@ -1,0 +1,81 @@
+id: L12-lesson
+content_version: 31
+world: 4
+level: L12
+type: lesson
+title: 'Lesson: instruction sets and the control unit'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - isa
+  - control
+  - datapath
+  - fsm
+terms:
+  - ISA
+  - microarchitecture
+  - machine code
+  - instruction
+  - instruction format
+  - opcode
+  - operand
+  - immediate
+  - register field
+  - encoding
+  - decoding
+  - fixed length
+  - variable length
+  - accumulator
+  - load-store architecture
+  - RISC
+  - CISC
+  - control unit
+  - hardwired control
+  - microcode
+  - microinstruction
+  - control store
+  - T-state
+  - HALT
+lesson: lessons/L12.md
+requires: [L11-boss]
+worksheet:
+  fields:
+    - id: op
+      label: In this level, bits 7–5 of an instruction are which field?
+      kind: text
+      answer: opcode
+      accept:
+        - the opcode
+    - id: ops
+      label: How many opcodes fit in 3 bits?
+      kind: number
+      answer: 8
+    - id: ucode
+      label:
+        'A control unit that reads control words from a control store uses what: hardwired control or
+        microcode?'
+      kind: text
+      answer: microcode
+hints:
+  - cost: 0
+    text: The opcode says which operation to do.
+  - cost: 0
+    text: 3 bits make 2³ patterns.
+  - cost: 0
+    text: The control store holds microinstructions.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - Bits 7–5 are the opcode.
+    - 2³ = 8 opcodes.
+    - A table of control words in a control store is microcode.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        ops: 3
+      why_wrong: 3 bits make 2³ = 8 patterns, so 8 opcodes.
+points:
+  pass: 0

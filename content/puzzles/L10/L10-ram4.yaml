@@ -10,7 +10,7 @@ brief: >-
   at ADDR takes DIN. DOUT always shows the byte at ADDR.
 concepts: [memory, register, decoder]
 terms: [RAM, address, write enable, memory cell]
-requires: [L09-boss]
+requires: [L09-boss, L10-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8, DEC2, REG8, BUS4]
 pins:
   inputs:

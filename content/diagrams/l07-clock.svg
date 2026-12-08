@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" role="img">
+  <!-- A timing diagram: CLK, D and the Q of a flip-flop that takes D at each rising edge. -->
+  <text class="label" x="10" y="64">CLK</text>
+  <g class="wire">
+    <polyline points="60,70 100,70 100,30 160,30 160,70 220,70 220,30 280,30 280,70 340,70 340,30 400,30 400,70 460,70 460,30 520,30" />
+  </g>
+  <text class="label" x="10" y="144">D</text>
+  <g class="wire">
+    <polyline points="60,150 130,150 130,110 250,110 250,150 380,150 380,110 520,110" />
+  </g>
+  <text class="label" x="10" y="224">Q</text>
+  <g class="wire">
+    <polyline points="60,230 220,230 220,190 340,190 340,230 460,230 460,190 520,190" />
+  </g>
+  <g class="wire">
+    <line x1="100" y1="20" x2="100" y2="240" class="guide" />
+    <line x1="220" y1="20" x2="220" y2="240" class="guide" />
+    <line x1="340" y1="20" x2="340" y2="240" class="guide" />
+    <line x1="460" y1="20" x2="460" y2="240" class="guide" />
+  </g>
+  <text class="note" x="96" y="14">rising edge</text>
+  <text class="note" x="164" y="86">falling edge</text>
+  <text class="note" x="250" y="256">Q takes D only at each rising edge, then holds it.</text>
+  <text class="note" x="232" y="48">one clock period</text>
+  <g class="wire">
+    <line x1="222" y1="52" x2="338" y2="52" />
+  </g>
+</svg>

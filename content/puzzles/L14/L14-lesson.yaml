@@ -1,0 +1,79 @@
+id: L14-lesson
+content_version: 31
+world: 5
+level: L14
+type: lesson
+title: 'Lesson: memory, the stack and subroutines'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - stack
+  - memory
+  - loops
+terms:
+  - load
+  - store
+  - addressing mode
+  - immediate addressing
+  - direct addressing
+  - indirect addressing
+  - indexed addressing
+  - effective address
+  - array
+  - pointer
+  - stack
+  - stack pointer (SP)
+  - push
+  - pop
+  - subroutine
+  - CALL
+  - RET
+  - return address
+  - link register
+  - calling convention
+  - caller-saved
+  - callee-saved
+  - stack frame
+  - recursion
+  - stack overflow
+lesson: lessons/L14.md
+requires: [L13-boss]
+worksheet:
+  fields:
+    - id: sp
+      label: SP is F0. After one PUSH, what is SP? (hex)
+      kind: text
+      answer: EF
+      accept:
+        - '0xEF'
+    - id: lifo
+      label: You PUSH 1, then PUSH 2, then POP. Which value comes out?
+      kind: number
+      answer: 2
+    - id: ret
+      label: Which instruction ends a subroutine and goes back after the CALL?
+      kind: text
+      answer: RET
+hints:
+  - cost: 0
+    text: PUSH first takes 1 from SP.
+  - cost: 0
+    text: Last in, first out.
+  - cost: 0
+    text: It pops the return address into the PC.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - F0 − 1 = EF.
+    - The last value pushed, 2, comes out first.
+    - RET pops the return address into the PC.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        lifo: 1
+      why_wrong: 'A stack is last in, first out: the last value pushed, 2, comes out first.'
+points:
+  pass: 0

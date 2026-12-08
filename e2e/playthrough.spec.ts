@@ -3,7 +3,7 @@
  * play order, with the reference solutions (circuits through a circuit code, programs typed in,
  * worksheets filled in, mastery checks answered). It checks that each puzzle is open when its
  * turn comes, that every unit passes, that no screen scrolls sideways, and that the page logs no
- * error. Then it opens every Guide chapter.
+ * error. Lessons are solved like worksheets (their self-check). Then it reopens every lesson.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
@@ -137,22 +137,14 @@ test('a new player solves every puzzle from L00 to L22', async ({ page }) => {
   }
   await expect(page.locator('.puzzle-card:disabled')).toHaveCount(0);
 
-  // Every Guide chapter opens, and every puzzle it names is now a working link.
-  await page.getByRole('button', { name: 'Guide', exact: true }).click();
-  for (const c of bundle.guide) {
-    await page
-      .getByRole('navigation', { name: 'Chapters' })
-      .getByRole('button', { name: c.title })
-      .click();
-    const article = page.getByRole('article', { name: c.title });
+  // Every lesson names only puzzles that are open now (no locked references left).
+  for (const l of bundle.puzzles.filter((x) => x.lesson)) {
+    await cardFor(page, l.title).click();
+    const article = page.getByRole('article', { name: l.title });
     await expect(article).toBeVisible();
-    const named = [...c.body.matchAll(/\{\{([^}]+)\}\}/g)].length;
     await expect(article.locator('.locked-ref')).toHaveCount(0);
-    expect(await article.locator('button.link').count(), c.id).toBeGreaterThanOrEqual(
-      named > 0 ? 1 : 0,
-    );
-    await noSidewaysScroll(page, `Guide ${c.id}`);
-    await expectPlainText(page, `Guide ${c.id}`);
+    await noSidewaysScroll(page, l.id);
+    await page.locator('header button').first().click();
   }
   expect(errors, errors.join('\n')).toEqual([]);
 });

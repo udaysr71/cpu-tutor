@@ -1,11 +1,11 @@
 id: L13-fix
-content_version: 14
+content_version: 32
 world: 5
 level: L13
 type: debug
 title: Fix the AI's loop
 brief: >-
-  Your CPU now runs programs from memory. An AI wrote this program: it must add 5 + 4 + 3 + 2 + 1
+  Your CPU now runs programs from memory. An AI (artificial intelligence) tool wrote this program: it must add 5 + 4 + 3 + 2 + 1
   into R0. It has one bug. Step through it, find the bug and fix one byte. Each instruction is
   1 or 2 bytes; the listing under the program shows them.
 concepts: [branches, loops, review]

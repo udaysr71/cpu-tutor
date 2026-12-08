@@ -9,6 +9,7 @@ brief: >-
   **bit**. Two switches A and B light a lamp. In series, the current must pass both. In parallel,
   either one is enough. Fill the **truth table**: lamp = 1 when it lights.
 concepts: [signals]
+requires: [L00-lesson]
 terms: [signal, bit, truth table]
 worksheet:
   diagram:

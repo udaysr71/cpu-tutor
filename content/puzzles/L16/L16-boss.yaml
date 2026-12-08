@@ -1,5 +1,5 @@
 id: L16-boss
-content_version: 17
+content_version: 33
 world: 5
 level: L16
 type: boss
@@ -96,7 +96,7 @@ sections:
                                   6A: POP R0
                                   6B: RETI
 
-        The interrupt vector (address FE) holds 60.
+        The interrupt vector (a register at FE) holds 60.
         The IRQ arrives while ADD at 42 runs. The CPU ends ADD first.
       fields:
         - {

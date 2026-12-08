@@ -125,11 +125,11 @@ describe('skip tests', () => {
     ]);
     const p = deriveProgress(log, bundle);
     expect(puzzleProgress(p, 'L02-boss').passed).toBe(true);
-    expect(p.skipped).toEqual(['L02-demorgan', 'L02-sop', 'L02-xnor']);
+    expect(p.skipped).toEqual(['L02-demorgan', 'L02-lesson', 'L02-sop', 'L02-xnor']);
     expect(pendingSkipLoans(bundle, p).map((x) => x.id)).toEqual(['L02-xnor']);
     expect(
       isOpen(
-        bundle.puzzles.find((x) => x.id === 'L03-mux2')!,
+        bundle.puzzles.find((x) => x.id === 'L03-lesson')!,
         p,
       ),
     ).toBe(true);

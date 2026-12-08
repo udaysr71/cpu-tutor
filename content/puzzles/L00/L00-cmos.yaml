@@ -1,5 +1,5 @@
 id: L00-cmos
-content_version: 24
+content_version: 32
 world: 1
 level: L00
 type: trace
@@ -44,7 +44,7 @@ solution:
     - 'A = B = 1: both nMOS close, both pMOS open: OUT connects to ground, 0.'
     - 'Any 0 input closes its pMOS and opens its nMOS: OUT connects to the supply, 1.'
     - 'This is NAND, made of 4 transistors.'
-  why: 'Exactly one network connects OUT for every input, so OUT is never left floating and never shorted.'
+  why: 'Exactly one network connects OUT for every input, so OUT is never left unconnected (floating) and never joined to the supply and ground at once (shorted).'
   wrong_answers:
     - {
         answers: { o11: 1 },

@@ -1,0 +1,67 @@
+id: L04-lesson
+content_version: 31
+world: 2
+level: L04
+type: lesson
+title: 'Lesson: bytes, hex and signed numbers'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - twos-complement
+  - sign-extension
+  - signed
+  - bit-order
+terms:
+  - byte
+  - MSB
+  - LSB
+  - nibble
+  - unsigned
+  - zero extension
+  - one's complement
+  - endianness
+  - signed
+  - two's complement
+  - sign extension
+  - range
+lesson: lessons/L04.md
+requires: [L03-boss]
+worksheet:
+  fields:
+    - id: hex
+      label: What is the hex value 0x1F in decimal?
+      kind: number
+      answer: 31
+    - id: neg
+      label: What is the signed byte 1111 1110 in decimal?
+      kind: number
+      answer: -2
+    - id: ext
+      label: Sign-extend the 4-bit 1010 to 8 bits. What is the result? (8 bits, for example 0000 1010)
+      kind: text
+      answer: 1111 1010
+      accept:
+        - '11111010'
+hints:
+  - cost: 0
+    text: 0x1F = 1 × 16 + F.
+  - cost: 0
+    text: Bit 7 is worth −128.
+  - cost: 0
+    text: Copy the MSB into the new top bits.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 0x1F = 16 + 15 = 31.
+    - 1111 1110 = −128 + 126 = −2.
+    - 'The MSB of 1010 is 1, so the new bits are 1: 1111 1010.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        ext: 0000 1010
+      why_wrong: That is zero extension. For a signed number, copy the MSB (1).
+points:
+  pass: 0

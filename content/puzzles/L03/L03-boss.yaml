@@ -1,5 +1,5 @@
 id: L03-boss
-content_version: 1
+content_version: 34
 world: 1
 level: L03
 type: boss
@@ -249,7 +249,7 @@ mastery_check:
     concept: priority-encoder
   - id: q5
     question: 'What is the output of a combinational circuit decided by?'
-    choices: ['Only the present inputs', 'The present and past inputs', 'A clock']
+    choices: ['Only the present inputs', 'The present and past inputs', 'Only the past inputs']
     answer: 0
     concept: combinational-logic
 why_it_works: 'Big parts are small parts in a tree. Select lines and enables choose the branch.'

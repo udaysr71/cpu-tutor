@@ -8,6 +8,7 @@ brief: >-
   A **NAND** gate gives 0 only when both of its inputs are 1. You have only NAND.
   How do you make NOT? A **NOT** gate gives the opposite of its input.
 concepts: [universal-gate]
+requires: [L01-lesson]
 terms: [NAND, NOT]
 allowed_parts: [NAND]
 pins:

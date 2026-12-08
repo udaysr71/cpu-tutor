@@ -1,5 +1,5 @@
 id: L18-stages
-content_version: 19
+content_version: 33
 world: 6
 level: L18
 type: trace
@@ -10,13 +10,16 @@ brief: >-
   EX (execute), MEM (memory) and WB (write-back). A new instruction starts in each cycle. Fill the missing stages and count the cycles.
 concepts: [pipeline]
 terms: [pipeline, pipeline stage, IF, ID, EX, MEM, WB, pipeline register]
-requires: [L17-boss]
+requires: [L17-boss, L18-lesson]
 worksheet:
   figure: |-
     Cycle:  1    2    3    4    5    6    7
     I1      IF   ID   EX   MEM  WB
     I2           IF   ID   EX   MEM  WB
     I3                IF   ID   ?
+
+    Logic of each stage:  IF 2 ns, ID 3 ns, EX 2 ns, MEM 4 ns, WB 1 ns.
+    Each pipeline register adds 0.5 ns.
   fields:
     - { id: i3ex, label: 'In which cycle is I3 in EX?', kind: number, answer: 5 }
     - {
@@ -44,6 +47,18 @@ worksheet:
         kind: number,
         answer: 5,
       }
+    - {
+        id: period,
+        label: 'What is the shortest clock period of the pipeline, in ns? (The slowest stage plus its register.)',
+        kind: number,
+        answer: 4.5,
+      }
+    - {
+        id: real,
+        label: 'A single-cycle CPU does all the logic in one 12.5 ns cycle. What is the real speedup, to one decimal place?',
+        kind: number,
+        answer: 2.8,
+      }
 hints:
   - { cost: 0, text: 'Each row starts one cycle after the row above it.' }
   - {
@@ -62,6 +77,7 @@ solution:
     - 'I3 starts in cycle 3, so it is in EX in cycle 5.'
     - 'n instructions take n + 4 cycles: 9 for 5, 104 for 100.'
     - 'No pipeline: 100 × 5 = 500. Speedup 500 ÷ 104 ≈ 4.8, about 5. One instruction still takes 5 cycles.'
+    - 'In time, the clock is set by MEM: 4 + 0.5 = 4.5 ns. 12.5 ÷ 4.5 ≈ 2.8: the slowest stage and the registers keep the speedup below 5.'
   why: 'A pipeline does not make one instruction faster. It finishes one instruction per cycle: more throughput, same latency.'
   wrong_answers:
     - {

@@ -1,5 +1,5 @@
 id: L05-boss
-content_version: 5
+content_version: 34
 world: 2
 level: L05
 type: boss
@@ -226,6 +226,6 @@ mastery_check:
     answer: 3
     concept: carry-lookahead
 why_it_works: 'One adder does it all: NOT B and a carry-in of 1 make subtraction, and the flags of a subtraction compare.'
-real_world: 'A CMP instruction subtracts, sets the flags and throws the result away. A branch then reads the flags.'
+real_world: 'A CMP (compare) instruction subtracts, sets the flags and throws the result away. A branch then reads the flags.'
 points: { pass: 30, section: 15, star: 5 }
 cards: [L05-sub-why, L05-flags-def, L05-cmp-why, L05-drill-fa-predict, L05-drill-fa-which]

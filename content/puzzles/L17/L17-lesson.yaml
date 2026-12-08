@@ -1,0 +1,68 @@
+id: L17-lesson
+content_version: 31
+world: 5
+level: L17
+type: lesson
+title: 'Lesson: a complete computer, measured'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - performance
+  - isa
+  - loops
+  - memory
+terms:
+  - integration
+  - regression test
+  - CPI
+  - clock rate
+  - instruction count
+  - iron law of performance
+  - benchmark
+  - throughput
+  - test coverage
+  - corner case
+lesson: lessons/L17.md
+requires: [L16-boss]
+worksheet:
+  fields:
+    - id: time
+      label:
+        A program runs 1000 instructions at CPI 2 on a 1 MHz clock. How many microseconds does it
+        take?
+      kind: number
+      answer: 2000
+    - id: cpi
+      label: What does CPI stand for? (clock cycles per …)
+      kind: text
+      answer: instruction
+      accept:
+        - clock cycles per instruction
+        - cycles per instruction
+    - id: corner
+      label: Is 255 + 1 a corner case for an 8-bit adder? (yes or no)
+      kind: text
+      answer: yes
+hints:
+  - cost: 0
+    text: Time = instructions × CPI × clock period.
+  - cost: 0
+    text: C, P and I.
+  - cost: 0
+    text: It is at the edge of the range.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 1000 × 2 × 1 µs = 2000 µs.
+    - Clock cycles per instruction.
+    - 'Yes: the largest value, and the sum wraps to 0.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        time: 1000
+      why_wrong: 'Each instruction takes 2 cycles of 1 µs: 1000 × 2 = 2000 µs.'
+points:
+  pass: 0

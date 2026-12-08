@@ -1,0 +1,70 @@
+id: L10-lesson
+content_version: 33
+world: 3
+level: L10
+type: lesson
+title: 'Lesson: memory and the register file'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - memory
+  - decoder
+  - memory-map
+  - register
+terms:
+  - RAM
+  - address
+  - write enable
+  - memory cell
+  - register file
+  - read port
+  - write port
+  - address bus
+  - data bus
+  - address space
+  - memory map
+  - ROM
+  - SRAM
+  - DRAM
+  - von Neumann architecture
+  - Harvard architecture
+  - latency
+lesson: lessons/L10.md
+requires: [L09-boss]
+worksheet:
+  fields:
+    - id: space
+      label: How many addresses can an address bus of 8 wires reach?
+      kind: number
+      answer: 256
+    - id: we
+      label: A RAM has WE = 0 at a clock edge. Does it write? (yes or no)
+      kind: text
+      answer: no
+    - id: dram
+      label: 'Which kind of RAM stores each bit as a charge and must be refreshed: SRAM or DRAM?'
+      kind: text
+      answer: DRAM
+hints:
+  - cost: 0
+    text: n wires name 2ⁿ addresses.
+  - cost: 0
+    text: WE means write enable.
+  - cost: 0
+    text: Dynamic RAM uses capacitors.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 2⁸ = 256 addresses.
+    - With WE = 0 the RAM does not write.
+    - DRAM keeps bits as charges and needs refresh.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        dram: SRAM
+      why_wrong: SRAM stores bits in a loop of transistors and needs no refresh. DRAM uses charges.
+points:
+  pass: 0

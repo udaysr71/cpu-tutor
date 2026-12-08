@@ -1,12 +1,12 @@
 id: L21-neuron
-content_version: 22
+content_version: 32
 world: 6
 level: L21
 type: program
 title: One neuron on your CPU
 brief: >-
   A **neuron** computes a dot product of its inputs x and **weights** w, then an **activation
-  function**. Use **ReLU**: a negative sum becomes 0. Store ReLU(x0·w0 + x1·w1 + x2·w2 + x3·w3) at
+  function**. Use **ReLU**: a negative sum becomes 0. Store ReLU(x0 × w0 + x1 × w1 + x2 × w2 + x3 × w3) at
   address 90. x is at 80–83 (0 to 15); w is at 84–87 as signed bytes. The sum fits in a signed
   byte.
 concepts: [ai, loops]

@@ -95,3 +95,13 @@ cards:
     front: 'How does in-order retirement give precise exceptions?'
     back: 'Nothing after the faulting instruction has retired, so the core can throw that work away and the state is exact.'
     tags: [out-of-order]
+  - id: L20-atomic-def
+    type: definition
+    front: 'What is an atomic operation?'
+    back: 'A read, change and write of one memory location that no other core can split, such as LOCK ADD or compare-and-swap.'
+    tags: [threads, memory]
+  - id: L20-lost-update
+    type: why
+    front: 'Two cores each run LD, ADD 1, ST on one counter. Why can one addition be lost, even with MESI?'
+    back: 'Both can load the old value before either stores. Coherence keeps each access right, but the three steps are not one step.'
+    tags: [threads, memory]

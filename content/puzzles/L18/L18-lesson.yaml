@@ -1,0 +1,76 @@
+id: L18-lesson
+content_version: 33
+world: 6
+level: L18
+type: lesson
+title: 'Lesson: pipelines and hazards'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - pipeline
+  - branch-prediction
+  - fsm
+terms:
+  - pipeline
+  - pipeline stage
+  - IF
+  - ID
+  - EX
+  - MEM
+  - WB
+  - pipeline register
+  - hazard
+  - structural hazard
+  - data hazard
+  - control hazard
+  - RAW dependency
+  - stall
+  - bubble
+  - forwarding
+  - bypassing
+  - branch penalty
+  - branch prediction
+  - branch predictor
+  - misprediction
+  - branch target buffer
+lesson: lessons/L18.md
+requires: [L17-boss]
+worksheet:
+  fields:
+    - id: cycles
+      label: With no stalls, how many cycles do 10 instructions take in a 5-stage pipeline?
+      kind: number
+      answer: 14
+    - id: raw
+      label: 'ADD R1, R2 then SUB R3, R1: which kind of hazard is this? (data, control or structural)'
+      kind: text
+      answer: data
+    - id: fwd
+      label: Which fix sends a result from a later stage straight back to EX?
+      kind: text
+      answer: forwarding
+      accept:
+        - bypassing
+hints:
+  - cost: 0
+    text: n instructions take n + 4 cycles.
+  - cost: 0
+    text: SUB needs the R1 that ADD writes.
+  - cost: 0
+    text: Also called bypassing.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 10 + 4 = 14 cycles.
+    - 'SUB reads R1 before ADD writes it: a data hazard (RAW).'
+    - Forwarding (bypassing).
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        cycles: 50
+      why_wrong: '50 is with no pipeline. With one, a new instruction starts each cycle: 10 + 4 = 14.'
+points:
+  pass: 0

@@ -1,5 +1,5 @@
 id: L14-copy
-content_version: 15
+content_version: 32
 world: 5
 level: L14
 type: program
@@ -40,7 +40,7 @@ hints:
     }
   - {
       cost: 10,
-      text: 'LD R3, [R0] is C0 | 3 × 4 | 0 = CC. ST [R1], R3 is D0 | 1 × 4 | 3 = D7. Test R2 at the top of the loop.',
+      text: 'LD R3, [R0] is C0 + 3 × 4 + 0 = CC. ST [R1], R3 is D0 + 1 × 4 + 3 = D7. Test R2 at the top of the loop.',
     }
 misconceptions:
   - match: { program_equals: programs/L14-copy-stuck.hex }

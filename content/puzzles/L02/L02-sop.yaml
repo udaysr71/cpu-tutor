@@ -10,7 +10,7 @@ brief: >-
   (SOP).
 concepts: [sop, minterm, truth-table]
 terms: [minterm, SOP, canonical form, POS, maxterm]
-requires: [L01-xor]
+requires: [L01-xor, L02-lesson]
 allowed_parts: [NAND, NOT, AND, OR, XOR]
 pins:
   inputs: [{ name: A, width: 1 }, { name: B, width: 1 }, { name: C, width: 1 }]

@@ -1,5 +1,5 @@
 id: L20-boss
-content_version: 21
+content_version: 32
 world: 6
 level: L20
 type: boss
@@ -82,7 +82,7 @@ sections:
           }
   - id: spec
     title: Read a spec sheet
-    brief: Read the spec sheet of an example desktop CPU (not a real product) and answer.
+    brief: 'Read the spec sheet of an example desktop CPU (not a real product) and answer. DDR5-5600 memory makes 5,600 million transfers per second on each channel.'
     worksheet:
       figure: |-
         Cores:      8, each with SMT (2 threads)

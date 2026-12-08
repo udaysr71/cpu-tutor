@@ -196,6 +196,11 @@
   stroke: var(--ink);
   stroke-width: 2;
 }
+.diagram .wire .guide {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
 .diagram .node circle {
   fill: var(--ink);
 }

@@ -8,7 +8,6 @@ import { LevelScreen } from './game/LevelScreen.tsx';
 import { SettingsScreen } from './game/SettingsScreen.tsx';
 import { PartsScreen } from './game/PartsScreen.tsx';
 import { HelpScreen } from './game/HelpScreen.tsx';
-import { GuideScreen } from './game/GuideScreen.tsx';
 import { PosterScreen } from './game/PosterScreen.tsx';
 import { netlistDoc } from './workbench/startDoc.ts';
 import { chipLibrary } from '../core/chips.ts';
@@ -134,7 +133,6 @@ function ScreenBody() {
   if (screen.kind === 'settings') return <SettingsScreen />;
   if (screen.kind === 'parts') return <PartsScreen />;
   if (screen.kind === 'help') return <HelpScreen />;
-  if (screen.kind === 'guide') return <GuideScreen chapter={screen.chapter} from={screen.from} />;
   if (screen.kind === 'poster') return <PosterScreen />;
   return <MapScreen />;
 }

@@ -1,5 +1,5 @@
 id: L20-dual
-content_version: 21
+content_version: 32
 world: 6
 level: L20
 type: build
@@ -8,10 +8,10 @@ brief: >-
   A **superscalar** core starts more than one instruction per cycle: its **issue width**. Build
   its data check: the second instruction must not read the register that the first writes (a
   real core also checks that a free unit exists for each). I1 writes RD1 when WE1 = 1. I2 reads
-  RS2 and RT2. DUAL = 1 when the data check lets them issue together.
+  RS2 and RT2 (RS2 and RT2 are the two source registers of I2). DUAL = 1 when the data check lets them issue together.
 concepts: [parallelism]
 terms: [superscalar, issue width, issue slot, ILP]
-requires: [L19-boss]
+requires: [L19-boss, L20-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, XNOR, MUX]
 pins:
   inputs:

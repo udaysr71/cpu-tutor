@@ -1,0 +1,76 @@
+id: L13-lesson
+content_version: 33
+world: 5
+level: L13
+type: lesson
+title: 'Lesson: jumps, loops and machine code'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - loops
+  - branches
+  - flags
+  - review
+terms:
+  - jump
+  - branch
+  - conditional branch
+  - branch target
+  - absolute address
+  - PC-relative address
+  - offset
+  - CMP
+  - loop
+  - loop counter
+  - pseudocode
+  - hand assembly
+  - trace table
+lesson: lessons/L13.md
+requires: [L12-boss]
+worksheet:
+  fields:
+    - id: jz
+      label: After CMP R0, R1 with R0 = R1, does JZ jump? (yes or no)
+      kind: text
+      answer: yes
+    - id: ldi
+      label: What is the first byte of LDI R2, 7? (hex)
+      kind: text
+      answer: '98'
+      accept:
+        - '0x98'
+    - id: target
+      label: JNZ 0x06 jumps to which address? (hex)
+      kind: text
+      answer: '06'
+      accept:
+        - '6'
+        - '0x06'
+        - '0x6'
+    - id: signed
+      label: CMP R0, R1 with R0 = 100 and R1 = −100 (signed). Does JL jump? (yes or no)
+      kind: text
+      answer: 'no'
+hints:
+  - cost: 0
+    text: 'CMP subtracts: equal numbers give 0, so Z = 1.'
+  - cost: 0
+    text: LDI is opcode 9; R2 is 10 in bits 3–2.
+  - cost: 0
+    text: The second byte of a jump is the address itself.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - R0 − R1 = 0 sets Z = 1, so JZ jumps.
+    - 1001 10 00 = 0x98, then the byte 07.
+    - 'The address is absolute: 06.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        jz: no
+      why_wrong: Equal numbers subtract to 0, which sets Z = 1. JZ jumps when Z = 1.
+points:
+  pass: 0

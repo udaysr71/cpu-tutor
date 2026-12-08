@@ -9,7 +9,7 @@ brief: >-
   change an AND into an OR: NOT(A AND B) = (NOT A) OR (NOT B).
 concepts: [de-morgan, boolean-algebra]
 terms: [Boolean algebra, "De Morgan's laws", complement, literal]
-requires: [L01-or]
+requires: [L01-or, L02-lesson]
 allowed_parts: [NOT, OR]
 pins:
   inputs: [{ name: A, width: 1 }, { name: B, width: 1 }]

@@ -1,0 +1,69 @@
+id: L11-lesson
+content_version: 33
+world: 4
+level: L11
+type: lesson
+title: 'Lesson: the datapath and the instruction cycle'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - alu
+  - op-code
+  - datapath
+  - control
+terms:
+  - datapath
+  - control signal
+  - control path
+  - clock cycle
+  - write-back
+  - fetch
+  - instruction register (IR)
+  - register transfer notation (RTL)
+  - decode
+  - execute
+  - instruction cycle
+  - single-cycle
+  - multi-cycle
+  - MAR
+  - MDR
+  - control word
+lesson: lessons/L11.md
+requires: [L10-boss]
+worksheet:
+  fields:
+    - id: first
+      label: 'Which step of the instruction cycle comes first: fetch, decode or execute?'
+      kind: text
+      answer: fetch
+    - id: ir
+      label: Which register holds the instruction that the CPU is running now? (write its short name)
+      kind: text
+      answer: IR
+    - id: rtl
+      label: In R2 ← R0 + R1, which register changes?
+      kind: text
+      answer: R2
+hints:
+  - cost: 0
+    text: The CPU must read the instruction before it can run it.
+  - cost: 0
+    text: Instruction register.
+  - cost: 0
+    text: The arrow points to the register that takes the value.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - Fetch reads the instruction first.
+    - The instruction register (IR).
+    - R2 takes the value of R0 + R1.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        rtl: R0
+      why_wrong: 'The arrow means "takes the value of": R2 changes; R0 and R1 are only read.'
+points:
+  pass: 0

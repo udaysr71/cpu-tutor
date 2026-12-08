@@ -1,5 +1,5 @@
 id: L03-mux2
-content_version: 1
+content_version: 32
 world: 1
 level: L03
 type: build
@@ -9,7 +9,7 @@ brief: >-
   chooses the input. Make a 2:1 MUX: OUT = A when S = 0, and OUT = B when S = 1.
 concepts: [mux, select-line, combinational-logic]
 terms: [combinational logic, MUX, select line]
-requires: [L02-boss]
+requires: [L02-boss, L03-lesson]
 allowed_parts: [NAND, NOT, AND, OR]
 pins:
   inputs: [{ name: A, width: 1 }, { name: B, width: 1 }, { name: S, width: 1 }]
@@ -52,7 +52,7 @@ solution:
         why_wrong: 'This does not use S. It gives 1 when B = 1 and S = 0.',
       }
 why_it_works: 'Each AND term lets one input through when S has its value. Only one term can be on at a time.'
-real_world: 'A CPU uses MUXes to choose which register goes to the ALU.'
+real_world: 'A CPU uses MUXes to choose which register goes to the ALU (arithmetic logic unit, the part that computes; you build one in Level 6).'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L03-mux-def, L03-mux-predict]
 unlocks_part: MUX

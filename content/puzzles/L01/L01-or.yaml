@@ -1,5 +1,5 @@
 id: L01-or
-content_version: 1
+content_version: 32
 world: 1
 level: L01
 type: build
@@ -40,7 +40,7 @@ solution:
     - 'Connect A to a NOT chip, and B to a second NOT chip.'
     - 'Connect both NOT outputs to the inputs of one NAND.'
     - 'Connect the NAND output to OUT.'
-  why: 'NAND(NOT A, NOT B) = NOT(NOT A AND NOT B). By De Morgan, this is A OR B.'
+  why: 'NAND(NOT A, NOT B) = NOT(NOT A AND NOT B). By De Morgan (next level), this is A OR B.'
   gate_count_note: '2 NOTs (1 NAND each) + 1 NAND = 3 NANDs.'
   wrong_answers:
     - {
@@ -49,7 +49,7 @@ solution:
       }
     - { expression: 'NAND(NOT A, B)', why_wrong: 'Only A is inverted. Both inputs need a NOT.' }
 why_it_works: >-
-  **De Morgan's law**: NOT(X AND Y) = (NOT X) OR (NOT Y). Put X = NOT A and Y = NOT B,
+  **De Morgan's law** (you meet it in the next level): NOT(X AND Y) = (NOT X) OR (NOT Y). Put X = NOT A and Y = NOT B,
   and the NAND gives A OR B.
 real_world: 'A CMOS OR gate is a NOR gate followed by a NOT. It costs 6 transistors.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }

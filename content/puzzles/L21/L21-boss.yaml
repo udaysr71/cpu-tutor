@@ -1,5 +1,5 @@
 id: L21-boss
-content_version: 22
+content_version: 32
 world: 6
 level: L21
 type: boss
@@ -43,7 +43,7 @@ hints:
   - { cost: 5, text: 'A GPU does many MACs in each cycle; divide the work by its MACs per second.' }
   - {
       cost: 10,
-      text: 'Power ∝ C × V² × f. Amdahl: speedup = 1 ÷ (serial part + parallel part ÷ cores).',
+      text: 'Power grows in step with C × V² × f. Amdahl: speedup = 1 ÷ (serial part + parallel part ÷ cores).',
     }
 sections:
   - id: matmul
@@ -103,7 +103,7 @@ sections:
   - id: power
     title: Power and parallel speedup
     brief: >-
-      **Dynamic power** ∝ C × V² × f. **Amdahl's law**: if a part p of a program runs in parallel
+      **Dynamic power** grows in step with C × V² × f. **Amdahl's law**: if a part p of a program runs in parallel
       on N cores, speedup = 1 ÷ ((1 − p) + p ÷ N). Compute the new power and the two speedups.
     worksheet:
       figure: |-

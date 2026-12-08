@@ -183,6 +183,7 @@ export function deriveLearner(
     puzzles: rules.puzzles
       .filter(
         (p) =>
+          p.type !== 'lesson' &&
           p.concepts.includes(concept) &&
           (isOpen(p, progress) || progress.puzzles[p.id]?.passed === true),
       )

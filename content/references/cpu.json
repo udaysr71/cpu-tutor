@@ -74,6 +74,10 @@
       "width": 1
     },
     {
+      "name": "V",
+      "width": 1
+    },
+    {
       "name": "T",
       "width": 2
     }
@@ -159,6 +163,11 @@
     },
     {
       "id": "fc",
+      "type": "CHIP",
+      "chip": "DFFE"
+    },
+    {
+      "id": "fv",
       "type": "CHIP",
       "chip": "DFFE"
     },
@@ -831,6 +840,21 @@
       "id": "g120",
       "type": "CHIP",
       "chip": "AND"
+    },
+    {
+      "id": "g121",
+      "type": "CHIP",
+      "chip": "AND"
+    },
+    {
+      "id": "g122",
+      "type": "CHIP",
+      "chip": "XOR"
+    },
+    {
+      "id": "g123",
+      "type": "CHIP",
+      "chip": "MUX"
     }
   ],
   "wires": [
@@ -1571,10 +1595,6 @@
       "to": "g62.A"
     },
     {
-      "from": "c0.out",
-      "to": "g62.B"
-    },
-    {
       "from": "si.o1",
       "to": "g62.S"
     },
@@ -2229,6 +2249,54 @@
     {
       "from": "mt.out",
       "to": "T"
+    },
+    {
+      "from": "CLK",
+      "to": "fv.CLK"
+    },
+    {
+      "from": "alu.V",
+      "to": "g121.A"
+    },
+    {
+      "from": "g52.OUT",
+      "to": "g121.B"
+    },
+    {
+      "from": "g121.OUT",
+      "to": "fv.D"
+    },
+    {
+      "from": "g51.OUT",
+      "to": "fv.LOAD"
+    },
+    {
+      "from": "fn.Q",
+      "to": "g122.A"
+    },
+    {
+      "from": "fv.Q",
+      "to": "g122.B"
+    },
+    {
+      "from": "fv.Q",
+      "to": "g123.A"
+    },
+    {
+      "from": "g122.OUT",
+      "to": "g123.B"
+    },
+    {
+      "from": "si.o0",
+      "to": "g123.S"
+    },
+    {
+      "from": "g123.OUT",
+      "to": "g62.B"
+    },
+    {
+      "from": "fv.Q",
+      "to": "V"
     }
   ],
   "chips": {

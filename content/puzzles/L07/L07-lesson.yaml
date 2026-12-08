@@ -1,0 +1,80 @@
+id: L07-lesson
+content_version: 33
+world: 3
+level: L07
+type: lesson
+title: 'Lesson: latches, flip-flops and the clock'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - flip-flop
+  - clock
+  - counter
+  - edge
+terms:
+  - sequential logic
+  - state
+  - feedback
+  - latch
+  - SR latch
+  - forbidden state
+  - D latch
+  - transparent
+  - flip-flop
+  - clock
+  - rising edge
+  - falling edge
+  - edge-triggered
+  - master-slave
+  - timing diagram
+  - clock period
+  - frequency
+  - hertz
+  - duty cycle
+  - setup time
+  - hold time
+  - clock-to-Q
+  - metastability
+  - clock domain
+  - synchronizer
+lesson: lessons/L07.md
+requires: [L06-boss]
+worksheet:
+  fields:
+    - id: edge
+      label: 'A flip-flop changes Q at which moment of the clock: the rising edge or while CLK is 1?'
+      kind: text
+      answer: rising edge
+      accept:
+        - rising
+    - id: freq
+      label: A clock period is 1 nanosecond (one billionth of a second). What is its frequency in GHz?
+      kind: number
+      answer: 1
+    - id: hold
+      label: 'In an SR latch, what does S = 0 and R = 0 do: set, reset or hold?'
+      kind: text
+      answer: hold
+hints:
+  - cost: 0
+    text: Edge-triggered means it changes only at an edge.
+  - cost: 0
+    text: Frequency = 1 ÷ period.
+  - cost: 0
+    text: Neither input is active.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - Q takes D only at the rising edge.
+    - 1 ÷ 1 ns = 10⁹ cycles per second = 1 GHz.
+    - 'With S = 0 and R = 0 the latch keeps its bit: hold.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        edge: while CLK is 1
+      why_wrong: That is a latch (transparent while enabled). A flip-flop changes only at the edge.
+points:
+  pass: 0

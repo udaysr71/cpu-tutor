@@ -1,5 +1,5 @@
 id: L19-trace
-content_version: 20
+content_version: 32
 world: 6
 level: L19
 type: trace
@@ -23,61 +23,61 @@ terms:
 requires: [L19-hit]
 worksheet:
   figure: |-
-    Access:  1    2    3    4    5    6    7    8
-    Address: 10   14   11   20   10   30   12   15
+    Access:  1     2     3     4     5     6     7     8
+    Address: 0x10  0x14  0x11  0x20  0x10  0x30  0x12  0x15
   fields:
     - {
         id: a1,
-        label: 'Access 1 (address 10): hit or miss? (H or M)',
+        label: 'Access 1 (address 0x10): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a2,
-        label: 'Access 2 (address 14): hit or miss? (H or M)',
+        label: 'Access 2 (address 0x14): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a3,
-        label: 'Access 3 (address 11): hit or miss? (H or M)',
+        label: 'Access 3 (address 0x11): hit or miss? (H or M)',
         kind: text,
         answer: 'H',
         accept: ['hit'],
       }
     - {
         id: a4,
-        label: 'Access 4 (address 20): hit or miss? (H or M)',
+        label: 'Access 4 (address 0x20): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a5,
-        label: 'Access 5 (address 10): hit or miss? (H or M)',
+        label: 'Access 5 (address 0x10): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a6,
-        label: 'Access 6 (address 30): hit or miss? (H or M)',
+        label: 'Access 6 (address 0x30): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a7,
-        label: 'Access 7 (address 12): hit or miss? (H or M)',
+        label: 'Access 7 (address 0x12): hit or miss? (H or M)',
         kind: text,
         answer: 'M',
         accept: ['miss'],
       }
     - {
         id: a8,
-        label: 'Access 8 (address 15): hit or miss? (H or M)',
+        label: 'Access 8 (address 0x15): hit or miss? (H or M)',
         kind: text,
         answer: 'H',
         accept: ['hit'],

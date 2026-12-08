@@ -1,0 +1,65 @@
+id: L03-lesson
+content_version: 31
+world: 1
+level: L03
+type: lesson
+title: 'Lesson: choosing and routing bits'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - mux
+  - decoder
+  - priority-encoder
+  - bus
+terms:
+  - combinational logic
+  - MUX
+  - select line
+  - DEMUX
+  - decoder
+  - one-hot
+  - enable
+  - encoder
+  - priority encoder
+  - bus
+  - bus width
+  - splitter
+lesson: lessons/L03.md
+requires: [L02-boss]
+worksheet:
+  fields:
+    - id: mux
+      label: 'A 2:1 MUX has S = 1. Which data input reaches OUT: A or B?'
+      kind: text
+      answer: B
+    - id: sel
+      label: How many select lines does a MUX with 8 data inputs need?
+      kind: number
+      answer: 3
+    - id: dec
+      label: 'A 2-to-4 decoder gets A1 A0 = 1 1. Which output is 1? (for example: Y0)'
+      kind: text
+      answer: Y3
+hints:
+  - cost: 0
+    text: S = 0 picks A.
+  - cost: 0
+    text: n select lines choose from 2ⁿ inputs.
+  - cost: 0
+    text: 1 1 in binary is 3.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - S = 1 sends B to OUT.
+    - 2³ = 8, so 3 select lines.
+    - A1 A0 = 11 = 3 sets Y3.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        sel: 8
+      why_wrong: 'Select lines are bits: 3 bits name 8 inputs.'
+points:
+  pass: 0

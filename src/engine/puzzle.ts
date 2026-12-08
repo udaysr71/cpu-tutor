@@ -8,7 +8,16 @@ import type { ProgramSpec } from './program.ts';
 import type { Worksheet } from './worksheet.ts';
 
 export type PuzzleType =
-  'build' | 'optimize' | 'predict' | 'debug' | 'trace' | 'explain' | 'program' | 'boss' | 'worked';
+  | 'build'
+  | 'optimize'
+  | 'predict'
+  | 'debug'
+  | 'trace'
+  | 'explain'
+  | 'program'
+  | 'boss'
+  | 'worked'
+  | 'lesson';
 
 /** Puzzle types graded by running a circuit against test vectors. */
 export const CIRCUIT_TYPES: readonly PuzzleType[] = ['build', 'optimize', 'debug', 'worked'];
@@ -179,6 +188,11 @@ export interface Puzzle extends Partial<GradeSpec>, Partial<ProgramSpec> {
   unlocks_part?: string;
   /** Puzzles to pass before this one opens. */
   requires?: string[];
+  /**
+   * Lessons only: the Markdown page to read (content/lessons/LXX.md). A lesson teaches every term
+   * of its `terms` before the puzzles that use them, and its worksheet is a short self-check.
+   */
+  lesson?: string;
   /** Place among puzzles that open at the same time (lower first, default 0; ties by id). */
   order?: number;
 }

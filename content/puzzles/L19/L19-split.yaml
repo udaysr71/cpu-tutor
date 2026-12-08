@@ -11,7 +11,7 @@ brief: >-
   the byte in the line). Split the addresses below into their fields.
 concepts: [cache]
 terms: [memory wall, memory hierarchy, cache, cache line, tag, index, line offset]
-requires: [L18-boss]
+requires: [L18-boss, L19-lesson]
 worksheet:
   figure: |-
     Address 0x6B = 0110 10 11

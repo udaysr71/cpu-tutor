@@ -18,7 +18,7 @@
   ],
   "outputs": [
     {
-      "name": "Z",
+      "name": "FOUND",
       "width": 1
     }
   ],
@@ -136,7 +136,7 @@
     },
     {
       "from": "z1.OUT",
-      "to": "Z"
+      "to": "FOUND"
     }
   ],
   "chips": {

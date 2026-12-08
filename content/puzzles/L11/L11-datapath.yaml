@@ -1,12 +1,12 @@
 id: L11-datapath
-content_version: 12
+content_version: 32
 world: 4
 level: L11
 type: build
 title: Register file and ALU
 brief: >-
   Connect the register file to the ALU: read ports A and B feed the ALU, and the result goes back
-  to the write port. A MUX can write the immediate value IMM instead (ISEL = 1). Each test row is
+  to the write port. A MUX can write IMM instead: the immediate value, a number written in the instruction itself. ISEL (immediate select) = 1 picks IMM. Each test row is
   one **control word**: the **control signals** for one clock cycle. Y shows the ALU output.
 concepts: [datapath, register-file, alu]
 terms: [control path, clock cycle, write-back, control word]

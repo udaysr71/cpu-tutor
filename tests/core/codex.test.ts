@@ -54,7 +54,7 @@ describe('Codex content', () => {
       expect.arrayContaining([
         'Term "nand" has no entry in codex.yaml.',
         'Term "flux" is not named by any puzzle.',
-        'Term "XOR" has level L02; it first shows in L01-xor (L01).',
+        'Term "XOR" has level L02; it first shows in L01-lesson (L01).',
         'Term "bus": the definition has more than 25 words.',
       ]),
     );

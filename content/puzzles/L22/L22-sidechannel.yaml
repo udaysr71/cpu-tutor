@@ -1,17 +1,16 @@
 id: L22-sidechannel
-content_version: 23
+content_version: 32
 world: 7
 level: L22
 type: trace
 side_quest: true
 title: 'Module C: a cache that leaks'
 brief: >-
-  A **side channel** leaks a secret through a side effect, such as time. A victim reads
-  array[secret × 64]: one cache line. Then the attacker reads each of 8 lines and times each read.
+  A **side channel** leaks a secret through a side effect, such as time. A victim reads the byte at position secret × 64 of an array (written array[secret × 64]): one cache line. Then the attacker reads each of 8 lines and times each read.
   A fast read means that line is in the cache. Find the secret from the read times.
 concepts: [cache, security]
 terms: [side channel, cache timing attack, Spectre, Meltdown]
-requires: [L21-boss]
+requires: [L21-boss, L22-lesson]
 order: 3
 worksheet:
   figure: |-

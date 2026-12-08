@@ -3,6 +3,9 @@
 # The term is met when the player first opens such a puzzle.
 terms:
   # L00 · Signals, transistors, bits
+  - term: CPU
+    level: L00
+    definition: 'Central processing unit: the part of a computer that follows a program, one small step at a time.'
   - term: signal
     level: L00
     definition: 'A value that a wire carries: on (1) or off (0).'
@@ -20,13 +23,25 @@ terms:
     definition: 'A switch that an electric signal opens and closes.'
   - term: CMOS
     level: L00
-    definition: 'A way to build gates from pairs of nMOS and pMOS transistors.'
+    definition: 'Complementary metal–oxide–semiconductor: gates built from pMOS and nMOS transistors in pairs that do opposite things.'
   - term: pull-up network
     level: L00
     definition: 'The pMOS transistors that connect the output of a CMOS gate to the supply.'
   - term: pull-down network
     level: L00
     definition: 'The nMOS transistors that connect the output of a CMOS gate to ground.'
+  - term: nMOS
+    level: L00
+    definition: 'A transistor that is closed when its input is 1 and open when its input is 0.'
+  - term: pMOS
+    level: L00
+    definition: 'A transistor that is closed when its input is 0 and open when its input is 1; its symbol has a circle on the input.'
+  - term: supply
+    level: L00
+    definition: 'The wire at a high voltage that stands for 1.'
+  - term: ground
+    level: L00
+    definition: 'The wire at 0 volts that stands for 0.'
 
   # L01 · The NAND world
   - term: NAND
@@ -315,6 +330,12 @@ terms:
   - term: metastability
     level: L07
     definition: 'A state between 0 and 1 that a flip-flop can enter when D changes too near the clock edge.'
+  - term: clock domain
+    level: L07
+    definition: 'All the flip-flops of a design that run on one clock.'
+  - term: synchronizer
+    level: L07
+    definition: 'Two flip-flops in a row that take in a signal from outside a clock domain, so a metastable value has one clock period to settle.'
 
   # L08 · Registers and buses
   - term: register
@@ -786,9 +807,16 @@ terms:
   - term: debounce
     level: L16
     definition: 'To ignore the fast on-off changes of a mechanical switch until its value is stable.'
+  - term: operating system
+    level: L16
+    definition: 'The program that manages a computer: it starts other programs and shares the CPU, memory and devices between them.'
   - term: return from interrupt
     level: L16
     definition: 'The instruction that ends an ISR: it pops the return address into the PC and turns interrupts on again.'
+
+  - term: exception
+    level: L16
+    definition: 'A stop of normal flow caused by the running instruction, such as divide by 0.'
 
   # L17 · Capstone
   - term: integration
@@ -966,6 +994,9 @@ terms:
   - term: write-back cache
     level: L19
     definition: 'A cache that writes RAM only when a changed (dirty) line leaves.'
+  - term: dirty bit
+    level: L19
+    definition: 'A bit per cache line that says that the line changed and must be written back to RAM.'
   - term: L1 cache
     level: L19
     definition: 'The smallest and fastest cache, private to one core, often split for instructions and data.'
@@ -1019,7 +1050,7 @@ terms:
     definition: 'A consistency model in which all cores see one order of all accesses, with each core in program order.'
   - term: TSO
     level: L19
-    definition: 'Total store order: the x86 model, in which a load can go before an older store of its own core.'
+    definition: 'Total store order: the x86 model, in which a load can go before an older store of its own core to a different address.'
   - term: store buffer
     level: L19
     definition: 'A queue that holds stores of a core until they go to the cache.'
@@ -1097,6 +1128,12 @@ terms:
   - term: resource contention
     level: L20
     definition: 'Threads that compete for the same unit or cache.'
+  - term: atomic operation
+    level: L20
+    definition: 'A read, change and write of one memory location that no other core can split.'
+  - term: compare-and-swap
+    level: L20
+    definition: 'An atomic operation that writes a new value only if the location still holds the expected value, and reports if it failed.'
   - term: SIMD
     level: L20
     definition: 'Single instruction, multiple data: one instruction works on a vector of values.'
@@ -1109,6 +1146,9 @@ terms:
   - term: user mode
     level: L20
     definition: 'The mode in which programs run, with limited rights.'
+  - term: kernel
+    level: L20
+    definition: 'The core of the operating system: it controls the hardware and runs with full rights.'
   - term: kernel mode
     level: L20
     definition: 'The mode in which the operating system kernel runs, with full rights.'
@@ -1248,7 +1288,7 @@ terms:
     definition: 'How fast a language model writes text.'
   - term: dynamic power
     level: L21
-    definition: 'The power used when transistors switch: about C × V² × f.'
+    definition: 'The power used when transistors switch: α × C × V² × f.'
   - term: Moore's law
     level: L21
     definition: 'The observation that the transistors on a chip doubled about every two years.'
@@ -1311,9 +1351,6 @@ terms:
   - term: system call
     level: L22
     definition: 'A request from a program to the operating system kernel.'
-  - term: exception
-    level: L22
-    definition: 'A stop of normal flow caused by the running instruction, such as divide by 0.'
   - term: privilege ring
     level: L22
     definition: 'A level of rights in a CPU; the kernel runs in the most trusted ring.'

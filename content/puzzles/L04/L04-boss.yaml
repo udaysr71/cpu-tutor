@@ -1,5 +1,5 @@
 id: L04-boss
-content_version: 4
+content_version: 34
 world: 2
 level: L04
 type: boss
@@ -135,6 +135,6 @@ mastery_check:
     answer: 0
     concept: twos-complement
 why_it_works: "Two's complement gives the MSB a negative value. So the same bits and the same adder work for signed and unsigned numbers."
-real_world: "Neural networks often store INT8 numbers in two's complement. Sign extension makes them 32 bits wide to add them."
+real_world: "Neural networks often store INT8 numbers (8-bit integers) in two's complement. Sign extension makes them 32 bits wide to add them."
 points: { pass: 30, section: 15, star: 5 }
 cards: [L04-twos-def, L04-range, L04-sext-why, L04-drill-convert8, L04-drill-convert4]

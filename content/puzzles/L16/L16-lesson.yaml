@@ -1,0 +1,76 @@
+id: L16-lesson
+content_version: 33
+world: 5
+level: L16
+type: lesson
+title: 'Lesson: input, output and interrupts'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - io
+  - interrupt
+  - stack
+  - loops
+terms:
+  - I/O
+  - peripheral
+  - I/O port
+  - memory-mapped I/O
+  - port-mapped I/O
+  - polling
+  - busy-wait
+  - interrupt
+  - IRQ
+  - ISR
+  - interrupt vector
+  - context save
+  - interrupt enable
+  - timer
+  - debounce
+  - operating system
+  - return from interrupt
+  - exception
+lesson: lessons/L16.md
+requires: [L15-boss]
+worksheet:
+  fields:
+    - id: sw
+      label: From which address does a load read the 8 switches? (hex)
+      kind: text
+      answer: F0
+      accept:
+        - '0xF0'
+    - id: poll
+      label: A loop that reads a device again and again until it changes is called what?
+      kind: text
+      answer: polling
+      accept:
+        - busy-wait
+        - busy wait
+    - id: ret
+      label: Which instruction ends an ISR?
+      kind: text
+      answer: RETI
+hints:
+  - cost: 0
+    text: The switches are at the first I/O address.
+  - cost: 0
+    text: The CPU keeps asking the device.
+  - cost: 0
+    text: Return from interrupt.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - A load from F0 reads the switches.
+    - That is polling (a busy-wait loop).
+    - RETI, return from interrupt.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        ret: RET
+      why_wrong: RET ends a subroutine. An ISR ends with RETI, which also turns interrupts on again.
+points:
+  pass: 0

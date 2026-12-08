@@ -1,16 +1,16 @@
 id: L22-review
-content_version: 23
+content_version: 34
 world: 7
 level: L22
 type: trace
 side_quest: true
 title: 'Module E: review an AI-written counter'
 brief: >-
-  An AI wrote this Verilog for "an 8-bit counter: rst sets q to 0; each clock adds 1". Do a
+  An AI (artificial intelligence) tool wrote this Verilog for "an 8-bit counter: rst sets q to 0; each clock adds 1". Do a
   **code review**: find the two bugs, and predict what the code really does.
 concepts: [hdl, review]
 terms: [code review]
-requires: [L21-boss]
+requires: [L21-boss, L22-lesson]
 order: 5
 worksheet:
   figure: |-

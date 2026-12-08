@@ -1,5 +1,5 @@
 id: L15-boss
-content_version: 16
+content_version: 34
 world: 5
 level: L15
 type: boss
@@ -151,7 +151,7 @@ mastery_check:
   - id: q3
     question: 'What does a linker do?'
     choices:
-      - 'It joins object files into one program and fills in the addresses between them.'
+      - 'It joins pieces of object code into one program and fills in the addresses between them.'
       - 'It turns C into assembly.'
       - 'It copies the program into memory and starts it.'
       - 'It runs the program one step at a time.'
@@ -176,6 +176,6 @@ mastery_check:
     answer: 0
     concept: assembly
 why_it_works: 'Every layer only translates: C to assembly, assembly to bytes, bytes to control signals, control signals to NAND gates.'
-real_world: 'GCC and Clang do the same steps for your laptop, with thousands of rules for picking fast instructions.'
+real_world: 'GCC and Clang, two widely used C compilers, do the same steps for your laptop, with thousands of rules for picking fast instructions.'
 points: { pass: 30, section: 15, star: 5 }
 cards: [L15-toolchain, L15-compiler-def, L15-linker-def, L15-pseudo-def]

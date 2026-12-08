@@ -1,0 +1,101 @@
+id: L19-lesson
+content_version: 33
+world: 6
+level: L19
+type: lesson
+title: 'Lesson: caches and virtual memory'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - cache
+  - memory
+  - latency
+  - multicore
+terms:
+  - memory wall
+  - memory hierarchy
+  - cache
+  - cache line
+  - tag
+  - index
+  - line offset
+  - valid bit
+  - hit
+  - miss
+  - hit rate
+  - miss penalty
+  - compulsory miss
+  - capacity miss
+  - conflict miss
+  - locality
+  - temporal locality
+  - spatial locality
+  - direct-mapped
+  - set-associative
+  - way
+  - LRU
+  - AMAT
+  - write-through
+  - write-back cache
+  - L1 cache
+  - L2 cache
+  - L3 cache
+  - last-level cache (LLC)
+  - virtual address
+  - physical address
+  - page
+  - page table
+  - TLB
+  - page fault
+  - MMU
+  - cache coherence
+  - MESI
+  - read latency
+  - synchronous RAM
+  - memory consistency model
+  - sequential consistency
+  - TSO
+  - store buffer
+  - memory fence
+  - TLB miss
+  - page table walk
+  - dirty bit
+lesson: lessons/L19.md
+requires: [L18-boss]
+worksheet:
+  fields:
+    - id: index
+      label: A cache has 4 lines of 4 bytes. What is the index of address 0x24? (bits 3–2, decimal)
+      kind: number
+      answer: 1
+    - id: amat
+      label: Hit time 4 cycles, miss rate 10%, miss penalty 100 cycles. What is the AMAT in cycles?
+      kind: number
+      answer: 14
+    - id: tlb
+      label: Which small cache keeps recent page table entries?
+      kind: text
+      answer: TLB
+hints:
+  - cost: 0
+    text: 0x24 = 0010 01 00.
+  - cost: 0
+    text: AMAT = hit time + miss rate × miss penalty.
+  - cost: 0
+    text: Translation lookaside buffer.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 'Bits 3–2 of 0010 0100 are 01: index 1.'
+    - 4 + 0.1 × 100 = 14 cycles.
+    - The TLB.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        amat: 104
+      why_wrong: '104 forgets the miss rate: only 10% of accesses pay the penalty. 4 + 10 = 14.'
+points:
+  pass: 0

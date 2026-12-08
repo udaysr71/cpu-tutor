@@ -1,0 +1,63 @@
+id: L06-lesson
+content_version: 31
+world: 2
+level: L06
+type: lesson
+title: 'Lesson: shifts, the ALU and flags'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - shift
+  - twos-complement
+  - bus
+  - alu
+terms:
+  - shift
+  - logical shift
+  - arithmetic shift
+  - rotate
+  - ALU
+  - op code
+  - flag
+  - zero flag
+  - negative flag
+  - status register
+lesson: lessons/L06.md
+requires: [L05-boss]
+worksheet:
+  fields:
+    - id: shl
+      label: Shift 0000 0101 left by one place. What is the result in decimal?
+      kind: number
+      answer: 10
+    - id: asr
+      label: Arithmetic shift 1111 1000 (−8) right by one. What is the result in decimal?
+      kind: number
+      answer: -4
+    - id: z
+      label: The ALU result is 0000 0000. What is the zero flag Z?
+      kind: number
+      answer: 1
+hints:
+  - cost: 0
+    text: A left shift multiplies by 2.
+  - cost: 0
+    text: An arithmetic shift right keeps the sign.
+  - cost: 0
+    text: Z is 1 when the result is 0.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 5 shifted left is 10.
+    - '−8 ÷ 2 = −4: 1111 1100.'
+    - The result is 0, so Z = 1.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        asr: 124
+      why_wrong: '124 is a logical shift. An arithmetic shift copies bit 7 and keeps −8 negative: −4.'
+points:
+  pass: 0

@@ -1,5 +1,5 @@
 id: L13-boss
-content_version: 14
+content_version: 32
 world: 5
 level: L13
 type: boss
@@ -82,7 +82,7 @@ sections:
   - id: fib
     title: Fibonacci
     brief: >-
-      Store the Fibonacci numbers 1, 1, 2, 3, 5, … from address 80, one byte each. Stop before a
+      Each Fibonacci number is the sum of the two before it: 1, 1, 2, 3, 5, 8, … Store them from address 80, one byte each. Stop before a
       number that does not fit in 8 bits: the carry flag tells you.
     program_tests:
       format: hex

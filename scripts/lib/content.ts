@@ -43,7 +43,6 @@ import {
   isProgramUnit,
   readProgram,
   type ProgramSpec,
-  type GuideChapter,
   behaviorFromExpression,
   buildVectors,
   CIRCUIT_TYPES,
@@ -133,8 +132,8 @@ export interface LoadedContent {
   programs: Record<string, string>;
   /** Checked SVG diagrams that worksheets name, by path. */
   diagrams: Record<string, string>;
-  /** The Guide chapters (content/guide/*.md), in file order. */
-  guide: { file: string; chapter: GuideChapter }[];
+  /** Lesson pages (content/lessons/LXX.md) that lesson puzzles name, by path. */
+  lessons: Record<string, LessonPage>;
   problems: Problem[];
 }
 
@@ -357,6 +356,37 @@ export function loadPuzzle(root: string, file: string, problems: Problem[]): Puz
   return data as Puzzle;
 }
 
+/** A lesson page: its Markdown body and its sources. */
+export interface LessonPage {
+  body: string;
+  sources: string[];
+}
+
+/** Diagram paths named in a lesson body, as ![alt](diagrams/name.svg) lines. */
+export const lessonDiagrams = (body: string): string[] =>
+  [...body.matchAll(/^!\[[^\]]+\]\((diagrams\/[a-z0-9-]+\.svg)\)\s*$/gm)].map((m) => m[1]!);
+
+/** Reads a lesson page: YAML front matter (sources) between --- lines, then the body. */
+function loadLesson(root: string, path: string, problems: Problem[]): LessonPage | null {
+  const f = join(root, path);
+  if (!existsSync(f)) {
+    problems.push({ file: path, message: 'The lesson file does not exist.' });
+    return null;
+  }
+  const text = readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
+  if (!m) {
+    problems.push({ file: path, message: 'A lesson starts with front matter between --- lines.' });
+    return null;
+  }
+  const meta = (parseYaml(m[1]!) ?? {}) as { sources?: unknown };
+  if (!Array.isArray(meta.sources) || meta.sources.length === 0) {
+    problems.push({ file: path, message: 'Front matter needs sources.' });
+    return null;
+  }
+  return { body: m[2]!.trim(), sources: meta.sources.map(String) };
+}
+
 /** Loads the manifest, every puzzle and every netlist the puzzles name. */
 export function loadContent(root: string): LoadedContent {
   const problems: Problem[] = [];
@@ -365,6 +395,19 @@ export function loadContent(root: string): LoadedContent {
   const netlists: Record<string, Netlist> = {};
   const programs: Record<string, string> = {};
   const diagrams: Record<string, string> = {};
+  const lessons: Record<string, LessonPage> = {};
+  const loadDiagram = (path: string, from: string) => {
+    if (path in diagrams) return;
+    const f = join(root, path);
+    if (!existsSync(f)) {
+      problems.push({ file: from, message: `Diagram "${path}" does not exist.` });
+      return;
+    }
+    const svg = readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim();
+    for (const m of diagramProblems(svg))
+      problems.push({ file: path, message: `The diagram ${m}` });
+    diagrams[path] = svg;
+  };
   for (const file of listFiles(join(root, 'puzzles'), '.yaml')) {
     const p = loadPuzzle(root, file, problems);
     if (!p) continue;
@@ -375,17 +418,13 @@ export function loadContent(root: string): LoadedContent {
       const n = loadNetlist(root, path, problems, rel);
       if (n) netlists[path] = n;
     }
-    for (const path of referencedDiagrams(p)) {
-      if (path in diagrams) continue;
-      const f = join(root, path);
-      if (!existsSync(f)) {
-        problems.push({ file: rel, message: `Diagram "${path}" does not exist.` });
-        continue;
+    for (const path of referencedDiagrams(p)) loadDiagram(path, rel);
+    if (p.lesson && !(p.lesson in lessons)) {
+      const l = loadLesson(root, p.lesson, problems);
+      if (l) {
+        lessons[p.lesson] = l;
+        for (const d of lessonDiagrams(l.body)) loadDiagram(d, p.lesson);
       }
-      const svg = readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim();
-      for (const m of diagramProblems(svg))
-        problems.push({ file: path, message: `The diagram ${m}` });
-      diagrams[path] = svg;
     }
     for (const path of referencedPrograms(p)) {
       if (path in programs) continue;
@@ -453,51 +492,11 @@ export function loadContent(root: string): LoadedContent {
     netlists,
     programs,
     diagrams,
-    guide: loadGuide(root, problems),
+    lessons,
     problems,
   };
 }
 
-/** Reads content/guide/*.md: YAML front matter between --- lines, then the body. */
-function loadGuide(root: string, problems: Problem[]): { file: string; chapter: GuideChapter }[] {
-  const dir = join(root, 'guide');
-  if (!existsSync(dir)) return [];
-  const out: { file: string; chapter: GuideChapter }[] = [];
-  for (const name of readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .sort()) {
-    const rel = `guide/${name}`;
-    const text = readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n');
-    const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
-    if (!m) {
-      problems.push({
-        file: rel,
-        message: 'A chapter starts with front matter between --- lines.',
-      });
-      continue;
-    }
-    const meta = parseYaml(m[1]!) as Partial<GuideChapter>;
-    const bad = (k: string) => problems.push({ file: rel, message: `Front matter needs ${k}.` });
-    if (typeof meta.id !== 'string') bad('id');
-    else if (typeof meta.title !== 'string') bad('title');
-    else if (!Array.isArray(meta.levels) || meta.levels.length === 0) bad('levels');
-    else if (!Array.isArray(meta.sources) || meta.sources.length === 0) bad('sources');
-    else
-      out.push({
-        file: rel,
-        chapter: {
-          id: meta.id,
-          title: meta.title,
-          levels: meta.levels.map(String),
-          sources: meta.sources.map(String),
-          body: m[2]!.trim(),
-        },
-      });
-  }
-  return out;
-}
-
-/** Checks the Guide: unique ids, known levels, and every [[term]] and {{puzzle}} link. */
 /** Verbs that start an instruction in a brief (STE-80: instructions are verb first). */
 const INSTRUCTION_VERB =
   /^(Add|Answer|Build|Choose|Compare|Compile|Compute|Connect|Copy|Count|Divide|Do|Encode|Estimate|Fill|Find|Fix|Follow|Give|Go|Keep|Load|Make|Mark|Multiply|Name|Pass|Practise|Put|Quantize|Read|Reverse|Run|Set|Show|Sort|Split|Step|Stop|Store|Sum|Trace|Translate|Try|Turn|Use|Wire|Write)\b/;
@@ -540,20 +539,49 @@ function checkWording(content: LoadedContent, problems: Problem[]): void {
   }
 }
 
-function checkGuide(content: LoadedContent, problems: Problem[]): void {
-  const ids = new Set<string>();
-  const levels = new Set(content.puzzles.map((e) => e.puzzle.level));
+/**
+ * Lessons: every [[term]] is a Codex term and every {{puzzle}} exists; a lesson teaches each term
+ * of its \`terms\` in its body (as [[term]] or **term**); and, in play order, every term a puzzle
+ * names was taught by a lesson at or before it. A term never comes before its lesson.
+ */
+function checkLessons(content: LoadedContent, problems: Problem[]): void {
   const puzzles = new Set(content.puzzles.map((e) => e.puzzle.id));
   const terms = new Set((content.codex ?? []).map((t) => t.term.toLowerCase()));
-  for (const { file, chapter: c } of content.guide) {
-    const add = (message: string) => problems.push({ file, message });
-    if (ids.has(c.id)) add(`Chapter id "${c.id}" is used two times.`);
-    ids.add(c.id);
-    for (const l of c.levels) if (!levels.has(l)) add(`Level ${l} has no puzzles.`);
-    for (const [, t] of c.body.matchAll(/\[\[([^\]]+)\]\]/g))
-      if (content.codex && !terms.has(t!.toLowerCase())) add(`[[${t}]] is not a Codex term.`);
-    for (const [, id] of c.body.matchAll(/\{\{([^}]+)\}\}/g))
+  const byId = new Map(content.puzzles.map((e) => [e.puzzle.id, e]));
+  const key = (t: string) => t.toLowerCase();
+  for (const { file, puzzle: p } of content.puzzles) {
+    if (p.type !== 'lesson') continue;
+    const l = p.lesson ? content.lessons[p.lesson] : undefined;
+    if (!l) continue;
+    const add = (message: string) => problems.push({ file: p.lesson!, message });
+    for (const [, t] of l.body.matchAll(/\[\[([^\]]+)\]\]/g))
+      if (content.codex && !terms.has(key(t!))) add(`[[${t}]] is not a Codex term.`);
+    for (const [, id] of l.body.matchAll(/\{\{([^}]+)\}\}/g))
       if (!puzzles.has(id!)) add(`{{${id}}} is not a puzzle id.`);
+    const shown = new Set(
+      [...l.body.matchAll(/\[\[([^\]]+)\]\]|\*\*([^*]+)\*\*/g)].map((m) => key(m[1] ?? m[2]!)),
+    );
+    for (const t of p.terms)
+      if (!shown.has(key(t)))
+        problems.push({
+          file,
+          message: `${p.id}: the lesson does not teach "${t}": write it as [[${t}]] or **${t}** where you explain it.`,
+        });
+  }
+  if (!content.codex) return;
+  const taught = new Set<string>();
+  for (const id of puzzleOrder(content.puzzles.map((e) => e.puzzle))) {
+    const { file, puzzle: p } = byId.get(id)!;
+    if (p.type === 'lesson') {
+      for (const t of p.terms) taught.add(key(t));
+      continue;
+    }
+    for (const t of p.terms)
+      if (!taught.has(key(t)))
+        problems.push({
+          file,
+          message: `${p.id} uses "${t}", but no lesson before it teaches it. Teach it in the lesson of ${p.level}.`,
+        });
   }
 }
 
@@ -1161,7 +1189,7 @@ export function checkContent(content: LoadedContent): Problem[] {
   checkMigrations(content, problems);
   checkAchievements(content, problems);
   checkReview(content, problems);
-  checkGuide(content, problems);
+  checkLessons(content, problems);
   checkWording(content, problems);
   for (const { file, puzzle: p } of content.puzzles) {
     const add = (message: string) => problems.push({ file, message });
@@ -1370,9 +1398,21 @@ export function buildContent(content: LoadedContent): BuildOutput {
   const puzzles = puzzleOrder(content.puzzles.map((e) => e.puzzle))
     .map((id) => byId.get(id)!)
     .map((p): PublicPuzzle => {
-      const { solution, sections, mastery_check, worksheet, ...rest } = structuredClone(p);
+      const { solution, sections, mastery_check, worksheet, lesson, ...rest } = structuredClone(p);
+      const page = lesson ? content.lessons[lesson] : undefined;
       const out: PublicPuzzle = {
         ...rest,
+        ...(page
+          ? {
+              lesson: {
+                body: page.body,
+                sources: page.sources,
+                diagrams: Object.fromEntries(
+                  lessonDiagrams(page.body).map((d) => [d, content.diagrams[d] ?? '']),
+                ),
+              },
+            }
+          : {}),
         ...sheetOut(p.id, worksheet, rest.misconceptions),
         ...metrics(solution),
       };
@@ -1431,7 +1471,6 @@ export function buildContent(content: LoadedContent): BuildOutput {
       },
       renames: resolveRenames(content.migrations),
       netlists: bundleNetlists,
-      guide: content.guide.map((g) => g.chapter),
       programs: Object.fromEntries(
         [...runtimePrograms].sort().map((path) => [path, content.programs[path]!]),
       ),

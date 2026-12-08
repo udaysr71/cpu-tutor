@@ -1,5 +1,5 @@
 id: L19-order
-content_version: 27
+content_version: 32
 world: 6
 level: L19
 type: trace
@@ -53,7 +53,7 @@ worksheet:
         label: 'Which x86 instruction makes core 1 wait for its store before the load?',
         kind: text,
         answer: 'MFENCE',
-        accept: ['fence'],
+        accept: ['fence', 'memory fence', 'a memory fence'],
       }
 hints:
   - {

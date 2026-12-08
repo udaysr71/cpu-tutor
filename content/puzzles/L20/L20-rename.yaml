@@ -1,5 +1,5 @@
 id: L20-rename
-content_version: 21
+content_version: 33
 world: 6
 level: L20
 type: trace
@@ -7,8 +7,8 @@ title: Register renaming
 brief: >-
   **Out-of-order execution** runs instructions when their inputs are ready, not in program order.
   Only RAW (read after write) is a true dependency. WAR and WAW come from reusing a register name;
-  **register renaming** gives each new value its own hidden register and removes them. Each
-  instruction reads both of its registers and writes the first. Answer the questions about the four instructions below.
+  **register renaming** gives each new value its own hidden register and removes them. ADD
+  reads both of its registers; MOV reads only its second. Each one writes its first. Answer the questions about the four instructions below.
 concepts: [parallelism]
 terms: [out-of-order execution, register renaming, reorder buffer]
 requires: [L20-dual]

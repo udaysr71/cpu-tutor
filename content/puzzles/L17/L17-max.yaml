@@ -10,7 +10,7 @@ brief: >-
   test**: they run again on every change.
 concepts: [loops, memory]
 terms: [integration, regression test]
-requires: [L16-boss]
+requires: [L16-boss, L17-lesson]
 program_tests:
   format: asm
   cpu: references/cpu.json

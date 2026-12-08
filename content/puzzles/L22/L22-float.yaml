@@ -1,5 +1,5 @@
 id: L22-float
-content_version: 23
+content_version: 34
 world: 7
 level: L22
 type: trace
@@ -11,7 +11,7 @@ brief: >-
   add the mantissas, then **normalize**. Add A and B by hand.
 concepts: [numbers]
 terms: [exponent bias, normalize]
-requires: [L21-boss]
+requires: [L21-boss, L22-lesson]
 order: 2
 worksheet:
   figure: |-
@@ -49,7 +49,7 @@ solution:
         answers: { sum: '68' },
         why_wrong: '0x68 adds the two bytes as integers; a float adds its mantissas after aligning the exponents.',
       }
-why_it_works: 'Alignment is a right shift and normalization a left shift: your shifters and adder can build an FPU.'
+why_it_works: 'Alignment is a right shift and normalization a left shift: your shifters and adder can build an FPU (floating-point unit).'
 real_world: 'A floating-point unit does these steps in hardware in a few cycles, with rules for rounding and for infinity.'
 points: { pass: 10, side_quest: 10 }
 cards: [L22-float-steps, L22-bias]

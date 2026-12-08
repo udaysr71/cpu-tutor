@@ -69,7 +69,8 @@ export function CodexScreen() {
                           disabled={!isOpen(p, progress)}
                           onClick={() => open({ kind: 'puzzle', id: p.id })}
                         >
-                          Open {p.title}
+                          {p.type === 'lesson' ? 'Read the lesson: ' : 'Open '}
+                          {p.title}
                         </button>
                       )}
                       <Notebook noteKey={`term:${t.term}`} label={`My note on ${t.term}`} />

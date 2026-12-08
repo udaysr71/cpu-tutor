@@ -1,5 +1,5 @@
 id: L10-boss
-content_version: 11
+content_version: 34
 world: 3
 level: L10
 type: boss
@@ -163,7 +163,7 @@ mastery_check:
     concept: memory
   - id: q5
     question: 'A RAM read takes 3 clock cycles. What is that delay called?'
-    choices: ['Bandwidth', 'Latency', 'Address space', 'Write enable']
+    choices: ['Bus width', 'Latency', 'Address space', 'Write enable']
     answer: 1
     concept: memory
 why_it_works: 'Decoders and MUX trees scale: each extra address bit doubles the memory with one more level.'

@@ -17,7 +17,7 @@ import { RichText } from './RichText.tsx';
 import { SolutionView } from './SolutionView.tsx';
 import { Notebook } from './Notebook.tsx';
 import { errorReport } from '../errorLog.ts';
-import { GuideLink } from './GuideScreen.tsx';
+import { LessonLink } from './LessonText.tsx';
 import { hasStars } from './common.tsx';
 import { useGame } from './store.ts';
 import type { Unit } from './unit.ts';
@@ -219,16 +219,7 @@ export function HelpPanel({ unit, onRebuild }: { unit: Unit; onRebuild: () => vo
           onClose={() => setShowSolution(false)}
         />
       )}
-      <p>
-        <GuideLink
-          level={unit.puzzle.level}
-          from={{
-            kind: 'puzzle',
-            id: unit.puzzle.id,
-            ...(unit.section !== undefined ? { section: unit.section } : {}),
-          }}
-        />
-      </p>
+      <p>{unit.puzzle.type !== 'lesson' && <LessonLink level={unit.puzzle.level} />}</p>
       <Notebook key={unit.puzzle.id} noteKey={`puzzle:${unit.puzzle.id}`} label="My note" />
       <p className="note">
         <a href={feedbackLink(unit.lockId)} title="Opens your email app with the puzzle id">

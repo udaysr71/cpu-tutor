@@ -1,5 +1,5 @@
 id: L05-cla
-content_version: 27
+content_version: 32
 world: 2
 level: L05
 type: optimize
@@ -27,7 +27,7 @@ hints:
     }
   - {
       cost: 5,
-      text: 'c1 = g0 + p0·CIN. c2 = g1 + p1·g0 + p1·p0·CIN. Find c3 and c4 in the same way.',
+      text: 'c1 = g0 + p0·CIN, which means g0 OR (p0 AND CIN): + is OR and · is AND. c2 = g1 + p1·g0 + p1·p0·CIN. Find c3 and c4 in the same way.',
     }
   - {
       cost: 10,

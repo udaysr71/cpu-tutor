@@ -1,5 +1,5 @@
 id: L10-regfile
-content_version: 11
+content_version: 34
 world: 3
 level: L10
 type: build
@@ -56,6 +56,6 @@ solution:
         why_wrong: 'Both read ports use RA, so B always shows the same register as A.',
       }
 why_it_works: 'One decoder for the write port and one MUX tree per read port: every register is readable on every port.'
-real_world: 'A RISC-V core has 32 registers with 2 read ports and 1 write port, the same plan, only bigger.'
+real_world: 'A RISC-V core (RISC-V is a free, open instruction set) has 32 registers with 2 read ports and 1 write port, the same plan, only bigger.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L10-regfile-def, L10-ports-why]

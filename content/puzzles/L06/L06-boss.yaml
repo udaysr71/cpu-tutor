@@ -1,5 +1,5 @@
 id: L06-boss
-content_version: 6
+content_version: 34
 world: 2
 level: L06
 type: boss
@@ -245,6 +245,6 @@ mastery_check:
     answer: 3
     concept: op-code
 why_it_works: 'An ALU computes every operation at the same time. The op code is a select line that picks one result, and the flags describe it.'
-real_world: 'The 6502 and the Z80 had 8-bit ALUs with flags like these. A branch instruction reads the flags.'
+real_world: 'The 6502 and the Z80, CPUs of 1970s home computers, had 8-bit ALUs with flags like these. A branch instruction reads the flags.'
 points: { pass: 30, section: 15, star: 5 }
 cards: [L06-alu-def, L06-flags-def, L06-cmp-def, L06-drill-flags]

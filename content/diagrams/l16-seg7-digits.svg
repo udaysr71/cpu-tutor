@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" role="img">
+  <!-- The 16 hex digits on a 7-segment display. Thick bars are lit; dashed bars are off. -->
+  <g class="wire">
+    <line x1="23" y1="20" x2="47" y2="20" class="rail" />
+    <line x1="50" y1="23" x2="50" y2="47" class="rail" />
+    <line x1="50" y1="53" x2="50" y2="77" class="rail" />
+    <line x1="23" y1="80" x2="47" y2="80" class="rail" />
+    <line x1="20" y1="53" x2="20" y2="77" class="rail" />
+    <line x1="20" y1="23" x2="20" y2="47" class="rail" />
+    <line x1="23" y1="50" x2="47" y2="50" class="guide" />
+  </g>
+  <text class="note" x="20" y="106">0</text>
+  <g class="wire">
+    <line x1="83" y1="20" x2="107" y2="20" class="guide" />
+    <line x1="110" y1="23" x2="110" y2="47" class="rail" />
+    <line x1="110" y1="53" x2="110" y2="77" class="rail" />
+    <line x1="83" y1="80" x2="107" y2="80" class="guide" />
+    <line x1="80" y1="53" x2="80" y2="77" class="guide" />
+    <line x1="80" y1="23" x2="80" y2="47" class="guide" />
+    <line x1="83" y1="50" x2="107" y2="50" class="guide" />
+  </g>
+  <text class="note" x="80" y="106">1</text>
+  <g class="wire">
+    <line x1="143" y1="20" x2="167" y2="20" class="rail" />
+    <line x1="170" y1="23" x2="170" y2="47" class="rail" />
+    <line x1="170" y1="53" x2="170" y2="77" class="guide" />
+    <line x1="143" y1="80" x2="167" y2="80" class="rail" />
+    <line x1="140" y1="53" x2="140" y2="77" class="rail" />
+    <line x1="140" y1="23" x2="140" y2="47" class="guide" />
+    <line x1="143" y1="50" x2="167" y2="50" class="rail" />
+  </g>
+  <text class="note" x="140" y="106">2</text>
+  <g class="wire">
+    <line x1="203" y1="20" x2="227" y2="20" class="rail" />
+    <line x1="230" y1="23" x2="230" y2="47" class="rail" />
+    <line x1="230" y1="53" x2="230" y2="77" class="rail" />
+    <line x1="203" y1="80" x2="227" y2="80" class="rail" />
+    <line x1="200" y1="53" x2="200" y2="77" class="guide" />
+    <line x1="200" y1="23" x2="200" y2="47" class="guide" />
+    <line x1="203" y1="50" x2="227" y2="50" class="rail" />
+  </g>
+  <text class="note" x="200" y="106">3</text>
+  <g class="wire">
+    <line x1="263" y1="20" x2="287" y2="20" class="guide" />
+    <line x1="290" y1="23" x2="290" y2="47" class="rail" />
+    <line x1="290" y1="53" x2="290" y2="77" class="rail" />
+    <line x1="263" y1="80" x2="287" y2="80" class="guide" />
+    <line x1="260" y1="53" x2="260" y2="77" class="guide" />
+    <line x1="260" y1="23" x2="260" y2="47" class="rail" />
+    <line x1="263" y1="50" x2="287" y2="50" class="rail" />
+  </g>
+  <text class="note" x="260" y="106">4</text>
+  <g class="wire">
+    <line x1="323" y1="20" x2="347" y2="20" class="rail" />
+    <line x1="350" y1="23" x2="350" y2="47" class="guide" />
+    <line x1="350" y1="53" x2="350" y2="77" class="rail" />
+    <line x1="323" y1="80" x2="347" y2="80" class="rail" />
+    <line x1="320" y1="53" x2="320" y2="77" class="guide" />
+    <line x1="320" y1="23" x2="320" y2="47" class="rail" />
+    <line x1="323" y1="50" x2="347" y2="50" class="rail" />
+  </g>
+  <text class="note" x="320" y="106">5</text>
+  <g class="wire">
+    <line x1="383" y1="20" x2="407" y2="20" class="rail" />
+    <line x1="410" y1="23" x2="410" y2="47" class="guide" />
+    <line x1="410" y1="53" x2="410" y2="77" class="rail" />
+    <line x1="383" y1="80" x2="407" y2="80" class="rail" />
+    <line x1="380" y1="53" x2="380" y2="77" class="rail" />
+    <line x1="380" y1="23" x2="380" y2="47" class="rail" />
+    <line x1="383" y1="50" x2="407" y2="50" class="rail" />
+  </g>
+  <text class="note" x="380" y="106">6</text>
+  <g class="wire">
+    <line x1="443" y1="20" x2="467" y2="20" class="rail" />
+    <line x1="470" y1="23" x2="470" y2="47" class="rail" />
+    <line x1="470" y1="53" x2="470" y2="77" class="rail" />
+    <line x1="443" y1="80" x2="467" y2="80" class="guide" />
+    <line x1="440" y1="53" x2="440" y2="77" class="guide" />
+    <line x1="440" y1="23" x2="440" y2="47" class="guide" />
+    <line x1="443" y1="50" x2="467" y2="50" class="guide" />
+  </g>
+  <text class="note" x="440" y="106">7</text>
+  <g class="wire">
+    <line x1="23" y1="140" x2="47" y2="140" class="rail" />
+    <line x1="50" y1="143" x2="50" y2="167" class="rail" />
+    <line x1="50" y1="173" x2="50" y2="197" class="rail" />
+    <line x1="23" y1="200" x2="47" y2="200" class="rail" />
+    <line x1="20" y1="173" x2="20" y2="197" class="rail" />
+    <line x1="20" y1="143" x2="20" y2="167" class="rail" />
+    <line x1="23" y1="170" x2="47" y2="170" class="rail" />
+  </g>
+  <text class="note" x="20" y="226">8</text>
+  <g class="wire">
+    <line x1="83" y1="140" x2="107" y2="140" class="rail" />
+    <line x1="110" y1="143" x2="110" y2="167" class="rail" />
+    <line x1="110" y1="173" x2="110" y2="197" class="rail" />
+    <line x1="83" y1="200" x2="107" y2="200" class="rail" />
+    <line x1="80" y1="173" x2="80" y2="197" class="guide" />
+    <line x1="80" y1="143" x2="80" y2="167" class="rail" />
+    <line x1="83" y1="170" x2="107" y2="170" class="rail" />
+  </g>
+  <text class="note" x="80" y="226">9</text>
+  <g class="wire">
+    <line x1="143" y1="140" x2="167" y2="140" class="rail" />
+    <line x1="170" y1="143" x2="170" y2="167" class="rail" />
+    <line x1="170" y1="173" x2="170" y2="197" class="rail" />
+    <line x1="143" y1="200" x2="167" y2="200" class="guide" />
+    <line x1="140" y1="173" x2="140" y2="197" class="rail" />
+    <line x1="140" y1="143" x2="140" y2="167" class="rail" />
+    <line x1="143" y1="170" x2="167" y2="170" class="rail" />
+  </g>
+  <text class="note" x="140" y="226">A</text>
+  <g class="wire">
+    <line x1="203" y1="140" x2="227" y2="140" class="guide" />
+    <line x1="230" y1="143" x2="230" y2="167" class="guide" />
+    <line x1="230" y1="173" x2="230" y2="197" class="rail" />
+    <line x1="203" y1="200" x2="227" y2="200" class="rail" />
+    <line x1="200" y1="173" x2="200" y2="197" class="rail" />
+    <line x1="200" y1="143" x2="200" y2="167" class="rail" />
+    <line x1="203" y1="170" x2="227" y2="170" class="rail" />
+  </g>
+  <text class="note" x="200" y="226">b</text>
+  <g class="wire">
+    <line x1="263" y1="140" x2="287" y2="140" class="rail" />
+    <line x1="290" y1="143" x2="290" y2="167" class="guide" />
+    <line x1="290" y1="173" x2="290" y2="197" class="guide" />
+    <line x1="263" y1="200" x2="287" y2="200" class="rail" />
+    <line x1="260" y1="173" x2="260" y2="197" class="rail" />
+    <line x1="260" y1="143" x2="260" y2="167" class="rail" />
+    <line x1="263" y1="170" x2="287" y2="170" class="guide" />
+  </g>
+  <text class="note" x="260" y="226">C</text>
+  <g class="wire">
+    <line x1="323" y1="140" x2="347" y2="140" class="guide" />
+    <line x1="350" y1="143" x2="350" y2="167" class="rail" />
+    <line x1="350" y1="173" x2="350" y2="197" class="rail" />
+    <line x1="323" y1="200" x2="347" y2="200" class="rail" />
+    <line x1="320" y1="173" x2="320" y2="197" class="rail" />
+    <line x1="320" y1="143" x2="320" y2="167" class="guide" />
+    <line x1="323" y1="170" x2="347" y2="170" class="rail" />
+  </g>
+  <text class="note" x="320" y="226">d</text>
+  <g class="wire">
+    <line x1="383" y1="140" x2="407" y2="140" class="rail" />
+    <line x1="410" y1="143" x2="410" y2="167" class="guide" />
+    <line x1="410" y1="173" x2="410" y2="197" class="guide" />
+    <line x1="383" y1="200" x2="407" y2="200" class="rail" />
+    <line x1="380" y1="173" x2="380" y2="197" class="rail" />
+    <line x1="380" y1="143" x2="380" y2="167" class="rail" />
+    <line x1="383" y1="170" x2="407" y2="170" class="rail" />
+  </g>
+  <text class="note" x="380" y="226">E</text>
+  <g class="wire">
+    <line x1="443" y1="140" x2="467" y2="140" class="rail" />
+    <line x1="470" y1="143" x2="470" y2="167" class="guide" />
+    <line x1="470" y1="173" x2="470" y2="197" class="guide" />
+    <line x1="443" y1="200" x2="467" y2="200" class="guide" />
+    <line x1="440" y1="173" x2="440" y2="197" class="rail" />
+    <line x1="440" y1="143" x2="440" y2="167" class="rail" />
+    <line x1="443" y1="170" x2="467" y2="170" class="rail" />
+  </g>
+  <text class="note" x="440" y="226">F</text>
+</svg>

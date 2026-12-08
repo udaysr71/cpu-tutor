@@ -1,0 +1,64 @@
+id: L09-lesson
+content_version: 31
+world: 3
+level: L09
+type: lesson
+title: 'Lesson: finite state machines'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - fsm
+  - state-encoding
+  - state
+  - flip-flop
+terms:
+  - finite state machine (FSM)
+  - state table
+  - transition
+  - next-state logic
+  - reset state
+  - state encoding
+  - one-hot encoding
+  - state diagram
+  - output logic
+  - Moore machine
+  - Mealy machine
+lesson: lessons/L09.md
+requires: [L08-boss]
+worksheet:
+  fields:
+    - id: states
+      label: How many flip-flops does a one-hot FSM with 5 states need?
+      kind: number
+      answer: 5
+    - id: kind
+      label: 'A traffic light whose colour depends only on its state is which kind: Moore or Mealy?'
+      kind: text
+      answer: Moore
+    - id: bits
+      label: What is the fewest flip-flops that can hold 4 states in binary?
+      kind: number
+      answer: 2
+hints:
+  - cost: 0
+    text: 'One-hot: one flip-flop per state.'
+  - cost: 0
+    text: Moore outputs come from the state only.
+  - cost: 0
+    text: 2 bits make 4 patterns.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 'One flip-flop per state: 5.'
+    - 'Outputs from the state only: a Moore machine.'
+    - '2 bits give 4 patterns: 2 flip-flops.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        kind: Mealy
+      why_wrong: 'A Mealy machine also uses the inputs. The light depends only on the state: Moore.'
+points:
+  pass: 0

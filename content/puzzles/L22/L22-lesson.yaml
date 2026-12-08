@@ -1,0 +1,68 @@
+id: L22-lesson
+content_version: 33
+world: 7
+level: L22
+type: lesson
+title: 'Lesson: five modules beyond the course'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - numbers
+  - hdl
+  - review
+  - cache
+terms:
+  - hardware description language
+  - Verilog
+  - testbench
+  - synthesis
+  - exponent bias
+  - normalize
+  - side channel
+  - cache timing attack
+  - Spectre
+  - Meltdown
+  - system call
+  - exception
+  - privilege ring
+  - scheduler
+  - code review
+lesson: lessons/L22.md
+requires: [L21-boss]
+worksheet:
+  fields:
+    - id: hex
+      label: What is the Verilog number 8'h0F in decimal?
+      kind: number
+      answer: 15
+    - id: bias
+      label: A float has an exponent bias of 3 and a stored exponent of 5. What is the real exponent?
+      kind: number
+      answer: 2
+    - id: mode
+      label: 'In which mode does the operating system kernel run: user or kernel?'
+      kind: text
+      answer: kernel
+hints:
+  - cost: 0
+    text: 'h means hex: 0F.'
+  - cost: 0
+    text: Real exponent = stored exponent − bias.
+  - cost: 0
+    text: Programs ask it for help with system calls.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 8'h0F = 0x0F = 15.
+    - 5 − 3 = 2.
+    - The kernel runs in kernel mode.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        bias: 8
+      why_wrong: 'The bias is subtracted, not added: 5 − 3 = 2.'
+points:
+  pass: 0

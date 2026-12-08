@@ -9,7 +9,7 @@ brief: >-
   significant bit). Use a splitter to give MSB and LSB of the byte A.
 concepts: [bit-order, bus]
 terms: [byte, MSB, LSB]
-requires: [L03-boss]
+requires: [L03-boss, L04-lesson]
 allowed_parts: [NAND, SPLIT, MERGE]
 pins:
   inputs: [{ name: A, width: 8 }]

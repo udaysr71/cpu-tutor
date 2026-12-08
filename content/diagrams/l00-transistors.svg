@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" role="img">
+  <!-- nMOS: symbol, then what it does for input 0 and input 1 -->
+  <text class="label title" x="40" y="28">nMOS</text>
+  <g class="wire">
+    <polyline points="110,50 110,70 90,70" />
+    <polyline points="90,110 110,110 110,130" />
+    <line x1="90" y1="66" x2="90" y2="114" class="channel" />
+    <line x1="81" y1="72" x2="81" y2="108" />
+    <line x1="40" y1="90" x2="81" y2="90" />
+  </g>
+  <text class="label" x="22" y="95">in</text>
+  <text class="note" x="122" y="94">the switch</text>
+
+  <text class="note" x="40" y="178">input 0: open</text>
+  <g class="wire">
+    <line x1="60" y1="200" x2="60" y2="222" />
+    <line x1="60" y1="222" x2="78" y2="248" />
+    <line x1="60" y1="262" x2="60" y2="284" />
+  </g>
+  <g class="node">
+    <circle cx="60" cy="222" r="3.5" />
+    <circle cx="60" cy="262" r="3.5" />
+  </g>
+  <text class="note" x="150" y="178">input 1: closed</text>
+  <g class="wire">
+    <line x1="170" y1="200" x2="170" y2="284" />
+  </g>
+  <g class="node">
+    <circle cx="170" cy="222" r="3.5" />
+    <circle cx="170" cy="262" r="3.5" />
+  </g>
+
+  <!-- pMOS: the same, with a circle on the input: it does the opposite -->
+  <text class="label title" x="320" y="28">pMOS</text>
+  <g class="wire">
+    <polyline points="390,50 390,70 370,70" />
+    <polyline points="370,110 390,110 390,130" />
+    <line x1="370" y1="66" x2="370" y2="114" class="channel" />
+    <line x1="361" y1="72" x2="361" y2="108" />
+    <line x1="310" y1="90" x2="351" y2="90" />
+  </g>
+  <g class="part">
+    <circle cx="356" cy="90" r="4.5" />
+  </g>
+  <text class="label" x="292" y="95">in</text>
+  <text class="note" x="402" y="94">the switch</text>
+  <text class="note" x="300" y="146">circle = "the opposite"</text>
+
+  <text class="note" x="320" y="178">input 0: closed</text>
+  <g class="wire">
+    <line x1="340" y1="200" x2="340" y2="284" />
+  </g>
+  <g class="node">
+    <circle cx="340" cy="222" r="3.5" />
+    <circle cx="340" cy="262" r="3.5" />
+  </g>
+  <text class="note" x="430" y="178">input 1: open</text>
+  <g class="wire">
+    <line x1="450" y1="200" x2="450" y2="222" />
+    <line x1="450" y1="222" x2="468" y2="248" />
+    <line x1="450" y1="262" x2="450" y2="284" />
+  </g>
+  <g class="node">
+    <circle cx="450" cy="222" r="3.5" />
+    <circle cx="450" cy="262" r="3.5" />
+  </g>
+  <text class="note" x="40" y="316">A closed switch lets current through; an open switch does not.</text>
+</svg>

@@ -1,5 +1,5 @@
 id: L15-bits
-content_version: 16
+content_version: 34
 world: 5
 level: L15
 type: program
@@ -10,7 +10,7 @@ brief: >-
   1 bits of the byte at address 80 into R0.
 concepts: [assembly, loops]
 terms: [assembly language, mnemonic, assembler, label]
-requires: [L14-boss]
+requires: [L14-boss, L15-lesson]
 start_program: programs/L15-bits-start.asm
 program_tests:
   format: asm
@@ -55,6 +55,6 @@ solution:
         why_wrong: 'JC skips the count for each 1 bit, so it counts the 0 bits.',
       }
 why_it_works: 'Labels let the assembler find the jump addresses. You move code, and the addresses stay right.'
-real_world: 'Many CPUs have an instruction for this: POPCNT on x86, CNT on ARM. It is used in error codes and chess programs.'
+real_world: 'Many CPUs have an instruction for this: POPCNT (population count) on x86, CNT (count) on ARM. It is used in error codes and chess programs.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L15-asm-def, L15-label-def, L15-shr-carry]

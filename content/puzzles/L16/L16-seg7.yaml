@@ -1,5 +1,5 @@
 id: L16-seg7
-content_version: 17
+content_version: 34
 world: 5
 level: L16
 type: build
@@ -10,7 +10,7 @@ brief: >-
   is bar g, and bit 7 (the dot) stays 0. Show b and d in lower case.
 concepts: [io]
 terms: [I/O, peripheral]
-requires: [L15-boss]
+requires: [L15-boss, L16-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, MUX8, BUS4]
 pins:
   inputs: [{ name: D, width: 4 }]
@@ -74,6 +74,6 @@ solution:
         why_wrong: 'Upper-case B and D light all the bars of 8 and 0, so you cannot tell them apart.',
       }
 why_it_works: 'Your ROM puzzles in L10 and L12 were the same idea: a table of constants, read by an address.'
-real_world: 'Clocks, ovens and fuel pumps use 7-segment displays with a decoder chip such as the 74LS47.'
+real_world: 'Clocks, ovens and fuel pumps use 7-segment displays with a decoder chip such as the 74LS47, a small chip that does what you build here.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L16-peripheral-def, L16-seg7-predict]

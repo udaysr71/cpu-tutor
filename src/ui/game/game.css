@@ -1645,41 +1645,29 @@ button.title-go kbd {
   color: var(--ink);
   margin: 0 0 10px;
 }
-.guide-layout {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 720px);
-  gap: 32px;
-  align-items: start;
+/* Lessons: a reading column inside the worksheet screen. */
+.lesson-page {
+  max-width: 720px;
 }
-.guide-toc {
-  position: sticky;
-  top: 16px;
-}
-.guide-toc ol {
-  padding-left: 20px;
-  margin: 0;
-}
-.guide-toc li {
-  margin-bottom: 8px;
-}
-.guide-toc li.now .link {
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-}
-.guide-chapter h1 {
-  font-size: 32px;
-  margin: 0 0 4px;
-}
-.guide-chapter h2 {
+.lesson-page h2 {
   font-size: 20px;
   color: var(--ink);
   margin: 28px 0 8px;
 }
-.guide-chapter p,
-.guide-chapter li {
+.lesson-page p,
+.lesson-page li {
   font-size: 17px;
   line-height: 1.6;
+}
+.lesson-page .diagram {
+  margin: 16px 0;
+}
+.self-check {
+  font-size: 20px;
+  color: var(--ink);
+  margin: 32px 0 12px;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--line);
 }
 .term-link {
   font: inherit;
@@ -1704,29 +1692,7 @@ button.title-go kbd {
   background: var(--raised);
   margin: 12px 0;
 }
-.guide-sources li {
+.lesson-sources li {
   font-size: 14px;
   color: var(--muted);
-}
-.guide-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 24px;
-}
-@media (max-width: 860px) {
-  .guide-layout {
-    grid-template-columns: 1fr;
-  }
-  .guide-toc {
-    position: static;
-  }
-}
-.guide-toc .link {
-  text-align: left;
-  padding: 0;
-}
-.guide-toc .note {
-  display: block;
-  font-size: 13px;
 }

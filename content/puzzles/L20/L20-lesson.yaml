@@ -1,0 +1,88 @@
+id: L20-lesson
+content_version: 33
+world: 6
+level: L20
+type: lesson
+title: 'Lesson: modern cores, threads and SMT'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - parallelism
+  - out-of-order
+  - memory
+terms:
+  - superscalar
+  - issue width
+  - issue slot
+  - ILP
+  - out-of-order execution
+  - register renaming
+  - reorder buffer
+  - speculative execution
+  - process
+  - thread
+  - context switch
+  - hardware thread
+  - multicore
+  - SMT
+  - Hyper-Threading
+  - physical core
+  - logical processor
+  - fine-grained multithreading
+  - coarse-grained multithreading
+  - execution unit
+  - resource contention
+  - SIMD
+  - vector register
+  - GPU
+  - user mode
+  - kernel
+  - kernel mode
+  - P-core
+  - E-core
+  - memory disambiguation
+  - store queue
+  - store-to-load forwarding
+  - retire
+  - precise exception
+  - atomic operation
+  - compare-and-swap
+lesson: lessons/L20.md
+requires: [L19-boss]
+worksheet:
+  fields:
+    - id: 'true'
+      label: 'Which dependency is a true data dependency: RAW, WAR or WAW?'
+      kind: text
+      answer: RAW
+    - id: logical
+      label: A chip has 4 cores, each with SMT of 2 threads. How many logical processors does it have?
+      kind: number
+      answer: 8
+    - id: retire
+      label: Do instructions retire in program order? (yes or no)
+      kind: text
+      answer: yes
+hints:
+  - cost: 0
+    text: Renaming removes the other two.
+  - cost: 0
+    text: Each hardware thread is a logical processor.
+  - cost: 0
+    text: That is the job of the reorder buffer.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - Only RAW passes a real value.
+    - 4 × 2 = 8 logical processors.
+    - 'Yes: results retire in program order.'
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        logical: 4
+      why_wrong: 'SMT makes each core look like 2 logical processors: 4 × 2 = 8.'
+points:
+  pass: 0

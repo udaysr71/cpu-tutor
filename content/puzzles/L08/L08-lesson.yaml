@@ -1,0 +1,70 @@
+id: L08-lesson
+content_version: 33
+world: 3
+level: L08
+type: lesson
+title: 'Lesson: registers, counters and buses'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - counter
+  - register
+  - program-counter
+  - bus
+terms:
+  - register
+  - parallel load
+  - synchronous design
+  - shift register
+  - SIPO
+  - PISO
+  - serial
+  - parallel
+  - counter
+  - synchronous counter
+  - ripple counter
+  - tri-state buffer
+  - high impedance (Z)
+  - bus contention
+  - program counter (PC)
+lesson: lessons/L08.md
+requires: [L07-boss]
+worksheet:
+  fields:
+    - id: ff
+      label: How many flip-flops does an 8-bit register hold?
+      kind: number
+      answer: 8
+    - id: sipo
+      label:
+        A 4-bit SIPO starts at 0000 and takes the bits 1, 0, 1 (one per cycle). How many 1s does it
+        hold now?
+      kind: number
+      answer: 2
+    - id: pc
+      label: Which register holds the address of the next instruction? (write its short name)
+      kind: text
+      answer: PC
+hints:
+  - cost: 0
+    text: One flip-flop keeps one bit.
+  - cost: 0
+    text: A shift register keeps every bit that came in.
+  - cost: 0
+    text: Program counter.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - 8 bits need 8 flip-flops.
+    - 'It now holds 1, 0 and 1 in three places: two 1s.'
+    - The program counter (PC).
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        ff: 1
+      why_wrong: One flip-flop keeps one bit; a byte needs eight.
+points:
+  pass: 0

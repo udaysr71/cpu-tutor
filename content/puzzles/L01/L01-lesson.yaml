@@ -1,0 +1,59 @@
+id: L01-lesson
+content_version: 31
+world: 1
+level: L01
+type: lesson
+title: 'Lesson: logic gates and NAND'
+brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.'
+concepts:
+  - universal-gate
+  - de-morgan
+  - gate-count
+terms:
+  - NAND
+  - NOT
+  - AND
+  - OR
+  - NOR
+  - universal gate
+  - gate count
+  - XOR
+lesson: lessons/L01.md
+worksheet:
+  fields:
+    - id: nand
+      label: What does a NAND gate give when both inputs are 1?
+      kind: number
+      answer: 0
+    - id: xor
+      label: What does an XOR gate give when its inputs are 1 and 0?
+      kind: number
+      answer: 1
+    - id: count
+      label: How many NAND gates does an AND chip made of a NAND and a NOT hold?
+      kind: number
+      answer: 2
+hints:
+  - cost: 0
+    text: NAND gives 0 only in one row. Which one?
+  - cost: 0
+    text: XOR gives 1 when the inputs are different.
+  - cost: 0
+    text: Count the NANDs inside the NOT chip too.
+solution:
+  cost: 0
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  steps:
+    - NAND gives 0 only when every input is 1.
+    - 'XOR gives 1 when the inputs differ: 1 and 0 differ.'
+    - A NAND (1) and a NOT chip (1 NAND) make 2.
+  why: Each answer comes from one section of the lesson above.
+  wrong_answers:
+    - answers:
+        nand: 1
+      why_wrong: 'NAND is 1 for 1 and 1 only after a NOT: NAND itself gives 0 there.'
+points:
+  pass: 0

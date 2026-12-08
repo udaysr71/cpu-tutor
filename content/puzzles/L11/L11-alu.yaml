@@ -10,7 +10,7 @@ brief: >-
   it.
 concepts: [alu, op-code]
 terms: [datapath, control signal]
-requires: [L10-boss]
+requires: [L10-boss, L11-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8, ADD8, SHL, SHR]
 pins:
   inputs: [{ name: A, width: 8 }, { name: B, width: 8 }, { name: OP, width: 3 }]

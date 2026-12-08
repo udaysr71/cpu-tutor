@@ -10,7 +10,7 @@ export function CpuDie() {
   const bundle = useGame((s) => s.bundle)!;
   const progress = useGame((s) => s.progress);
   const regions = PHASES.map((ph) => {
-    const ps = bundle.puzzles.filter((p) => phaseOf(p.level) === ph);
+    const ps = bundle.puzzles.filter((p) => phaseOf(p.level) === ph && p.type !== 'lesson');
     const done = ps.filter((p) => puzzleProgress(progress, p.id).passed).length;
     return { name: ph.name, done, total: ps.length };
   });

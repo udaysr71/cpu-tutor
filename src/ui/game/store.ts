@@ -38,7 +38,6 @@ export type Screen =
   | { kind: 'settings' }
   | { kind: 'parts' }
   | { kind: 'help' }
-  | { kind: 'guide'; chapter?: string; from?: Screen }
   | { kind: 'poster' };
 
 export interface GameState {

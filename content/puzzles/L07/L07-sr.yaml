@@ -1,5 +1,5 @@
 id: L07-sr
-content_version: 7
+content_version: 34
 world: 3
 level: L07
 type: worked
@@ -10,7 +10,7 @@ brief: >-
   keep one bit. This circuit is an **SR latch**. Go through the worked example, then run the tests.
 concepts: [latch, state, feedback]
 terms: [sequential logic, state, feedback, latch, SR latch, forbidden state]
-requires: [L06-boss]
+requires: [L06-boss, L07-lesson]
 allowed_parts: [NAND, NOT]
 pins:
   inputs: [{ name: S, width: 1 }, { name: R, width: 1 }]
@@ -71,6 +71,6 @@ solution:
         why_wrong: 'Q is a copy of S. There is no loop, so the circuit forgets the 1 when S goes back to 0.',
       }
 why_it_works: 'A loop of two inverting gates has two stable states. The inputs push it into one state, and the loop keeps it there.'
-real_world: 'Each bit of the static RAM in a CPU cache is a pair of inverters in a loop, like this latch.'
+real_world: 'Each bit of the static RAM (SRAM, memory that keeps its data while it has power) in a CPU cache (a small fast memory) is a pair of inverters in a loop, like this latch.'
 points: { pass: 5, star: 5 }
 cards: [L07-seq-def, L07-sr-hold, L07-forbidden, L07-feedback-why]

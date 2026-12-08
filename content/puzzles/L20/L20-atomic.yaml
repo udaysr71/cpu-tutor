@@ -1,0 +1,83 @@
+id: L20-atomic
+content_version: 33
+world: 6
+level: L20
+type: trace
+side_quest: true
+title: Two cores, one counter
+brief: >-
+  Two cores add 1 to the same counter in memory. Trace what happens without an **atomic
+  operation**, then with **compare-and-swap** (CAS).
+concepts: [threads, memory]
+terms: [atomic operation, compare-and-swap]
+requires: [L20-boss]
+worksheet:
+  figure: |-
+    The counter at 0x80 holds 5. Both cores run the same three steps:
+      LD  R0 ← [0x80]
+      ADD R0 ← R0 + 1
+      ST  [0x80] ← R0
+
+    The steps happen in this order in time:
+      1  core 1 LD     2  core 2 LD     3  core 1 ADD
+      4  core 2 ADD    5  core 1 ST     6  core 2 ST
+
+    CAS [a], expect, new: if [a] = expect, write new and report success;
+    else write nothing and report a failure. No other core can come between.
+  fields:
+    - { id: lost, label: 'What does 0x80 hold after step 6?', kind: number, answer: 6 }
+    - { id: right, label: 'What should it hold after two additions?', kind: number, answer: 7 }
+    - {
+        id: mesi,
+        label: 'The caches are coherent (MESI). Does that stop the lost update? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: cas,
+        label: 'Now core 1 has written 6. Core 2 runs CAS [0x80], 5, 6. Does it write? (yes or no)',
+        kind: text,
+        answer: 'no',
+      }
+    - {
+        id: retry,
+        label: 'Core 2 reads again and runs CAS [0x80], 6, 7. What does 0x80 hold then?',
+        kind: number,
+        answer: 7,
+      }
+hints:
+  - { cost: 0, text: 'Both cores load before either one stores. What value does each one load?' }
+  - { cost: 5, text: 'Both add 1 to 5 and store 6. The second store writes over the first.' }
+  - {
+      cost: 10,
+      text: 'The CAS expects 5, but 0x80 holds 6, so it fails. The retry expects 6 and writes 7.',
+    }
+misconceptions:
+  - match: { field_equals: { field: lost, value: 7 } }
+    hint: 'Core 2 loaded before core 1 stored. Which value did core 2 load and add 1 to?'
+    error_type: lost-update-missed
+  - match: { field_equals: { field: mesi, value: 'yes' } }
+    hint: 'Each load and store is coherent. Is the group of three steps one step for the other core?'
+    error_type: coherence-is-atomic
+solution:
+  cost: 15
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Both cores load 5, both add 1, and both store 6. One addition is lost: 0x80 holds 6, not 7.'
+    - 'MESI keeps every single access coherent, but another core can come between the load and the store.'
+    - 'CAS [0x80], 5, 6 fails, because 0x80 holds 6 now. Core 2 learns that its value is old.'
+    - 'Core 2 reads 6, adds 1 and runs CAS [0x80], 6, 7. It succeeds, and 0x80 holds 7.'
+  why: 'An atomic operation makes read, change and write one step, so no other core can come between them.'
+  wrong_answers:
+    - {
+        answers: { lost: 7 },
+        why_wrong: 'Both cores loaded 5 before either one stored, so both stored 6.',
+      }
+    - {
+        answers: { mesi: 'yes' },
+        why_wrong: 'Coherence makes each access correct. It does not join three accesses into one step.',
+      }
+why_it_works: 'A failed CAS shows that another core changed the value, so the program reads again and tries again.'
+real_world: 'x86 has LOCK ADD and CMPXCHG; ARM and RISC-V have atomic instructions too. Every lock in an operating system is built on them.'
+points: { pass: 10, no_fail: 5, side_quest: 10 }
+cards: [L20-atomic-def, L20-lost-update]

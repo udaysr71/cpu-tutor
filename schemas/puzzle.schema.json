@@ -47,7 +47,8 @@
         "explain",
         "program",
         "boss",
-        "worked"
+        "worked",
+        "lesson"
       ]
     },
     "side_quest": {
@@ -146,6 +147,11 @@
     },
     "unlocks_part": {
       "$ref": "#/$defs/ident"
+    },
+    "lesson": {
+      "description": "Lessons only: the Markdown page that the player reads first.",
+      "type": "string",
+      "pattern": "^lessons/L[0-9]{2}\\.md$"
     },
     "order": {
       "description": "Place among puzzles that open at the same time: lower comes first. Default 0. Ties go by id.",
@@ -309,6 +315,18 @@
       },
       "then": {
         "required": ["worksheet", "solution"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "lesson"
+          }
+        }
+      },
+      "then": {
+        "required": ["lesson", "worksheet", "solution"]
       }
     }
   ],

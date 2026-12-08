@@ -70,3 +70,8 @@ cards:
     front: 'Why does the CPU push the address of the next instruction when an IRQ arrives?'
     back: 'It ends the current instruction first, so after the ISR the program goes on with the next one.'
     tags: [interrupt]
+  - id: L16-irq-flags
+    type: why
+    front: 'Why does the CPU push the flags when an interrupt starts?'
+    back: 'An IRQ can come between CMP and JZ. The ISR changes the flags, so without the saved flags the JZ would jump the wrong way.'
+    tags: [interrupt]

@@ -1,5 +1,5 @@
 id: L01-xor
-content_version: 1
+content_version: 32
 world: 1
 level: L01
 type: build
@@ -42,12 +42,12 @@ solution:
     - 'Connect B and the n1 output to NAND n3.'
     - 'Connect the n2 and n3 outputs to NAND n4. Connect n4 to OUT.'
   why: 'n1 is NAND(A, B). n2 is 0 only when A = 1 and B = 0; n3 only when A = 0 and B = 1. n4 gives 1 when n2 or n3 is 0.'
-  gate_count_note: 'OR (3) + NAND (1) + AND (2) = 6 NANDs. The 4-NAND circuit shares n1 between both halves.'
+  gate_count_note: 'Your hint-3 build is correct: OR (3) + NAND (1) + AND (2) = 6 NANDs. This 4-NAND circuit is smaller because it shares n1 between both halves.'
   wrong_answers:
     - { expression: 'A OR B', why_wrong: 'OR gives 1 when A = 1 and B = 1. XOR gives 0 there.' }
     - {
         expression: 'A XNOR B',
-        why_wrong: 'This is NOT XOR. It gives 1 when the inputs are equal.',
+        why_wrong: 'This is NOT XOR (called XNOR, next level). It gives 1 when the inputs are equal.',
       }
 why_it_works: >-
   XOR = (A OR B) AND NAND(A, B): at least one input is 1, and not both. The 4-NAND form

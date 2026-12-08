@@ -1,5 +1,5 @@
 id: L11-boss
-content_version: 12
+content_version: 32
 world: 4
 level: L11
 type: boss
@@ -64,7 +64,7 @@ sections:
   - id: word2
     title: R1 ← R1 + 1
     brief: >-
-      The ALU has no "+ 1" with a constant input, so this takes two micro-steps. STEP 0: R3 ← 1
+      The ALU has no "+ 1" with a constant input, so this takes two steps. STEP 0: R3 ← 1
       (with IMM). STEP 1: R1 ← R1 + R3. Give the control word for each value of STEP.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX, MUX8]
     pins:
@@ -103,7 +103,7 @@ sections:
       steps:
         - 'Constants: RA = 1, RB = 3, OP = 4, WE = 1. They do not matter in step 0.'
         - 'Add a NOT ns on STEP. ISEL = ns. WA = merge(1, ns). IMM = merge(ns, 0, 0, 0, 0, 0, 0, 0).'
-      why: 'This little circuit is a control store: the step number goes in, and the control word comes out. A control unit is this, plus a counter for STEP.'
+      why: 'This little circuit is a control store (more in the next level): the step number goes in, and the control word comes out. A control unit is this, plus a counter for STEP.'
       wrong_answers:
         - {
             circuit: wrong/L11-word2-swapped.json,

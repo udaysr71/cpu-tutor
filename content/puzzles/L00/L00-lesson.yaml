@@ -1,0 +1,64 @@
+id: L00-lesson
+content_version: 33
+world: 1
+level: L00
+type: lesson
+title: 'Lesson: switches, bits and transistors'
+brief: >-
+  Read the lesson: it explains everything that the puzzles of this level use. Then answer the
+  three questions at the end.
+concepts: [signals]
+terms:
+  [
+    CPU,
+    signal,
+    bit,
+    truth table,
+    binary,
+    transistor,
+    nMOS,
+    pMOS,
+    supply,
+    ground,
+    CMOS,
+    pull-up network,
+    pull-down network,
+  ]
+lesson: lessons/L00.md
+worksheet:
+  fields:
+    - {
+        id: pmos,
+        label: 'A pMOS transistor has input 0. Is it open or closed?',
+        kind: text,
+        answer: 'closed',
+      }
+    - {
+        id: down,
+        label: 'In a CMOS gate, which network connects the output to ground? (pull-up or pull-down)',
+        kind: text,
+        answer: 'pull-down',
+        accept: ['pull down', 'pulldown'],
+      }
+    - { id: bin, label: 'What number is the binary value 110?', kind: number, answer: 6 }
+hints:
+  - {
+      cost: 0,
+      text: 'Look at the drawing of the two transistors: the circle means "the opposite".',
+    }
+  - { cost: 0, text: 'Pull-up goes to the supply (1); pull-down goes to ground (0).' }
+  - { cost: 0, text: '110 has places 4, 2 and 1. Add the places that hold a 1.' }
+solution:
+  cost: 0
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'A pMOS closes when its input is 0, so it is closed.'
+    - 'The pull-down network of nMOS transistors connects the output to ground.'
+    - '110 = 4 + 2 + 0 = 6.'
+  why: 'The circle on a pMOS input means it does the opposite of an nMOS.'
+  wrong_answers:
+    - {
+        answers: { pmos: 'open' },
+        why_wrong: 'An nMOS is open on 0. A pMOS does the opposite: it is closed.',
+      }
+points: { pass: 0 }
