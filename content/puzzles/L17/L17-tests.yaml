@@ -1,5 +1,5 @@
 id: L17-tests
-content_version: 27
+content_version: 35
 world: 5
 level: L17
 type: trace
@@ -81,6 +81,6 @@ solution:
         why_wrong: 'Chip W fails only when A = 15 and B = 15. Row d has A = 0.',
       }
 why_it_works: 'A test catches a bug only if the bug changes an output for that input.'
-real_world: 'Chip teams measure coverage and add tests for corner cases until it is high. A 64-bit adder has 2^128 input pairs, so they cannot test all.'
+real_world: 'Chip teams measure coverage and add tests for corner cases until it is high. A 64-bit adder has 2¹²⁸ input pairs, so they cannot test all.'
 points: { pass: 10, no_fail: 5, side_quest: 10 }
 cards: [L17-coverage-def, L17-corner-why]

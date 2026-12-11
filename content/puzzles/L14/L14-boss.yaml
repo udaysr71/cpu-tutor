@@ -1,5 +1,5 @@
 id: L14-boss
-content_version: 15
+content_version: 35
 world: 5
 level: L14
 type: boss
@@ -43,6 +43,7 @@ sections:
       80. Write the program.
     program_tests:
       format: hex
+      asm_after: L13-boss
       cpu: references/cpu.json
       max_cycles: 2000
       cases:
@@ -98,6 +99,7 @@ sections:
       two times. At HALT, SP must be F0.
     program_tests:
       format: hex
+      asm_after: L13-boss
       cpu: references/cpu.json
       max_cycles: 3000
       cases:
@@ -163,17 +165,23 @@ mastery_check:
   - id: q1
     question: 'What does CALL do on your CPU?'
     choices:
-      - 'It pushes the address of the next instruction, then jumps.'
       - 'It jumps and forgets where it came from.'
+      - 'It pushes the address of the next instruction, then jumps.'
       - 'It copies all registers to memory.'
       - 'It pops an address and jumps to it.'
-    answer: 0
+    answer: 1
     concept: stack
+    was: [0]
   - id: q2
     question: 'SP = F0. A program does PUSH, PUSH, POP. What is SP now?'
-    choices: ['EF', 'EE', 'F1', 'F0']
-    answer: 0
+    choices:
+      - 'EE'
+      - 'EF'
+      - 'F1'
+      - 'F0'
+    answer: 1
     concept: stack
+    was: [0]
   - id: q3
     question: 'What is a callee-saved register?'
     choices:
@@ -185,18 +193,32 @@ mastery_check:
     concept: stack
   - id: q4
     question: 'LD R0, [R1]: which addressing mode is this?'
-    choices: ['Register-indirect', 'Immediate', 'Direct', 'Register only']
-    answer: 0
-    concept: memory
-  - id: q5
-    question: 'A function calls itself with no stop condition. What happens?'
     choices:
-      - 'Each call pushes a return address until the stack overflows into other memory.'
-      - 'It runs once.'
-      - 'The CPU makes a copy of the program.'
-      - 'Nothing: the stack has no limit.'
+      - 'Immediate'
+      - 'Direct'
+      - 'Register only'
+      - 'Register-indirect'
+    answer: 3
+    concept: memory
+    was: [0]
+  - id: q5
+    question: 'R0 = 4 and R1 = 4. CMP R0, R1, then JZ 20. Where does the program go next?'
+    choices:
+      - 'To 20'
+      - 'To the next instruction'
+      - 'To 0'
+      - 'It stops'
     answer: 0
-    concept: stack
+    concept: branches
+    was: [0]
+    variants:
+      - question: 'R0 = 5 and R1 = 2. CMP R0, R1, then JZ 20. Where does the program go next?'
+        choices:
+          - 'To 20'
+          - 'To 22'
+          - 'To the next instruction'
+          - 'To 5'
+        answer: 2
 why_it_works: 'The stack gives every call its own place for a return address and saved registers. That is why a function can call another function, or even itself.'
 real_world: 'ARM puts the return address in a link register (LR) and pushes it only when the function calls another one.'
 points: { pass: 30, section: 15, star: 5 }

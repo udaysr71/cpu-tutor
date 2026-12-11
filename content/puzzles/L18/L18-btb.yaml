@@ -1,5 +1,5 @@
 id: L18-btb
-content_version: 30
+content_version: 35
 world: 6
 level: L18
 type: trace
@@ -7,8 +7,9 @@ side_quest: true
 title: Where does the branch go?
 brief: >-
   A predictor guesses if a branch is taken, but fetch also needs its target at once. A **branch
-  target buffer** (BTB) is a small cache of branch addresses and their targets. Trace the fetch unit
-  below.
+  target buffer** (BTB) is a small cache of branch addresses and their targets. The index (the low address bits)
+  picks a row. A hit means that the row holds this branch address; a miss means it does not. Trace
+  the fetch unit below.
 concepts: [pipeline, branch-prediction]
 terms: [branch target buffer]
 requires: [L18-boss]

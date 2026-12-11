@@ -10,7 +10,13 @@ import { notesOf } from '../../core/events.ts';
 import { dailyReviewIcs } from '../../core/calendar.ts';
 import { drillVariant, type DrillVariant } from '../../core/drill.ts';
 import { deriveLearner, weakPuzzles } from '../../core/learner.ts';
-import { dueCards, REVIEW_DAILY_CAP, reviewDay } from '../../core/review.ts';
+import {
+  dueCards,
+  REVIEW_DAILY_CAP,
+  REVIEW_POINTS_RULE,
+  reviewDay,
+  SELF_RATED_DAILY_CAP,
+} from '../../core/review.ts';
 import { useSettings } from '../theme/settings.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
 import { EarnedLine } from './common.tsx';
@@ -45,7 +51,7 @@ function DrillTable({ table }: { table: NonNullable<DrillVariant['table']> }) {
           {table.inputs.map((n) => (
             <th key={n}>{n}</th>
           ))}
-          <th>OUT</th>
+          <th>{table.output ?? 'OUT'}</th>
         </tr>
       </thead>
       <tbody>
@@ -101,6 +107,7 @@ export function ReviewScreen() {
       rating,
       ...(confidence !== null ? { confidence } : {}),
       ...(variant && picked !== null ? { answer: picked } : {}),
+      points_rule: REVIEW_POINTS_RULE,
     });
     setLastSeq(r.event.seq);
     setDone((d) => d + 1);
@@ -158,7 +165,8 @@ export function ReviewScreen() {
       </ScreenHeader>
       <p className="note">
         {queue.length} card{queue.length === 1 ? '' : 's'} due · {deck.length} in your deck · review
-        points today: {paidToday} of {REVIEW_DAILY_CAP}
+        points today: {paidToday} of {REVIEW_DAILY_CAP} (a drill card pays when you pick right;
+        self-rated cards pay up to {SELF_RATED_DAILY_CAP} a day)
       </p>
       {done + queue.length > 0 && (
         <ol className="review-strip" aria-label={`${done} of ${done + queue.length} cards done`}>

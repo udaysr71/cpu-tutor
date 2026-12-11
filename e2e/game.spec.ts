@@ -54,6 +54,13 @@ function saveUntil(until: string, extra: EventPayload[] = []): string {
   return exportSave(log, bundle.content_version);
 }
 
+/** Opens the "More" disclosure of the right panel (circuit size, number format, code, keys). */
+async function openMore(page: Page) {
+  const more = page.locator('details.more-box');
+  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
+    await more.locator('> summary').click();
+}
+
 async function importSave(page: Page, text: string) {
   page.once('dialog', (d) => void d.accept());
   await page
@@ -118,7 +125,14 @@ function canvasOf(page: Page) {
 }
 
 const balance = (page: Page) => page.locator('.balance');
-const card = (page: Page, title: string) => page.locator('.puzzle-card', { hasText: title });
+/** The chip whose title starts with `title` (a locked chip's hidden text names the one before it). */
+const card = (page: Page, title: string) =>
+  page.locator('.puzzle-card').filter({
+    has: page
+      .locator('.puzzle-title')
+      .getByText(new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)),
+  });
+const byTitle = (title: string) => bundle.puzzles.find((x) => x.title.startsWith(title));
 
 /** Reads the lesson of a level: answers its self-check and goes back to the map. */
 async function readLesson(page: Page, level: string) {
@@ -139,10 +153,11 @@ async function readLesson(page: Page, level: string) {
 async function openPuzzle(page: Page, title: string) {
   const c = card(page, title).first();
   if (await c.isDisabled()) {
-    const p = bundle.puzzles.find((x) => x.title === title)!;
-    await readLesson(page, p.level);
+    await readLesson(page, byTitle(title)!.level);
   }
   await card(page, title).first().click();
+  // A puzzle that a lesson section moved to opens on its "Before you start" page.
+  if (byTitle(title)?.before) await page.getByRole('button', { name: 'Start the puzzle' }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -159,7 +174,9 @@ test('a new game shows the map, the start points and only the first puzzles open
   await expect(card(page, 'Lesson: switches, bits and transistors')).toBeEnabled();
   await expect(card(page, 'Lesson: logic gates and NAND')).toBeEnabled();
   await expect(card(page, 'NOT from NAND')).toBeDisabled();
-  await expect(page.locator('.puzzle-card:disabled')).toHaveCount(bundle.puzzles.length - 2);
+  await expect(page.locator('.puzzle-card[aria-disabled="true"]')).toHaveCount(
+    bundle.puzzles.length - 2,
+  );
   await expect(page.getByText('Boss · 0 of 3')).toHaveCount(0); // locked bosses say "Locked"
 });
 
@@ -298,8 +315,8 @@ test('hint 1 is free, hint 2 needs a run after it and costs points after a confi
   await c.wire(['in1', 'out'], ['out1', 'in']);
   await page.getByRole('button', { name: 'Run tests' }).click();
   await expect(page.locator('.report')).toContainText('Almost. Some tests fail.');
-  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Open hint 2 · 5 points' }).click();
+  await expect(page.getByText('Hint 2 opened. −5 points.')).toBeVisible();
   await expect(balance(page)).toContainText(String(START - 5));
   await expect(page.locator('.hints li.open')).toHaveCount(2);
 });
@@ -396,7 +413,7 @@ test('build a boss section by hand: XOR from 4 NANDs passes and counts for the b
   await expect(c.wires).toHaveCount(9);
   await page.getByRole('button', { name: 'Run tests' }).click();
   await expect(page.getByRole('heading', { name: 'Passed' })).toBeVisible();
-  await expect(page.getByText('Best: ★★★ · 4 NAND')).toBeVisible();
+  await expect(page.getByText(/^Best: ★★★3 of 3 stars · 4 NAND$/)).toBeVisible();
   await page.getByRole('button', { name: 'Back to Gate workshop' }).click();
   await expect(page.getByText('Sections · 1 of 3 passed')).toBeVisible();
 });
@@ -477,6 +494,7 @@ test('a circuit code copies the circuit and loads it back; a wrong puzzle refuse
   await c.wire(['in1', 'out'], [nand, 'a']);
   await c.wire(['in1', 'out'], [nand, 'b']);
   await c.wire([nand, 'out'], ['out1', 'in']);
+  await openMore(page);
   const share = page.locator('details.share-box');
   await share.locator('summary').click();
   await share.getByRole('button', { name: 'Copy circuit code' }).click();
@@ -497,6 +515,7 @@ test('a circuit code copies the circuit and loads it back; a wrong puzzle refuse
   // AND has two inputs, so the NOT circuit does not fit.
   await page.getByRole('button', { name: '← Map' }).click();
   await openPuzzle(page, 'AND from NAND');
+  await openMore(page);
   await share.locator('summary').click();
   await share.getByLabel('Paste a code').fill(code);
   await share.getByRole('button', { name: 'Load code' }).click();
@@ -661,6 +680,7 @@ test('World 2: a bus puzzle shows its values in the number format the player pic
   await expect(page.locator('.mistake-name')).toContainText('No inversion');
   const rows = page.locator('.rows li');
   await expect(rows.first()).toContainText('A 0x00 → OUT 0x00');
+  await openMore(page);
   const formats = page.getByRole('radiogroup', { name: 'Number format' });
   await formats.getByRole('radio', { name: 'Bin', exact: true }).click();
   await expect(rows.first()).toContainText('A 0b00000000 → OUT 0b00000000');
@@ -802,6 +822,7 @@ const packsFrom = (...list: [string, string, string][]): EventPayload[] =>
 
 /** Loads a content netlist onto the canvas with a circuit code. */
 async function loadNetlist(page: Page, file: string, pins: PuzzlePins) {
+  await openMore(page);
   const share = page.locator('details.share-box');
   await share.locator('summary').click();
   await share.getByLabel('Paste a code').fill(shareCode(netlistDoc(content.netlists[file]!, pins)));
@@ -1075,14 +1096,16 @@ test('the map shows the rank; a finished level has a summary', async ({ page }) 
   await expect(page.getByLabel('Level results')).toContainText('chips: NOT, AND, OR, NOR, XOR');
 });
 
-test('a new player answers three questions and starts with a lamp; settings change the display', async ({
+test('a new player answers three questions and starts with the first lesson; settings change the display', async ({
   page,
 }) => {
   const welcome = page.getByRole('region', { name: 'Welcome' });
   await welcome.getByLabel('I can program').check();
   await welcome.getByLabel('20 minutes').check();
-  await welcome.getByRole('button', { name: 'Start: light a lamp' }).click();
-  await expect(page.getByRole('heading', { name: 'Light a lamp with two switches' })).toBeVisible();
+  await welcome.getByRole('button', { name: 'Start: switches and bits' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Lesson: switches, bits and transistors' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: '← Map' }).click();
   await expect(page.getByRole('region', { name: 'Welcome' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -1169,11 +1192,18 @@ test('a circuit can be built as text and moved with the keyboard', async ({ page
   await page.getByLabel('Circuit as text').fill('NAND n1\nA -> n1.a\nA -> n1.b\nn1.out -> OUT\n');
   await page.getByRole('button', { name: 'Apply to the canvas' }).click();
   await expect(c.wires).toHaveCount(3);
-  // Keyboard: focus the canvas, Tab selects a part, an arrow key moves it.
+  // Keyboard: focus the canvas, ] selects a part, an arrow key moves it.
   await c.cv.focus();
-  await page.keyboard.press('Tab');
-  await expect(page.getByText(/^Selected: /)).toBeVisible();
+  await page.keyboard.press(']');
+  await expect(page.locator('.message')).toHaveText(/^Selected: /);
+  await expect(page.getByRole('region', { name: 'Selected part' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
+  // Tab leaves the canvas (no keyboard trap), and Esc clears the selection.
+  await c.cv.focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.message')).toHaveText('Selection cleared.');
+  await page.keyboard.press('Tab');
+  await expect(c.cv).not.toBeFocused();
   await page.getByRole('button', { name: 'Run tests' }).click();
   await expect(page.getByRole('heading', { name: 'Passed' })).toBeVisible();
 });

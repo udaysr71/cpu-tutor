@@ -1,5 +1,5 @@
 id: L02-boss
-content_version: 1
+content_version: 35
 world: 1
 level: L02
 type: boss
@@ -59,7 +59,10 @@ sections:
     stars: { gates: [13, 9, 6], depth: [6, 5, 4] }
     hints:
       - { cost: 0, text: 'Which pairs of inputs can make OUT = 1 alone?' }
-      - { cost: 5, text: 'OUT = (A AND B) OR (A AND C) OR (B AND C).' }
+      - {
+          cost: 5,
+          text: 'Take one pair: A AND B makes OUT = 1 when A and B are both 1, whatever C is. Which other pairs act the same way, and how do you join them?',
+        }
       - {
           cost: 10,
           text: 'Make NAND(A, B) and NAND(A, C). A NAND of those two is (A AND B) OR (A AND C).',
@@ -133,27 +136,59 @@ sections:
 mastery_check:
   - id: q1
     question: 'Which expression equals NOT(A OR B)?'
-    choices: ['(NOT A) OR (NOT B)', '(NOT A) AND (NOT B)', 'NOT A AND B']
+    choices:
+      - '(NOT A) OR (NOT B)'
+      - '(NOT A) AND (NOT B)'
+      - 'NOT A AND B'
     answer: 1
     concept: de-morgan
   - id: q2
     question: 'A truth table has 3 inputs. OUT = 1 in 3 rows. How many minterms are in its canonical SOP?'
-    choices: ['3', '5', '8']
+    choices:
+      - '3'
+      - '5'
+      - '8'
     answer: 0
     concept: sop
+    variants:
+      - question: 'A truth table has 3 inputs. OUT = 1 in 5 rows. How many minterms are in its canonical SOP?'
+        choices:
+          - '5'
+          - '3'
+          - '8'
+        answer: 0
   - id: q3
     question: 'XNOR gate: A = 0, B = 0. What is the output?'
-    choices: ['0', '1']
+    choices:
+      - '0'
+      - '1'
     answer: 1
     concept: xnor
+    variants:
+      - question: 'XNOR gate: A = 1, B = 0. What is the output?'
+        choices:
+          - '0'
+          - '1'
+        answer: 0
   - id: q4
     question: 'The data bits are 1, 0, 1, 1. What is the even parity bit?'
-    choices: ['0', '1']
+    choices:
+      - '0'
+      - '1'
     answer: 1
     concept: parity
+    variants:
+      - question: 'The data bits are 1, 1, 0, 0. What is the even parity bit?'
+        choices:
+          - '0'
+          - '1'
+        answer: 0
   - id: q5
     question: 'Which circuit gives 1 when 2 or more of 3 inputs are 1?'
-    choices: ['A AND B AND C', '(A AND B) OR (A AND C) OR (B AND C)', 'A XOR B XOR C']
+    choices:
+      - 'A AND B AND C'
+      - '(A AND B) OR (A AND C) OR (B AND C)'
+      - 'A XOR B XOR C'
     answer: 1
     concept: majority
 why_it_works: 'Any truth table becomes an SOP. Any SOP becomes NAND gates. So NAND can build every circuit.'

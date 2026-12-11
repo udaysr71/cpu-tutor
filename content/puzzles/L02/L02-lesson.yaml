@@ -4,8 +4,9 @@ world: 1
 level: L02
 type: lesson
 title: 'Lesson: Boolean algebra'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - universal-gate
   - sop
@@ -29,19 +30,34 @@ requires: [L01-or]
 worksheet:
   fields:
     - id: dm
+      concept: de-morgan
       label:
         'By De Morgan, NOT (A AND B) equals which: (NOT A) OR (NOT B), or (NOT A) AND (NOT B)? (write
         OR or AND)'
       kind: text
       answer: OR
     - id: minterms
+      concept: sop
       label: A function of 3 inputs is 1 in 3 rows. How many minterms does its SOP have?
       kind: number
       answer: 3
     - id: parity
+      concept: parity
       label: The data bits 1011 have three 1s. What must the even parity bit be?
       kind: number
       answer: 1
+    - id: w-bits
+      label: 'How many different patterns can 3 bits make?'
+      kind: number
+      answer: 8
+      concept: numbers
+      warmup: true
+    - id: w-not
+      label: 'How many NAND gates make one NOT gate?'
+      kind: number
+      answer: 1
+      concept: universal-gate
+      warmup: true
 hints:
   - cost: 0
     text: '"Not both" means at least one is not.'

@@ -5,15 +5,19 @@
  */
 import type { Progress } from './progress.ts';
 
-/** Ranks are named after the hardware, from the bottom of the stack to the top. */
-export const RANKS: readonly { name: string; xp: number }[] = [
-  { name: 'Switch', xp: 0 },
-  { name: 'Gate', xp: 100 },
-  { name: 'Adder', xp: 500 },
-  { name: 'Register', xp: 1000 },
-  { name: 'Datapath', xp: 1600 },
-  { name: 'CPU', xp: 2200 },
-  { name: 'Architect', xp: 3000 },
+/**
+ * Ranks are named after the hardware, from the bottom of the stack to the top. A rank comes when
+ * the player passes the boss that builds that thing (game designer review #22), so the name is
+ * always true. XP is shown beside it and still never goes down.
+ */
+export const RANKS: readonly { name: string; boss: string | null; level: string | null }[] = [
+  { name: 'Switch', boss: null, level: null },
+  { name: 'Gate', boss: 'L02-boss', level: 'L02' },
+  { name: 'Adder', boss: 'L05-boss', level: 'L05' },
+  { name: 'Register', boss: 'L08-boss', level: 'L08' },
+  { name: 'Datapath', boss: 'L11-boss', level: 'L11' },
+  { name: 'CPU', boss: 'L12-boss', level: 'L12' },
+  { name: 'Architect', boss: 'L17-boss', level: 'L17' },
 ];
 
 /** XP: the sum of the points that the rules gave, without the start points and the spends. */
@@ -26,13 +30,19 @@ export function xpOf(progress: Pick<Progress, 'expected'>): number {
 export interface RankInfo {
   name: string;
   xp: number;
-  /** The next rank and the XP it needs, or null at the top. */
-  next: { name: string; xp: number } | null;
+  /** The next rank and the level whose boss gives it, or null at the top. */
+  next: { name: string; level: string } | null;
 }
 
-export function rankOf(xp: number): RankInfo {
+/** The highest rank whose boss is passed (ranks go in order: a later boss needs the earlier ones). */
+export function rankOf(progress: Pick<Progress, 'expected' | 'puzzles'>): RankInfo {
+  const passed = (id: string) => progress.puzzles[id]?.passed === true;
   let i = 0;
-  while (i + 1 < RANKS.length && xp >= RANKS[i + 1]!.xp) i++;
-  const next = RANKS[i + 1] ?? null;
-  return { name: RANKS[i]!.name, xp, next: next ? { ...next } : null };
+  while (i + 1 < RANKS.length && passed(RANKS[i + 1]!.boss!)) i++;
+  const next = RANKS[i + 1];
+  return {
+    name: RANKS[i]!.name,
+    xp: xpOf(progress),
+    next: next ? { name: next.name, level: next.level! } : null,
+  };
 }

@@ -100,6 +100,9 @@
     "hints": {
       "$ref": "#/$defs/hintLadder"
     },
+    "lamps": {
+      "$ref": "#/$defs/lamps"
+    },
     "misconceptions": {
       "type": "array",
       "items": {
@@ -122,7 +125,7 @@
       }
     },
     "mastery_check": {
-      "description": "Boss puzzles: 5 fixed questions; pass with 4 of 5.",
+      "description": "Boss puzzles: 5 questions, each with optional variants; pass with 4 of 5.",
       "type": "array",
       "minItems": 5,
       "maxItems": 5,
@@ -147,6 +150,11 @@
     },
     "unlocks_part": {
       "$ref": "#/$defs/ident"
+    },
+    "chip_tag": {
+      "description": "The tag on the puzzle's chip on the map, at most 8 letters. Give one only when the default (the unlocked part, else the end of the id) is longer.",
+      "type": "string",
+      "pattern": "^[A-Z0-9]{1,8}$"
     },
     "lesson": {
       "description": "Lessons only: the Markdown page that the player reads first.",
@@ -788,6 +796,20 @@
         }
       }
     },
+    "lamps": {
+      "description": "1-bit outputs drawn as lamps beside the canvas while time steps.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pin", "color"],
+        "additionalProperties": false,
+        "properties": {
+          "pin": { "type": "string" },
+          "color": { "enum": ["red", "yellow", "green"] }
+        }
+      }
+    },
     "section": {
       "type": "object",
       "required": ["id", "title", "brief", "hints", "solution"],
@@ -802,6 +824,29 @@
         },
         "brief": {
           "$ref": "#/$defs/text"
+        },
+        "replay": {
+          "description": "Clocked sections: after the boss is cleared, replay the player's circuit on these output pins, one step at a time.",
+          "type": "object",
+          "required": ["title", "pins"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" },
+            "pins": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["pin", "value", "text"],
+                "additionalProperties": false,
+                "properties": {
+                  "pin": { "type": "string" },
+                  "value": { "type": "integer", "minimum": 0 },
+                  "text": { "type": "string" }
+                }
+              }
+            }
+          }
         },
         "start_from": {
           "description": "Staged boss: the id of an earlier section. The player starts from their passed circuit of that section.",
@@ -825,6 +870,9 @@
         },
         "hints": {
           "$ref": "#/$defs/hintLadder"
+        },
+        "lamps": {
+          "$ref": "#/$defs/lamps"
         },
         "misconceptions": {
           "type": "array",
@@ -889,6 +937,30 @@
         "concept": {
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "was": {
+          "description": "Right choice indexes of earlier wordings, for saves from before variants.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 5 }
+        },
+        "variants": {
+          "description": "Other cases of the question (same concept, new numbers); attempt n shows case n mod (1 + variants).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["question", "choices", "answer"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "$ref": "#/$defs/text" },
+              "choices": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 6,
+                "items": { "$ref": "#/$defs/text" }
+              },
+              "answer": { "type": "integer", "minimum": 0, "maximum": 5 }
+            }
+          }
         }
       }
     },
@@ -960,6 +1032,31 @@
           "enum": ["hex", "asm"],
           "description": "hex: bytes only (hand assembly). asm: assembly language with labels."
         },
+        "cache": {
+          "description": "A direct-mapped data cache model: the bench shows its hits and misses, and expect.max_misses can check them.",
+          "type": "object",
+          "required": ["lines", "block"],
+          "additionalProperties": false,
+          "properties": {
+            "lines": { "enum": [1, 2, 4, 8, 16] },
+            "block": { "enum": [1, 2, 4, 8, 16] },
+            "penalty": {
+              "description": "Cycles the CPU waits for RAM on each miss; the grader adds them to the cycle count.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            }
+          }
+        },
+        "mac": {
+          "description": "The puzzle uses the MAC unit (ports F4 to F7): the bench shows its A and ACC from the start.",
+          "type": "boolean"
+        },
+        "asm_after": {
+          "description": "Hex puzzles: assembly is accepted too once the player has passed this earlier puzzle.",
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}(-[a-z0-9]+)+$"
+        },
         "cpu": {
           "$ref": "#/$defs/netlistPath"
         },
@@ -995,6 +1092,10 @@
                 "additionalProperties": false,
                 "minProperties": 1,
                 "properties": {
+                  "max_misses": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
                   "R0": {
                     "type": "integer",
                     "minimum": 0,
@@ -1093,6 +1194,10 @@
         "figure": {
           "$ref": "#/$defs/text"
         },
+        "lab": {
+          "description": "A hands-on panel above the fields. switches: two clickable switches A and B light a series lamp and a parallel lamp, and each try fills the fields sAB and pAB.",
+          "enum": ["switches"]
+        },
         "fields": {
           "type": "array",
           "minItems": 1,
@@ -1113,6 +1218,15 @@
               },
               "base": {
                 "enum": [10, 16]
+              },
+              "warmup": {
+                "description": "A lesson's warm-up question on an earlier level: shown above the lesson text, checked with the rest.",
+                "type": "boolean"
+              },
+              "concept": {
+                "description": "The concept this field checks. When any field of a worksheet names one, a pass is evidence for those concepts only, not for every concept of the puzzle.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
               },
               "answer": {
                 "anyOf": [

@@ -112,6 +112,9 @@ export function GoalTable() {
       <table className="goal-table">
         <thead>
           <tr>
+            <th>
+              <span className="sr-only">Set inputs</span>
+            </th>
             {clocked && (
               <th
                 title={
@@ -150,6 +153,22 @@ export function GoalTable() {
                 }
                 title="Set the inputs to this row"
               >
+                <td className="row-set">
+                  <button
+                    type="button"
+                    className={lit ? 'now' : ''}
+                    aria-label={`Set the inputs to row ${i + 1}${lit ? ' (the inputs show this row now)' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      ins.forEach((n) => {
+                        const id = idOf(n);
+                        if (id) setInputValue(id, r.inputs[n]!);
+                      });
+                    }}
+                  >
+                    <span aria-hidden="true">{lit ? '▶' : '▷'}</span>
+                  </button>
+                </td>
                 {clocked && <td className="step">{i}</td>}
                 {ins.map((n) => (
                   <td key={n}>{show(n, r.inputs[n])}</td>

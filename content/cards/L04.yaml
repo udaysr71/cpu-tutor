@@ -1,9 +1,9 @@
 level: L04
 cards:
   - id: L04-msb-def
-    type: definition
-    front: 'What are the MSB and the LSB of a byte?'
-    back: 'The MSB is bit 7, with the value 128. The LSB is bit 0, with the value 1.'
+    type: predict
+    front: 'What is the MSB of 0x9C, and what is its place value?'
+    back: '1, with the place value 128. 0x9C = 1001 1100: bit 7 is 1.'
     tags: [msb, lsb]
   - id: L04-byte-def
     type: definition
@@ -26,9 +26,9 @@ cards:
     back: '1001 0011. Each bit is inverted.'
     tags: [ones-complement]
   - id: L04-endian-def
-    type: definition
-    front: 'What is the difference between little-endian and big-endian?'
-    back: 'Little-endian stores the low byte at the lowest address. Big-endian stores the high byte there.'
+    type: predict
+    front: '0xABCD is stored little-endian at address 40. Which byte is at 40, and which at 41?'
+    back: 'CD at 40 and AB at 41. Little-endian puts the low byte at the lowest address.'
     tags: [endianness]
   - id: L04-twos-def
     type: why
@@ -36,9 +36,9 @@ cards:
     back: 'The MSB has the value −8. −8 + 2 = −6.'
     tags: [twos-complement]
   - id: L04-range
-    type: definition
-    front: 'What is the range of an n-bit signed number? And of an n-bit unsigned number?'
-    back: 'Signed: −2^(n−1) to 2^(n−1) − 1. Unsigned: 0 to 2^n − 1.'
+    type: predict
+    front: 'What is the range of a 6-bit signed number?'
+    back: '−32 to 31: −2⁵ to 2⁵ − 1.'
     tags: [range, signed, unsigned]
   - id: L04-sext-why
     type: why
@@ -53,3 +53,8 @@ cards:
     type: drill
     front: 'Number formats, 4 bits'
     drill: { format: convert, width: 4 }
+  - id: L04-endian-predict
+    type: predict
+    front: 'The 16-bit number 0x1234 is stored little-endian at address 80. Which byte is at 80, and which at 81?'
+    back: '80 holds 0x34, the low byte; 81 holds 0x12. Big-endian would store 0x12 first.'
+    tags: [endianness]

@@ -8,9 +8,12 @@ brief: >-
   A **finite state machine** (FSM) is a state register plus **next-state logic**. This one has 4
   states. Its **state table**: 00 → 01 → 11 → 10 → 00, one **transition** per clock edge. RST = 1
   goes to the **reset state** 00. The outputs S1 and S0 are the state. In a Gray code only one bit changes at each step. Build the Gray code counter.
+  The canvas starts with half of it: flip-flop f0 holds S0, and its next-state logic NOR(RST, S1)
+  is wired. Check it against the table, then build the next-state logic of f1.
 concepts: [fsm, state, flip-flop]
 terms: [finite state machine (FSM), state table, transition, next-state logic, reset state]
 requires: [L08-boss, L09-lesson]
+start_circuit: starts/L09-gray.json
 allowed_parts: [NAND, NOT, AND, OR, NOR, XOR, MUX, DFF, DFFE]
 pins:
   inputs: [{ name: RST, width: 1 }, { name: CLK, width: 1 }]
@@ -34,9 +37,12 @@ hints:
     }
   - {
       cost: 5,
-      text: 'Look at the table: the next S1 is the old S0, and the next S0 is NOT the old S1.',
+      text: 'Read the S1 column of the table against the S0 column one row earlier. What do you see?',
     }
-  - { cost: 10, text: 'f0.D = NOR(RST, S1). f1.D = (NOT RST) AND S0. Both DFFs on CLK.' }
+  - {
+      cost: 10,
+      text: 'f0 copies NOT S1, and RST forces 0: NOR(RST, S1). f1 does the same with S0 itself.',
+    }
 misconceptions:
   - match: { circuit_equals: wrong/L09-gray-binary.json }
     hint: 'After 01 comes 11, not 10. In a Gray code, only one bit changes at each step.'

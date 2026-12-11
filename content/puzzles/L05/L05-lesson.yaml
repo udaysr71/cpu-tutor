@@ -1,12 +1,14 @@
 id: L05-lesson
-content_version: 33
+content_version: 35
 world: 2
 level: L05
 type: lesson
 title: 'Lesson: adding with gates'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
+  - overflow
   - ripple-carry
   - addition
   - bus
@@ -33,24 +35,39 @@ requires: [L04-boss]
 worksheet:
   fields:
     - id: add
+      concept: addition
       label: What is 0101 + 0011 in binary? (4 bits)
       kind: text
       answer: '1000'
     - id: cout
+      concept: ripple-carry
       label: A full adder gets A = 1, B = 1 and carry-in 1. What is its carry-out?
       kind: number
       answer: 1
     - id: flag
+      concept: overflow
       label: 'Which flag shows that a signed result did not fit: carry or overflow?'
       kind: text
       answer: overflow
       accept:
         - V
+    - id: w-hex
+      label: 'What is 0x2A in decimal?'
+      kind: number
+      answer: 42
+      concept: unsigned
+      warmup: true
+    - id: w-sel
+      label: 'How many select lines does a MUX with 4 data inputs need?'
+      kind: number
+      answer: 2
+      concept: mux
+      warmup: true
 hints:
   - cost: 0
     text: Add column by column from the right, with carries.
   - cost: 0
-    text: 1 + 1 + 1 = 11 in binary.
+    text: "See 'Adders from gates' in the lesson. Write 1 + 1 + 1 in binary: which bit carries?"
   - cost: 0
     text: C is for unsigned numbers.
 solution:

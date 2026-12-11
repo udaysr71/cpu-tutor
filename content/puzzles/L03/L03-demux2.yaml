@@ -1,5 +1,5 @@
 id: L03-demux2
-content_version: 1
+content_version: 35
 world: 1
 level: L03
 type: build
@@ -20,7 +20,10 @@ tests:
 stars: { gates: [7, 6, 5], depth: [4, 3, 3] }
 hints:
   - { cost: 0, text: 'Write the truth table for Y0 alone. Then write it for Y1.' }
-  - { cost: 5, text: 'Y0 = IN AND NOT S. Y1 = IN AND S.' }
+  - {
+      cost: 5,
+      text: 'Y0 must copy IN only while S = 0. Which two signals must both be 1 for Y0 = 1? What changes for Y1?',
+    }
   - { cost: 10, text: 'Connect S to a NOT chip. Use two AND chips, one for each output.' }
 misconceptions:
   - match: { truth_table_equals: 'Y0 = IN AND S; Y1 = IN AND NOT S' }

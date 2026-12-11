@@ -1,5 +1,5 @@
 id: L21-boss
-content_version: 32
+content_version: 35
 world: 6
 level: L21
 type: boss
@@ -49,7 +49,7 @@ sections:
   - id: matmul
     title: A matrix product
     brief: >-
-      Multiplying two n × n matrices takes n³ multiply-adds. Estimate the time for n = 1000.
+      Each of the n² results of an n × n matrix product is a dot product of a row and a column: n multiply-adds. So the product takes n³ multiply-adds. Estimate the time for n = 1000.
     worksheet:
       figure: |-
         Your CPU: about 70 cycles per MAC (your neuron program), clock 1 MHz
@@ -147,30 +147,33 @@ mastery_check:
   - id: q1
     question: 'Why does a GPU win at matrix math but lose at code with many branches?'
     choices:
-      - 'Its many simple cores run the same instruction on many values; branches make groups of cores wait.'
       - 'It has a faster clock than a CPU.'
       - 'It has no memory.'
+      - 'Its many simple cores run the same instruction on many values; branches make groups of cores wait.'
       - 'It cannot add.'
-    answer: 0
+    answer: 2
     concept: ai
+    was: [0]
   - id: q2
     question: 'What does a systolic array do?'
     choices:
-      - 'It passes values from MAC unit to MAC unit in a grid, so each value is read from memory once.'
       - 'It sorts numbers.'
       - 'It predicts branches.'
+      - 'It passes values from MAC unit to MAC unit in a grid, so each value is read from memory once.'
       - 'It stores the model on disk.'
-    answer: 0
+    answer: 2
     concept: ai
+    was: [0]
   - id: q3
     question: 'What is the difference between training and inference?'
     choices:
-      - 'Training finds the weights from data; inference uses fixed weights to compute answers.'
       - 'They are the same.'
       - 'Inference needs more memory than training.'
       - 'Training runs only on CPUs.'
-    answer: 0
+      - 'Training finds the weights from data; inference uses fixed weights to compute answers.'
+    answer: 3
     concept: ai
+    was: [0]
   - id: q4
     question: 'Why did the industry move to multicore chips and then to accelerators?'
     choices:
@@ -181,11 +184,23 @@ mastery_check:
     answer: 0
     concept: ai
   - id: q5
-    question: 'IEEE 754 floating point stores a number as which three parts?'
+    question: "A dual-issue core runs two instructions in one cycle when the second does not read the first's result. ADD R1, R2 then ADD R3, R1: can they go together?"
     choices:
-      ['Sign, exponent, mantissa', 'Tag, index, offset', 'Opcode, RD, RS', 'Base, offset, page']
-    answer: 0
-    concept: ai
+      - 'Yes: both are ADDs'
+      - 'No: the second reads R1'
+      - 'Yes: R3 is free'
+      - 'No: two ADDs never pair'
+    answer: 1
+    concept: parallelism
+    was: [0]
+    variants:
+      - question: "A dual-issue core runs two instructions in one cycle when the second does not read the first's result. ADD R1, R2 then SUB R3, R0: can they go together?"
+        choices:
+          - 'No: the second writes R3'
+          - 'No: SUB waits for every ADD'
+          - "Yes: neither reads the other's result"
+          - 'Only with SMT'
+        answer: 2
 why_it_works: 'From a NAND gate to a neuron: every AI chip is built from the same gates, adders and registers as yours, arranged for massive parallel MACs.'
 real_world: 'The chips that train large models are mostly MAC arrays fed by HBM; the hard part is moving the data, not the math.'
 points: { pass: 40, section: 15, star: 5 }

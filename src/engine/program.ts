@@ -7,6 +7,7 @@
  */
 import { compile, type CompiledCircuit } from './compile.ts';
 import { GradeSpecError } from './grade.ts';
+import type { CacheConfig } from './cache.ts';
 import { readProgram, type AsmError, type ProgramFormat } from './isa.ts';
 import type { Netlist } from './netlist.ts';
 import type { MisconceptionRule, StarTargets } from './puzzle.ts';
@@ -38,6 +39,8 @@ export interface ProgramExpect {
   shown?: number[];
   /** Default true: the program must reach HALT. */
   halted?: boolean;
+  /** Puzzles with a data cache: at most this many misses in this case. */
+  max_misses?: number;
 }
 
 export interface ProgramCase {
@@ -55,6 +58,15 @@ export interface ProgramTests {
   cpu: string;
   max_cycles: number;
   cases: ProgramCase[];
+  /**
+   * Hex puzzles: assembly is accepted too once the player has passed this puzzle (game designer
+   * review #11). The bench reads the text as hex if it is only bytes, else as assembly.
+   */
+  asm_after?: string;
+  /** A data cache model: the bench shows hits and misses; expect.max_misses can check them. */
+  cache?: CacheConfig;
+  /** The puzzle uses the MAC unit (ports F4–F7): the bench shows A and ACC from the start. */
+  mac?: boolean;
 }
 
 /** The fields the program grader needs: a program puzzle and a program boss section have them. */
@@ -89,6 +101,8 @@ export interface ProgramReport {
   /** Bytes of the program, and the cycles of all cases together. */
   bytes: number | null;
   cycles: number | null;
+  /** Data cache misses of all cases together, when the puzzle has a cache. */
+  misses: number | null;
   stars: number;
   misconceptions: { error_type: string; hint: string }[];
 }
@@ -119,6 +133,8 @@ function check(v: MachineView, e: ProgramExpect): string | null {
   const halted = e.halted ?? true;
   if (v.fault) return v.fault;
   if (halted && !v.halted) return 'The program does not reach HALT.';
+  if (e.max_misses !== undefined && (v.cache?.misses ?? 0) > e.max_misses)
+    return `${v.cache?.misses ?? 0} cache misses, at most ${e.max_misses} allowed`;
   for (const [i, r] of (['R0', 'R1', 'R2', 'R3'] as const).entries()) {
     const want = e[r];
     if (want !== undefined && v.regs[i] !== want)
@@ -149,22 +165,39 @@ export function runCase(
   image: readonly number[],
   c: ProgramCase,
   maxCycles: number,
+  cache?: CacheConfig,
 ): CaseResult {
   const mem = image.slice();
   for (const b of c.data ?? []) b.bytes.forEach((x, k) => (mem[b.at + k] = x));
-  const m = new Computer(cpu, mem, c.switches ?? 0, c.switch_changes ?? []);
+  const m = new Computer(cpu, mem, c.switches ?? 0, c.switch_changes ?? [], cache);
   m.run(maxCycles);
   const view = m.view();
   const wrong = check(view, c.expect);
   return {
     name: c.name,
     pass: wrong === null,
-    cycles: m.cycles,
+    // A miss makes the CPU wait for RAM: its stall cycles count as time (cache.penalty).
+    cycles: m.cycles + (view.cache?.misses ?? 0) * (cache?.penalty ?? 0),
     halted: view.halted,
     fault: view.fault,
     wrong,
     view,
   };
+}
+
+/**
+ * The format to read a text in: a hex puzzle that also takes assembly reads a text that is only
+ * bytes, @ addresses and comments as hex, and anything else as assembly. An asm puzzle always reads assembly.
+ */
+export function formatOfText(text: string, format: ProgramFormat): ProgramFormat {
+  if (format === 'asm') return 'asm';
+  const tokens = text
+    .split('\n')
+    .map((l) => l.replace(/;.*/, ''))
+    .join(' ')
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  return tokens.every((x) => /^([0-9a-f]{2}|@[0-9a-f]{1,2})$/i.test(x)) ? 'hex' : 'asm';
 }
 
 export function programStars(targets: StarTargets | undefined, bytes: number, cycles: number) {
@@ -185,9 +218,9 @@ function knownSignature(cpu: CompiledCircuit, t: ProgramTests, text: string): st
   if (!m) signatureCache.set(t, (m = new Map()));
   let sig = m.get(text);
   if (sig === undefined) {
-    const w = readProgram(text, t.format);
+    const w = readProgram(text, formatOfText(text, t.format));
     sig = w.ok
-      ? signature(t.cases.map((c) => runCase(cpu, w.program.image, c, t.max_cycles)))
+      ? signature(t.cases.map((c) => runCase(cpu, w.program.image, c, t.max_cycles, t.cache)))
       : null;
     m.set(text, sig);
   }
@@ -210,10 +243,11 @@ export function gradeProgram(
     firstFailure: null,
     bytes: null,
     cycles: null,
+    misses: null,
     stars: 0,
     misconceptions: [],
   };
-  const asm = readProgram(source, t.format);
+  const asm = readProgram(source, t.asm_after ? formatOfText(source, t.format) : t.format);
   if (!asm.ok) {
     report.errors = asm.errors;
     return report;
@@ -223,12 +257,15 @@ export function gradeProgram(
     report.errors = [{ line: 1, message: 'The program is empty.' }];
     return report;
   }
-  report.cases = t.cases.map((c) => runCase(cpu, image, c, t.max_cycles));
+  report.cases = t.cases.map((c) => runCase(cpu, image, c, t.max_cycles, t.cache));
   const first = report.cases.findIndex((c) => !c.pass);
   report.firstFailure = first < 0 ? null : first;
   report.status = first < 0 ? 'pass' : 'fail';
   report.bytes = used.length;
   report.cycles = report.cases.reduce((n, c) => n + c.cycles, 0);
+  report.misses = t.cache
+    ? report.cases.reduce((n, c) => n + (c.view.cache?.misses ?? 0), 0)
+    : null;
   if (report.status === 'pass')
     report.stars = programStars(spec.stars, report.bytes, report.cycles);
   else {

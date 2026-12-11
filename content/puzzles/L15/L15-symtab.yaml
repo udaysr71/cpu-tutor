@@ -1,5 +1,5 @@
 id: L15-symtab
-content_version: 16
+content_version: 35
 world: 5
 level: L15
 type: trace
@@ -97,6 +97,6 @@ solution:
         why_wrong: 'These count instructions. Addresses count bytes.',
       }
 why_it_works: 'The symbol table is a list of names and addresses. Pass 2 only looks them up.'
-real_world: 'Every assembler and linker keeps a symbol table. A debugger reads it to show names in place of addresses.'
+real_world: 'Every assembler and linker keeps a symbol table. A debugger, a tool that runs a program step by step, reads it to show names in place of addresses.'
 points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
 cards: [L15-twopass, L15-symtab-def, L15-directive-def]

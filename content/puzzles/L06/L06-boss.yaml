@@ -1,5 +1,5 @@
 id: L06-boss
-content_version: 34
+content_version: 35
 world: 2
 level: L06
 type: boss
@@ -9,12 +9,12 @@ brief: >-
   operations, then the flags. Each stage starts from your circuit of the stage before it. Then
   answer five questions. Pass four of the five to finish World 2.
 concepts: [alu, flags, op-code]
-terms: [ALU, op code, flag, zero flag, negative flag, status register]
+terms: [ALU, ALU opcode, flag, zero flag, negative flag, status register]
 requires: [L06-mux8]
 hints:
   - {
       cost: 0,
-      text: 'Compute every result at the same time. Then let the op code pick one with MUX8 chips.',
+      text: 'Compute every result at the same time. Then let the opcode pick one with MUX8 chips.',
     }
   - {
       cost: 5,
@@ -28,7 +28,7 @@ sections:
   - id: logic
     title: Logic unit
     brief: >-
-      The **op code** OP picks the operation: 0 = AND, 1 = OR, 2 = XOR, 3 = NOT A, on all 8 bits.
+      The **ALU opcode** OP picks the operation: 0 = AND, 1 = OR, 2 = XOR, 3 = NOT A, on all 8 bits.
       OP works like the select lines of your 4:1 MUX, but it picks a whole bus. Build the logic unit.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, XOR, MUX, MUX8]
     pins:
@@ -67,7 +67,7 @@ sections:
         - 'XOR: u = NAND(A, t), v = NAND(B, t), XOR = NAND(u, v).'
         - 'Split OP into sop. m01 = MUX8(AND, OR, sop.o0). m23 = MUX8(XOR, NOT A, sop.o0).'
         - 'OUT = MUX8(m01, m23, sop.o1).'
-      why: 'Every result is ready at all times. The op code only chooses which one goes out.'
+      why: 'Every result is ready at all times. The opcode only chooses which one goes out.'
       wrong_answers:
         - {
             circuit: wrong/L06-logic-swapped.json,
@@ -128,7 +128,7 @@ sections:
         - 'Merge OP bit 0 to 8 bits in mo. bx = B XOR mo (4 NANDs of width 8). ADD8 ad gets A, bx and CIN = OP bit 0.'
         - 'SHL sl and SHR sr get A. m67 = MUX8(sl, sr, bit 0). mar = MUX8(ad.S, m67, bit 1).'
         - 'OUT = MUX8(ml, mar, bit 2).'
-      why: 'Op codes 4 and 5 share one adder: bit 0 of the op code is the SUB input. The op code bits are select lines at three levels.'
+      why: 'Opcodes 4 and 5 share one adder: bit 0 of the opcode is the SUB input. The opcode bits are select lines at three levels.'
       wrong_answers:
         - {
             circuit: wrong/L06-ops-no-plus-one.json,
@@ -209,14 +209,39 @@ sections:
 mastery_check:
   - id: q1
     question: 'What is 0xF0 after an arithmetic shift right by one place?'
-    choices: ['0x78', '0xF8', '0xE0', '0x0F']
+    choices:
+      - '0x78'
+      - '0xF8'
+      - '0xE0'
+      - '0x0F'
     answer: 1
     concept: shift
+    variants:
+      - question: 'What is 0x84 after an arithmetic shift right by one place?'
+        choices:
+          - '0x42'
+          - '0xC2'
+          - '0x08'
+          - '0x82'
+        answer: 1
   - id: q2
-    question: 'An ALU subtracts 5 − 5. Which flag is set?'
-    choices: ['N', 'V', 'Z', 'None']
-    answer: 2
+    question: 'Your ALU subtracts 5 − 5. Which flags are set?'
+    choices:
+      - 'Z only'
+      - 'Z and C'
+      - 'N and V'
+      - 'None'
+    answer: 1
     concept: flags
+    was: [2]
+    variants:
+      - question: 'Your ALU subtracts 3 − 5. Which flags are set?'
+        choices:
+          - 'Z and C'
+          - 'N only'
+          - 'N and C'
+          - 'C only'
+        answer: 1
   - id: q3
     question: 'Why does a shift left by one place multiply by 2?'
     choices:
@@ -236,15 +261,24 @@ mastery_check:
     answer: 1
     concept: flags
   - id: q5
-    question: 'In your ALU, what does the op code do?'
+    question: "What is −3 as an 8-bit two's complement pattern?"
     choices:
-      - 'It turns off the parts that are not needed.'
-      - 'It runs the operations one after the other.'
-      - 'It sets the carry-in of every part.'
-      - 'It is the select input of the MUXes that pick one of the results.'
-    answer: 3
-    concept: op-code
-why_it_works: 'An ALU computes every operation at the same time. The op code is a select line that picks one result, and the flags describe it.'
+      - '1000 0011'
+      - '1111 1100'
+      - '1111 1101'
+      - '0000 0011'
+    answer: 2
+    concept: twos-complement
+    was: [3]
+    variants:
+      - question: "What is −6 as an 8-bit two's complement pattern?"
+        choices:
+          - '1111 1010'
+          - '1000 0110'
+          - '1111 1001'
+          - '0000 0110'
+        answer: 0
+why_it_works: 'An ALU computes every operation at the same time. The opcode is a select line that picks one result, and the flags describe it.'
 real_world: 'The 6502 and the Z80, CPUs of 1970s home computers, had 8-bit ALUs with flags like these. A branch instruction reads the flags.'
 points: { pass: 30, section: 15, star: 5 }
 cards: [L06-alu-def, L06-flags-def, L06-cmp-def, L06-drill-flags]

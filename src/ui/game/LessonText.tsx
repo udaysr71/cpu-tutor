@@ -148,12 +148,16 @@ export function LessonArticle({ title, lesson }: { title: string; lesson: Public
         </aside>
       )}
       <Body lesson={lesson} onTerm={setTerm} />
-      <h2>Sources</h2>
-      <ol className="lesson-sources">
-        {lesson.sources.map((s, k) => (
-          <li key={k}>{s}</li>
-        ))}
-      </ol>
+      {lesson.sources.length > 0 && (
+        <>
+          <h2>Sources</h2>
+          <ol className="lesson-sources">
+            {lesson.sources.map((s, k) => (
+              <li key={k}>{s}</li>
+            ))}
+          </ol>
+        </>
+      )}
     </article>
   );
 }

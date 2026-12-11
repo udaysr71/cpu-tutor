@@ -56,6 +56,10 @@ tests/              unit, property, replay (recorded save files) tests
 - Solutions live in separate files and stay scrambled in the bundle until unlocked.
 - Export and import must round-trip exactly: export → import → export gives identical files.
 
+## Teach everything you use
+
+The app teaches everything it uses. Every term, acronym and concept is explained in a lesson before the first puzzle that needs it, in plain words, with a drawn diagram where it helps. Spell out acronyms at first use. Never rely on outside knowledge: a beginner must not have to search the web. Each level opens with its lesson (`content/lessons/LXX.md` and `LXX-lesson.yaml`, with a short self-check); a lesson lists the terms it teaches and writes each as [[term]] or **term**. The content check fails the build if a puzzle names a term that no earlier lesson teaches (`docs/DESIGN.md` section 14, item 17).
+
 ## Backgrounds
 
 Text sits only on a plain colour: no grid, stripes, gradient or image behind it. The page ground is plain on every screen; only the circuit canvas has a grid, and its labels sit on plates. The playthrough test checks every screen (`e2e/plain.ts`; `docs/DESIGN.md` section 14, item 14).

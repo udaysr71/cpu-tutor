@@ -1,0 +1,184 @@
+id: L12-fix
+content_version: 35
+world: 4
+level: L12
+type: debug
+side_quest: true
+title: Fix the CPU that adds twice
+brief:
+  'This CPU runs the program of the L12 boss, but Y ends at 48, not 18: each instruction runs two times.
+  Step the clock and find the step where a register changes when it must not. Then fix it.'
+concepts:
+  - control
+  - fetch-execute
+  - review
+terms: []
+requires:
+  - L12-boss
+start_circuit: wrong/L12-cpu-write-in-fetch.json
+allowed_parts:
+  - NAND
+  - CONST
+  - SPLIT
+  - MERGE
+  - NOT
+  - AND
+  - OR
+  - NOR
+  - MUX
+  - MUX8
+  - INC
+  - REG8
+  - BUS4
+  - DATAPATH
+  - DECODE
+  - CTRL
+pins:
+  inputs:
+    - name: RST
+      width: 1
+    - name: CLK
+      width: 1
+  outputs:
+    - name: PC
+      width: 8
+    - name: IR
+      width: 8
+    - name: T
+      width: 1
+    - name: H
+      width: 1
+    - name: Y
+      width: 8
+tests:
+  mode: clocked
+  clock: CLK
+  vectors:
+    - inputs:
+        RST: 1
+      expected:
+        PC: 0
+        IR: 0
+        T: 0
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 1
+        IR: 198
+        T: 1
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 1
+        IR: 198
+        T: 0
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 2
+        IR: 203
+        T: 1
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 2
+        IR: 203
+        T: 0
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 3
+        IR: 130
+        T: 1
+        H: 0
+        Y: 9
+    - inputs:
+        RST: 0
+      expected:
+        PC: 3
+        IR: 130
+        T: 0
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 4
+        IR: 128
+        T: 1
+        H: 0
+        Y: 18
+    - inputs:
+        RST: 0
+      expected:
+        PC: 4
+        IR: 128
+        T: 0
+        H: 0
+    - inputs:
+        RST: 0
+      expected:
+        PC: 5
+        IR: 224
+        T: 1
+        H: 0
+        Y: 18
+    - inputs:
+        RST: 0
+      expected:
+        PC: 5
+        IR: 224
+        T: 0
+        H: 1
+        Y: 18
+    - inputs:
+        RST: 0
+      expected:
+        PC: 5
+        IR: 224
+        T: 0
+        H: 1
+        Y: 18
+hints:
+  - cost: 0
+    text: Step the clock. In which step type, fetch or execute, does R0 change?
+  - cost: 5
+    text: The register file must only be written in the execute step. Which signal says "execute"?
+  - cost: 10
+    text: dp.WE = dec.WE AND T. Add an AND chip between the decoder and the datapath.
+solution:
+  cost: 30
+  unlock_after:
+    hint: 3
+    failed_runs: 3
+  circuit: solutions/L12-boss--cpu.json
+  steps:
+    - 'Step the clock: R0 also changes in a fetch step, with the old instruction still in IR.'
+    - The register file may only be written when T = 1 (execute).
+    - Put an AND chip between dec.WE and dp.WE, with T as its second input.
+  why:
+    In a fetch step, IR still holds the last instruction. If WE is not gated with T, that instruction
+    runs again.
+  wrong_answers:
+    - circuit: wrong/L12-cpu-write-in-fetch.json
+      why_wrong:
+        'WE is not gated with T, so each fetch runs the old instruction again: ADD R0, R1 adds
+        twice.'
+misconceptions:
+  - match:
+      circuit_equals: wrong/L12-cpu-write-in-fetch.json
+    hint: R0 changed in a fetch step. When may the register file be written?
+    error_type: write-in-fetch
+why_it_works:
+  'To find a bug: pick an input that fails, then follow the signal until the first value that
+  is wrong.'
+real_world: Chip teams spend more time on verification and debugging than on design.
+points:
+  pass: 10
+  no_fail: 5
+  side_quest: 10
+cards: []

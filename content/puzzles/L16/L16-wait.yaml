@@ -29,6 +29,7 @@ program_tests:
         switch_changes: [{ cycle: 40, value: 0x05 }, { cycle: 120, value: 0x85 }],
         expect: { display: 0x05, shown: [0x05] },
       }
+stars: { bytes: [24, 20, 16] }
 hints:
   - {
       cost: 0,

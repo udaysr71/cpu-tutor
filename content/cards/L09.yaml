@@ -16,9 +16,9 @@ cards:
     back: '10. In a Gray code only one bit changes at each step: 00, 01, 11, 10.'
     tags: [fsm]
   - id: L09-onehot-def
-    type: definition
-    front: 'What is one-hot encoding?'
-    back: 'One flip-flop per state. Exactly one flip-flop is 1: the one of the current state.'
+    type: predict
+    front: 'A one-hot FSM with 4 states holds 0010 (bit 3 first). Which state is it in, if bit n means state n?'
+    back: 'State 1: bit 1 is the only 1.'
     tags: [state-encoding]
   - id: L09-reset-why
     type: why
@@ -29,6 +29,11 @@ cards:
     type: definition
     front: 'What is the difference between a Moore machine and a Mealy machine?'
     back: 'Moore: the outputs come from the state only. Mealy: the outputs come from the state and the current inputs.'
+    tags: [fsm]
+  - id: L09-mealy-predict
+    type: predict
+    front: 'A Moore and a Mealy machine both detect "11" on X. X goes 0, 1, 1. In which cycle does each output first show 1?'
+    back: 'Mealy in cycle 3, the cycle of the second 1 (it reads X). Moore in cycle 4, after the second 1 enters the state.'
     tags: [fsm]
   - id: L09-encoding-count
     type: predict

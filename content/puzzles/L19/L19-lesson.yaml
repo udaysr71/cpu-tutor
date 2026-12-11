@@ -1,11 +1,12 @@
 id: L19-lesson
-content_version: 33
+content_version: 35
 world: 6
 level: L19
 type: lesson
 title: 'Lesson: caches and virtual memory'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the overview of this level and answer the questions at
+  the end. A puzzle that needs more explains it on a page of its own, just before you start it.
 concepts:
   - cache
   - memory
@@ -65,33 +66,48 @@ requires: [L18-boss]
 worksheet:
   fields:
     - id: index
-      label: A cache has 4 lines of 4 bytes. What is the index of address 0x24? (bits 3–2, decimal)
+      concept: cache
+      label: A cache has 4 lines of 4 bytes. What is the index of address 0x2C? (bits 3–2, decimal)
       kind: number
-      answer: 1
+      answer: 3
     - id: amat
+      concept: latency
       label: Hit time 4 cycles, miss rate 10%, miss penalty 100 cycles. What is the AMAT in cycles?
       kind: number
       answer: 14
     - id: tlb
-      label: Which small cache keeps recent page table entries?
+      concept: cache
+      label: A loop reads a[0], a[1], a[2] and so on, one byte after the other. Which locality does it use? (spatial or temporal)
       kind: text
-      answer: TLB
+      answer: spatial
+    - id: w-pipe
+      label: 'With no stalls, how many cycles do 8 instructions take in a 5-stage pipeline?'
+      kind: number
+      answer: 12
+      concept: pipeline
+      warmup: true
+    - id: w-mhz
+      label: 'A program needs 3,000 cycles on a 3 MHz clock. How many microseconds does it take?'
+      kind: number
+      answer: 1000
+      concept: performance
+      warmup: true
 hints:
   - cost: 0
-    text: 0x24 = 0010 01 00.
+    text: Write the address in binary and cut it into tag, index and offset.
   - cost: 0
     text: AMAT = hit time + miss rate × miss penalty.
   - cost: 0
-    text: Translation lookaside buffer.
+    text: "See 'Caches' in the lesson. Is the next byte new data close to the last one, or the same data again?"
 solution:
   cost: 0
   unlock_after:
     hint: 3
     failed_runs: 3
   steps:
-    - 'Bits 3–2 of 0010 0100 are 01: index 1.'
+    - 'Bits 3–2 of 0010 1100 are 11: index 3.'
     - 4 + 0.1 × 100 = 14 cycles.
-    - The TLB.
+    - 'Each read uses the byte next to the last one: spatial locality.'
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
     - answers:

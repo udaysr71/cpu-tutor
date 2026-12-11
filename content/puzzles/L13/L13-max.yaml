@@ -1,5 +1,5 @@
 id: L13-max
-content_version: 14
+content_version: 35
 world: 5
 level: L13
 type: program
@@ -63,6 +63,6 @@ solution:
         why_wrong: 'JNC jumps when R0 < R1, so this stores the smaller number.',
       }
 why_it_works: 'One compare and one conditional jump make an "if": the jump skips the code that must not run.'
-real_world: 'A compiler turns "if (a < b)" into a compare and a branch. Unsigned and signed compares read different flags.'
+real_world: 'A compiler (Level 15) turns "if (a < b)" into a compare and a branch. Unsigned and signed compares read different flags.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L13-carry-ge, L13-abs-rel, L13-if-shape]

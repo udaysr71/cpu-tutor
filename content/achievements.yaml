@@ -16,6 +16,15 @@ achievements:
     name: 'Short path'
     text: 'Build XOR with a slowest path of 3 NAND gates or fewer.'
     rule: { kind: pass, puzzle: L01-xor, max_depth: 3 }
+  # Milestones: every player who gets here earns them (game designer review #14)
+  - id: it-runs
+    name: 'It runs!'
+    text: 'Your own CPU runs its first program (the L12 boss).'
+    rule: { kind: pass, puzzle: L12-boss, section: cpu }
+  - id: it-sorts
+    name: 'It sorts!'
+    text: 'Your program sorts eight numbers on the CPU (the L17 boss).'
+    rule: { kind: pass, puzzle: L17-boss, section: sort }
   # Mastery without help
   - id: clean-l01
     name: 'Clean logic'
@@ -33,14 +42,48 @@ achievements:
     name: 'Full marks'
     text: 'Get 3 stars on every puzzle of L01.'
     rule: { kind: level_stars, level: L01 }
-  - id: boss-l02-clean
-    name: 'Boss, no help'
-    text: 'Pass the L02 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L02-boss }
-  - id: boss-l03-clean
-    name: 'Router, no help'
-    text: 'Pass the L03 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L03-boss }
+  # Clean worlds: every boss of a world with no paid hint and no solution (one badge per world)
+  - id: world-1-clean
+    name: 'Clean logic world'
+    text: 'Pass every boss of World 1 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 1 }
+  - id: world-2-clean
+    name: 'Clean arithmetic'
+    text: 'Pass every boss of World 2 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 2 }
+  - id: world-3-clean
+    name: 'Total recall'
+    text: 'Pass every boss of World 3 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 3 }
+  - id: world-4-clean
+    name: 'Clean CPU'
+    text: 'Pass every boss of World 4 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 4 }
+  - id: world-5-clean
+    name: 'Loop master'
+    text: 'Pass every boss of World 5 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 5 }
+  - id: world-6-clean
+    name: 'Neural hardware'
+    text: 'Pass every boss of World 6 with no paid hint and no solution.'
+    rule: { kind: world_clean, world: 6 }
+  # Late skill feats (game designer review #14): fast and small programs, lean late chips
+  - id: small-sort
+    name: 'Small sort'
+    text: 'Get 3 stars on the L17 bubble sort: 35 bytes or fewer.'
+    rule: { kind: pass, puzzle: L17-boss, section: sort, min_stars: 3 }
+  - id: small-neuron
+    name: 'Small neuron'
+    text: 'Get 3 stars on the neuron with the MAC unit: 40 bytes or fewer.'
+    rule: { kind: pass, puzzle: L21-neuron-mac, min_stars: 3 }
+  - id: lean-forward
+    name: 'No wasted forwarding'
+    text: 'Build the forwarding unit from 39 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L18-forward, max_gates: 39 }
+  - id: lean-predictor
+    name: 'Lean predictor'
+    text: 'Build the 2-bit branch predictor from 54 NAND gates or fewer.'
+    rule: { kind: pass, puzzle: L18-predict, max_gates: 54 }
   # Good habits
   - id: fixed-next-run
     name: 'Almost, then yes'
@@ -67,10 +110,6 @@ achievements:
     name: 'Lean zero test'
     text: 'Pass the sign and zero test of the L04 boss with 10 NAND gates or fewer.'
     rule: { kind: pass, puzzle: L04-boss, section: sign, max_gates: 10 }
-  - id: boss-l04-clean
-    name: 'Signed and sealed'
-    text: 'Pass the L04 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L04-boss }
   - id: clean-l05
     name: 'Clean sums'
     text: 'Pass every puzzle of L05 with no paid hint and no solution.'
@@ -79,10 +118,6 @@ achievements:
     name: 'Five-gate half adder'
     text: 'Pass the half adder with 5 NAND gates.'
     rule: { kind: pass, puzzle: L05-half, max_gates: 5 }
-  - id: boss-l05-clean
-    name: 'Flags flying'
-    text: 'Pass the L05 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L05-boss }
   - id: clean-l06
     name: 'Clean shifts'
     text: 'Pass every puzzle of L06 with no paid hint and no solution.'
@@ -91,82 +126,18 @@ achievements:
     name: 'Lean bus MUX'
     text: 'Pass the 8-bit MUX with 25 NAND gates or fewer.'
     rule: { kind: pass, puzzle: L06-mux8, max_gates: 25 }
-  - id: boss-l06-clean
-    name: 'Arithmetic logic, unaided'
-    text: 'Pass the ALU boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L06-boss }
   - id: four-nand-latch
     name: 'Four-gate memory'
     text: 'Build the D latch from 4 NAND gates.'
     rule: { kind: pass, puzzle: L07-dlatch, max_gates: 4 }
-  - id: boss-l07-clean
-    name: 'Clockwork'
-    text: 'Pass the L07 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L07-boss }
   - id: clean-l07
     name: 'Clean memory'
     text: 'Pass every puzzle of L07 with no paid hint and no solution.'
     rule: { kind: level_clean, level: L07 }
-  - id: boss-l08-clean
-    name: 'Next address'
-    text: 'Pass the L08 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L08-boss }
   - id: lean-shift
     name: 'Lean shifter'
     text: 'Build the 4-bit shift register from 36 NAND gates or fewer.'
     rule: { kind: pass, puzzle: L08-sipo, max_gates: 36 }
-  - id: boss-l09-clean
-    name: 'State of mind'
-    text: 'Pass the L09 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L09-boss }
-  - id: boss-l10-clean
-    name: 'Total recall'
-    text: 'Pass the L10 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L10-boss }
-  - id: boss-l11-clean
-    name: 'Human control unit'
-    text: 'Pass the L11 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L11-boss }
-  - id: boss-l12-clean
-    name: 'It runs!'
-    text: 'Pass the L12 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L12-boss }
-  - id: boss-l13-clean
-    name: 'Loop master'
-    text: 'Pass the L13 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L13-boss }
-  - id: boss-l14-clean
-    name: 'Balanced stack'
-    text: 'Pass the L14 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L14-boss }
-  - id: boss-l15-clean
-    name: 'Human assembler'
-    text: 'Pass the L15 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L15-boss }
-  - id: boss-l16-clean
-    name: 'Lights on'
-    text: 'Pass the L16 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L16-boss }
-  - id: boss-l17-clean
-    name: 'It sorts!'
-    text: 'Pass the L17 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L17-boss }
-  - id: boss-l18-clean
-    name: 'No bubbles'
-    text: 'Pass the L18 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L18-boss }
-  - id: boss-l19-clean
-    name: 'All hits'
-    text: 'Pass the L19 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L19-boss }
-  - id: boss-l20-clean
-    name: 'Every slot filled'
-    text: 'Pass the L20 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L20-boss }
-  - id: boss-l21-clean
-    name: 'Neural hardware'
-    text: 'Pass the L21 boss with no paid hint and no solution in any section.'
-    rule: { kind: boss_clean, puzzle: L21-boss }
   - id: copy-not-invert
     name: 'Copy, not invert'
     secret: true
@@ -202,11 +173,3 @@ achievements:
     secret: true
     text: 'Your arithmetic shift put a 0 into the sign bit. Half of −4 became 126.'
     rule: { kind: mistake, error_type: asr-zero-fill }
-  - id: streak-7
-    name: 'A week of reviews'
-    text: 'Review cards 7 days in a row (streak freezes count).'
-    rule: { kind: review_streak, days: 7 }
-  - id: streak-30
-    name: 'A month of reviews'
-    text: 'Review cards 30 days in a row (streak freezes count).'
-    rule: { kind: review_streak, days: 30 }

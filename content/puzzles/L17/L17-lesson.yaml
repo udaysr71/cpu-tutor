@@ -1,12 +1,14 @@
 id: L17-lesson
-content_version: 31
+content_version: 35
 world: 5
 level: L17
 type: lesson
 title: 'Lesson: a complete computer, measured'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
+  - verification
   - performance
   - isa
   - loops
@@ -27,12 +29,14 @@ requires: [L16-boss]
 worksheet:
   fields:
     - id: time
+      concept: performance
       label:
         A program runs 1000 instructions at CPI 2 on a 1 MHz clock. How many microseconds does it
         take?
       kind: number
       answer: 2000
     - id: cpi
+      concept: performance
       label: What does CPI stand for? (clock cycles per …)
       kind: text
       answer: instruction
@@ -40,14 +44,27 @@ worksheet:
         - clock cycles per instruction
         - cycles per instruction
     - id: corner
+      concept: verification
       label: Is 255 + 1 a corner case for an 8-bit adder? (yes or no)
       kind: text
       answer: yes
+    - id: w-reti
+      label: 'Which instruction ends an interrupt service routine (ISR)?'
+      kind: text
+      answer: 'RETI'
+      concept: interrupt
+      warmup: true
+    - id: w-jnz
+      label: 'On your CPU, how many bytes does JNZ loop take?'
+      kind: number
+      answer: 2
+      concept: assembly
+      warmup: true
 hints:
   - cost: 0
     text: Time = instructions × CPI × clock period.
   - cost: 0
-    text: C, P and I.
+    text: "See 'How fast is it?' in the lesson. CPI counts clock cycles per what?"
   - cost: 0
     text: It is at the edge of the range.
 solution:

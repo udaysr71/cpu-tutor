@@ -56,6 +56,6 @@ solution:
   wrong_answers:
     - { circuit: wrong/L06-mux8-swapped.json, why_wrong: 'A and B are swapped. S = 0 gives B.' }
 why_it_works: 'A bus MUX is 8 bit MUXes side by side with one shared select line.'
-real_world: 'The ALU picks one result from all its operations with a bus MUX. The op code is the select.'
+real_world: 'The ALU picks one result from all its operations with a bus MUX. The opcode is the select.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L06-mux8-why]

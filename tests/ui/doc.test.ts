@@ -11,6 +11,7 @@ import {
   nextLabel,
   quickWire,
   removeElements,
+  repeatForBits,
   sandboxSpec,
   toNetlist,
   type Doc,
@@ -165,5 +166,40 @@ describe('live helpers', () => {
     expect(circuitChanged(d, moved)).toBe(false);
     expect(circuitChanged(d, removeElements(d, [], ['w1']))).toBe(true);
     expect(circuitChanged(null, d)).toBe(true);
+  });
+});
+
+describe('repeat for all bits', () => {
+  it('copies a bit-0 part for bits 1 to 3: bus bits move, shared inputs stay', () => {
+    let d = EMPTY_DOC;
+    d = addPart(d, 'IN', { x: 0, y: 0 }, { width: 4 }).doc; // in1 = A (4 bits)
+    d = addPart(d, 'IN', { x: 0, y: 200 }).doc; // in2 = B (1 bit, shared)
+    d = addPart(d, 'SPLIT', { x: 100, y: 0 }, { width: 4 }).doc; // s1
+    d = addPart(d, 'NAND', { x: 200, y: 0 }).doc; // n1
+    d = addPart(d, 'MERGE', { x: 300, y: 0 }, { width: 4 }).doc; // m1
+    d = addPart(d, 'OUT', { x: 400, y: 0 }, { width: 4 }).doc; // out1
+    const w = (source: string, sh: string, target: string, th: string) =>
+      (d = connect(d, { source, sourceHandle: sh, target, targetHandle: th }));
+    w('in1', 'out', 's1', 'in');
+    w('s1', 'o0', 'n1', 'a');
+    w('in2', 'out', 'n1', 'b');
+    w('n1', 'out', 'm1', 'i0');
+    w('m1', 'out', 'out1', 'in');
+    expect(repeatForBits(d, 'in2')).toHaveProperty('problem');
+    const r = repeatForBits(d, 'n1');
+    if ('problem' in r) throw new Error(r.problem);
+    expect(r.ids).toEqual(['n2', 'n3', 'n4']);
+    const from = (t: string, h: string) => {
+      const e = r.doc.edges.find((x) => x.target === t && x.targetHandle === h)!;
+      return `${e.source}.${e.sourceHandle}`;
+    };
+    expect(from('n3', 'a')).toBe('s1.o2');
+    expect(from('n3', 'b')).toBe('in2.out');
+    expect(from('m1', 'i3')).toBe('n4.out');
+    // The repeated circuit is a valid netlist.
+    const c = compile(toNetlist(r.doc, 'x'));
+    expect(c.ok).toBe(true);
+    // Nothing more to repeat once the last bit is used.
+    expect(repeatForBits(r.doc, 'n4')).toHaveProperty('problem');
   });
 });

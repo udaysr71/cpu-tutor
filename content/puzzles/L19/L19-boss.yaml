@@ -1,5 +1,5 @@
 id: L19-boss
-content_version: 34
+content_version: 35
 world: 6
 level: L19
 type: boss
@@ -66,7 +66,7 @@ sections:
         }
       - {
           cost: 10,
-          text: 'Direct-mapped: only access 15 (05 after 04 and 01) hits. 2-way: accesses 4, 5, 8, 14 and 15 hit.',
+          text: 'A shorter trace that is not asked: 00 40 00 40. Direct-mapped: 00 and 40 throw each other out, 0 hits. 2-way: both fit in set 0, so the last two hit. Walk the real trace the same way.',
         }
     misconceptions:
       - match: { field_equals: { field: why, value: 'capacity' } }
@@ -130,7 +130,7 @@ sections:
   - id: loops
     title: Rows or columns
     brief: >-
-      A 4 × 4 byte array starts at 0x80, stored row by row. A tiny direct-mapped cache has 2 lines of
+      A 4 × 4 byte array starts at 0x80: 16 bytes, seen as a table of 4 rows of 4. It is stored row by row: row 0 is 80 to 83, row 1 is 84 to 87, and so on. A tiny direct-mapped cache has 2 lines of
       4 bytes. One loop reads the array row by row, the other column by column. Count the misses of each loop.
     worksheet:
       figure: |-
@@ -185,12 +185,13 @@ mastery_check:
   - id: q1
     question: 'Why is a cache fast?'
     choices:
-      - 'It is small SRAM close to the CPU, and programs reuse nearby data.'
       - 'It is DRAM with a faster clock.'
       - 'It compresses the data.'
       - 'It is on the disk.'
-    answer: 0
+      - 'It is small SRAM close to the CPU, and programs reuse nearby data.'
+    answer: 3
     concept: cache
+    was: [0]
   - id: q2
     question: 'What does a write-back cache do on a store?'
     choices:
@@ -202,28 +203,44 @@ mastery_check:
     concept: cache
   - id: q3
     question: 'Which level is usually shared by all cores?'
-    choices: ['The L3 cache', 'The L1 cache', 'The registers', 'The TLB']
-    answer: 0
+    choices:
+      - 'The L1 cache'
+      - 'The registers'
+      - 'The L3 cache'
+      - 'The TLB'
+    answer: 2
     concept: cache
+    was: [0]
   - id: q4
     question: 'Two cores have the same line in their caches. Core 1 writes it. What does MESI do?'
     choices:
-      - "Core 2's copy becomes Invalid, and core 1's copy becomes Modified."
       - 'Nothing: each core keeps its own value.'
       - 'Both copies become Exclusive.'
       - 'RAM is written at once.'
-    answer: 0
+      - "Core 2's copy becomes Invalid, and core 1's copy becomes Modified."
+    answer: 3
     concept: cache
+    was: [0]
   - id: q5
-    question: 'Why does DRAM need refresh?'
+    question: 'A 5-stage pipeline runs 20 instructions with no stalls. How many cycles does it take?'
     choices:
-      - 'Each bit is a charge in a tiny capacitor that leaks away.'
-      - 'The clock stops.'
-      - 'To make it faster.'
-      - 'SRAM needs refresh, not DRAM.'
-    answer: 0
-    concept: memory
+      - '20'
+      - '25'
+      - '100'
+      - '24'
+    answer: 3
+    concept: pipeline
+    was: [0]
+    variants:
+      - question: 'A 5-stage pipeline runs 50 instructions with no stalls. How many cycles does it take?'
+        choices:
+          - '54'
+          - '250'
+          - '55'
+          - '50'
+        answer: 0
 why_it_works: 'The hierarchy works because programs are not random: they reuse data (temporal locality) and use data next to it (spatial locality).'
-real_world: 'A modern chip spends more area on caches than on the cores; a miss to RAM costs about 300 cycles of a 4 GHz core.'
+real_world: 'On many chips, the caches take as much area as the cores themselves; a miss to RAM costs about 300 cycles of a 4 GHz core.'
 points: { pass: 30, section: 15, star: 5 }
-cards: [L19-amat-def, L19-ways-def, L19-writeback, L19-levels, L19-mesi, L19-rows]
+cards:
+  [L19-amat-def, L19-ways-def, L19-writeback, L19-levels, L19-mesi, L19-rows, L19-dirty-predict]

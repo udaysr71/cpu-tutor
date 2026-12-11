@@ -4,7 +4,8 @@
 
 # Cards of puzzles with these concepts are scheduled for a higher retention (DLCI: the hardest
 # concepts of digital logic).
-hard_concepts: [mux, demux, decoder, twos-complement]
+hard_concepts:
+  [mux, demux, decoder, twos-complement, flip-flop, clock, edge, fsm, pipeline, cache, stack]
 
 # The daily puzzle opens when these puzzles pass.
 daily:

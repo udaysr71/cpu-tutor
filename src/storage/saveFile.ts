@@ -89,7 +89,13 @@ function checkEvent(e: unknown, index: number): GameEvent {
       );
       break;
     case 'daily_attempt':
-      need(netlistOk, 'has no valid netlist');
+      need(
+        netlistOk ||
+          (typeof e.kind === 'string' &&
+            Array.isArray(e.answers) &&
+            e.answers.every((a) => int(a) && (a as number) >= 0)),
+        'has no valid netlist or quiz answers',
+      );
       need(
         typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date),
         'needs a date as YYYY-MM-DD',
@@ -110,9 +116,15 @@ function checkEvent(e: unknown, index: number): GameEvent {
         Array.isArray(e.answers) && (e.answers as unknown[]).every(int),
         'needs a list of answer indexes',
       );
+      need(
+        e.variants === undefined ||
+          (Array.isArray(e.variants) && (e.variants as unknown[]).every(int)),
+        'needs variants as a list of integers',
+      );
       break;
     case 'card_reviewed':
       need(typeof e.card === 'string', 'has no card id');
+      need(e.points_rule === undefined || e.points_rule === 2, 'has an unknown points rule');
       need([1, 2, 3, 4].includes(e.rating as number), 'needs a rating from 1 to 4');
       need(
         e.confidence === undefined || [1, 2, 3, 4, 5].includes(e.confidence as number),
@@ -125,6 +137,7 @@ function checkEvent(e: unknown, index: number): GameEvent {
       break;
     case 'hint_opened':
       need(int(e.hint) && (e.hint as number) >= 0, 'needs a hint index');
+      need(e.cost === undefined || (int(e.cost) && (e.cost as number) >= 0), 'needs a whole cost');
       break;
     case 'points': {
       const hex = (v: unknown) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);

@@ -80,6 +80,14 @@
     {
       "name": "T",
       "width": 2
+    },
+    {
+      "name": "ASEL",
+      "width": 2
+    },
+    {
+      "name": "APUSH",
+      "width": 1
     }
   ],
   "parts": [
@@ -2297,6 +2305,14 @@
     {
       "from": "fv.Q",
       "to": "V"
+    },
+    {
+      "from": "mg4.out",
+      "to": "ASEL"
+    },
+    {
+      "from": "g115.OUT",
+      "to": "APUSH"
     }
   ],
   "chips": {

@@ -17,6 +17,7 @@ export const SHORTCUTS: [string, string][] = [
   ['Shift+click', 'Select several parts'],
   ['W', 'Wire the 2 selected parts'],
   ['Shift+W', 'Wire all free pins of the 2 selected parts, in order'],
+  ['Shift+R', 'Repeat the selected part for all bits of its split and merge'],
   ['Ctrl+C / Ctrl+V', 'Copy / paste the selected parts'],
   ['Ctrl+D', 'Duplicate the selected parts'],
   ['Del / Backspace', 'Delete selection'],
@@ -25,10 +26,52 @@ export const SHORTCUTS: [string, string][] = [
   ['B / R', 'Step back / power up again (circuits with state)'],
   ['K', 'Tick the clock CLK: one rising and one falling edge'],
   ['F', 'Fit the circuit in view'],
-  ['Tab / Shift+Tab', 'Select the next part / add it to the selection (canvas focused)'],
+  ['] / [', 'Select the next / previous part (Shift+]: add it to the selection)'],
+  ['Esc', 'Clear the selection'],
+  ['Space / Enter', 'Toggle the selected input, or type its value (canvas focused)'],
+  ['F2', 'Rename the selected input or output'],
   ['Arrow keys', 'Move the selected parts (Shift: 5 steps)'],
-  ['Drag a pin', 'Draw a wire'],
+  [
+    'Alt+Shift+E',
+    'Edit the circuit as text: also the way to delete one wire or wire a chosen pin by keyboard',
+  ],
+  ['Tab', 'Leave the canvas'],
+  ['Drag a pin', 'Draw a wire (or tap a pin, then tap another pin)'],
 ];
+
+/**
+ * One always-present live region (WCAG 4.1.3): the test result is written into it, so a screen
+ * reader announces it where focus is. Editor messages have their own always-present region.
+ */
+function Announcer() {
+  const report = useWorkbench((s) => s.report);
+  const error = useWorkbench((s) => s.reportError);
+  // A run number makes each run's text new, so a second run with the same result is announced
+  // too (accessibility review N6).
+  // Counted while rendering, from the previous result (React: "storing information from
+  // previous renders"), not in an effect.
+  const [seen, setSeen] = useState({ report, error, run: 0 });
+  if (seen.report !== report || seen.error !== error)
+    setSeen({ report, error, run: seen.run + (report || error ? 1 : 0) });
+  const run = seen.run;
+  const parts: string[] = [];
+  if (report || error) parts.push(`Run ${run}:`);
+  if (error) parts.push(error);
+  else if (report?.status === 'invalid') parts.push('Cannot test the circuit.');
+  else if (report?.tests) {
+    const t = report.tests;
+    parts.push(
+      report.status === 'pass'
+        ? `Result: every test passes, ${t.total} of ${t.total}.`
+        : `Result: ${t.total - t.failed} of ${t.total} rows pass, ${t.failed} fail.`,
+    );
+  }
+  return (
+    <p className="sr-only" role="status" aria-live="polite">
+      {parts.join(' ')}
+    </p>
+  );
+}
 
 /**
  * Show the frame meter only in the dev build or with ?fps in the address. Testers read a low
@@ -362,6 +405,7 @@ export function StatusPanel({
   // then details. Related things sit together, so the main loop needs little pointer travel.
   return (
     <aside className="status">
+      <Announcer />
       <div className="row">
         <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
           Undo
@@ -374,7 +418,6 @@ export function StatusPanel({
       {panel}
       <GoalTable />
       <TimePanel />
-      <NumberFormatSwitch />
       <section className="test-block" aria-label="Test">
         {!puzzle && (
           <label className="expected">
@@ -397,13 +440,6 @@ export function StatusPanel({
       </section>
       <TextMode />
       {help}
-      <h2>Circuit</h2>
-      <dl className="metrics">
-        <dt>Gates</dt>
-        <dd>{live?.gateCount ?? '–'} NAND</dd>
-        <dt>Depth</dt>
-        <dd>{live?.depth ?? '–'} NAND</dd>
-      </dl>
       {outputs.length > 0 && live?.ok && (
         <dl className="metrics">
           {outputs.map((o) => (
@@ -422,20 +458,33 @@ export function StatusPanel({
         </ul>
       )}
       <LintList />
-      {message && <p className="message">{message}</p>}
-      <ShareBox />
-      <details className="keys-box">
-        <summary>Keys</summary>
-        <dl className="keys">
-          {SHORTCUTS.map(([k, v]) => (
-            <div key={k} className="key-row">
-              <dt>
-                <kbd>{k}</kbd>
-              </dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
+      <p className="message" role="status">
+        {message}
+      </p>
+      {/* Tools for later: one disclosure keeps the panel short (accessibility review #15). */}
+      <details className="more-box">
+        <summary>More: circuit size, number format, circuit code, keys</summary>
+        <dl className="metrics">
+          <dt>Gates</dt>
+          <dd>{live?.gateCount ?? '–'} NAND</dd>
+          <dt>Depth</dt>
+          <dd>{live?.depth ?? '–'} NAND</dd>
         </dl>
+        <NumberFormatSwitch />
+        <ShareBox />
+        <details className="keys-box">
+          <summary>Keys</summary>
+          <dl className="keys">
+            {SHORTCUTS.map(([k, v]) => (
+              <div key={k} className="key-row">
+                <dt>
+                  <kbd>{k}</kbd>
+                </dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </details>
     </aside>
   );

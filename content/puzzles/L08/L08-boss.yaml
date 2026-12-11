@@ -1,5 +1,5 @@
 id: L08-boss
-content_version: 9
+content_version: 35
 world: 3
 level: L08
 type: boss
@@ -37,7 +37,10 @@ sections:
         - { inputs: { INC: 1, RST: 0 }, expected: { PC: 1 } }
     hints:
       - { cost: 0, text: 'The next PC is 0 or PC + 1. The register holds when it does not load.' }
-      - { cost: 5, text: 'r.D = MUX8(PC + 1, 0, RST). r.LOAD = INC OR RST.' }
+      - {
+          cost: 5,
+          text: 'Work out one case: when RST = 1, D must be 0 and the register must load. What must D and LOAD be when RST = 0 and INC = 1?',
+        }
       - {
           cost: 10,
           text: 'i = INC(r.Q). m = MUX8(i.OUT, constant 0, RST). Connect m to r.D and OR(INC, RST) to r.LOAD.',
@@ -123,30 +126,67 @@ mastery_check:
     answer: 0
     concept: counter
   - id: q2
-    question: 'Two tri-state buffers drive the same bus wire, one with 0 and one with 1. What is this?'
-    choices: ['High impedance', 'Bus contention', 'A parallel load', 'A clock edge']
+    question: 'A REG8 holds 0x12. LOAD = 0 and D = 0x34. One rising clock edge comes. What is Q now?'
+    choices:
+      - '0x34'
+      - '0x12'
+      - '0x00'
+      - '0x46'
     answer: 1
-    concept: bus
+    concept: register
+    variants:
+      - question: 'A REG8 holds 0x12. LOAD = 1 and D = 0x34. One rising clock edge comes. What is Q now?'
+        choices:
+          - '0x34'
+          - '0x12'
+          - '0x00'
+          - '0x46'
+        answer: 0
   - id: q3
     question: 'A SIPO shift register gets 8 bits, one per clock cycle. How many cycles until the byte is ready?'
-    choices: ['1', '4', '8', '16']
+    choices:
+      - '1'
+      - '4'
+      - '8'
+      - '16'
     answer: 2
     concept: shift-register
   - id: q4
-    question: 'What does the program counter hold?'
+    question: '8 bits: 0x81 shifts left by one place, and a 0 comes in. What is the result?'
     choices:
-      - 'The result of the last ALU operation.'
-      - 'The number of instructions that ran.'
-      - 'The address of the next instruction.'
-      - 'The clock frequency.'
-    answer: 2
-    concept: program-counter
+      - '0x02'
+      - '0x03'
+      - '0xC0'
+      - '0x01'
+    answer: 0
+    concept: shift
+    was: [2]
+    variants:
+      - question: '8 bits: 0x41 shifts right by one place (a logical shift). What is the result?'
+        choices:
+          - '0xA0'
+          - '0x82'
+          - '0x20'
+          - '0x21'
+        answer: 2
   - id: q5
-    question: 'A tri-state buffer has its enable at 0. What is its output?'
-    choices: ['0', '1', 'High impedance (Z): it does not drive the wire', 'The last value']
+    question: 'A 4-bit SIPO holds 0000. It takes the bits 1, 1, 0, 1, one per clock edge. How many 1s does it hold now?'
+    choices:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
     answer: 2
-    concept: bus
+    concept: shift-register
+    variants:
+      - question: 'A 4-bit SIPO holds 0000. It takes the bits 0, 1, 0, 0, one per clock edge. How many 1s does it hold now?'
+        choices:
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+        answer: 1
 why_it_works: 'A register with next-value logic in front of it can count, hold, reset or jump. The priority is the order of the MUXes.'
-real_world: 'Every CPU has a PC like this. A jump or a call loads it; every other instruction increments it.'
+real_world: 'Every CPU has a PC like this. A jump loads it; every other instruction increments it.'
 points: { pass: 30, section: 15, star: 5 }
 cards: [L08-pc-def, L08-priority-why]

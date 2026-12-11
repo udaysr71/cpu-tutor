@@ -1,11 +1,12 @@
 id: L21-lesson
-content_version: 33
+content_version: 35
 world: 6
 level: L21
 type: lesson
 title: 'Lesson: hardware for AI'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the overview of this level and answer the questions at
+  the end. A puzzle that needs more explains it on a page of its own, just before you start it.
 concepts:
   - ai
   - parallelism
@@ -64,22 +65,37 @@ requires: [L20-boss]
 worksheet:
   fields:
     - id: dot
+      concept: ai
       label: What is the dot product of 2, 3 and 4, 5?
       kind: number
       answer: 23
     - id: relu
+      concept: ai
       label: What does ReLU give for −7?
       kind: number
       answer: 0
     - id: size
+      concept: memory
       label: A model has 1 billion parameters in INT8 (1 byte each). How many GB is it?
       kind: number
       answer: 1
+    - id: w-lp
+      label: 'A chip has 6 cores with 2 threads each. How many logical processors does it have?'
+      kind: number
+      answer: 12
+      concept: parallelism
+      warmup: true
+    - id: w-idx
+      label: 'A cache has 8 lines of 4 bytes, so the index is bits 4–2. What is the index of 0x1C? (decimal)'
+      kind: number
+      answer: 7
+      concept: cache
+      warmup: true
 hints:
   - cost: 0
     text: Multiply pairs, then add.
   - cost: 0
-    text: ReLU turns negative values into 0.
+    text: "See 'A neural network is mostly multiplying' in the lesson. What does ReLU do with a value below 0?"
   - cost: 0
     text: Size = parameters × bytes per parameter.
 solution:

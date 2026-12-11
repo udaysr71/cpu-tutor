@@ -29,6 +29,7 @@ import {
   newSchedule,
   REVIEW_DAILY_CAP,
   REVIEW_POINTS,
+  SELF_RATED_DAILY_CAP,
   reviewDay,
   reviewed,
   type CardSchedule,
@@ -196,6 +197,7 @@ export function deriveProgress(
   let started = false;
   const cards: Record<string, CardSchedule> = {};
   const reviewsPaid: Record<string, number> = {};
+  const selfPaid: Record<string, number> = {};
   const reviews: ReviewRecord[] = [];
   /** A card of a puzzle with a hard concept is scheduled for a higher retention. */
   const hard = (puzzle: string) =>
@@ -261,11 +263,14 @@ export function deriveProgress(
         const p = get(unitKey(e.puzzle, e.section));
         const help = helpOf(rules, e.puzzle, e.section);
         const hint = help?.hints[e.hint];
-        const cost = hint?.cost ?? 0;
+        // A price change keeps old events valid: an event states its price, or paid the old one.
+        const cost = e.cost ?? hint?.was_cost ?? hint?.cost ?? 0;
+        const priceOk =
+          hint !== undefined && (cost === hint.cost || (hint.was_cost ?? hint.cost) === cost);
         const ok =
           e.hint === p.hintsOpened &&
           (rules === null ||
-            (hint !== undefined && cost <= expectedBalance && !hintNeedsRun(p, e.hint, cost)));
+            (priceOk && cost <= expectedBalance && !hintNeedsRun(p, e.hint, cost)));
         if (!ok) {
           rejected.push(e.seq);
           break;
@@ -317,7 +322,7 @@ export function deriveProgress(
           break;
         }
         const p = get(e.puzzle);
-        const r = gradeMastery(boss, rules!.solution_salt, e.answers);
+        const r = gradeMastery(boss, rules!.solution_salt, e.answers, e.variants);
         p.masteryRuns++;
         p.masteryBest = Math.max(p.masteryBest, r.correct);
         if (r.passed && !p.passed) {
@@ -335,12 +340,18 @@ export function deriveProgress(
           break;
         }
         const day = reviewDay(e.at);
-        if (isDue(s, e.at) && (reviewsPaid[day] ?? 0) < REVIEW_DAILY_CAP) {
-          reviewsPaid[day] = (reviewsPaid[day] ?? 0) + 1;
-          earn(e.seq, REVIEW_POINTS, 'review');
-        }
         const card = rules?.cards?.find((c) => c.id === e.card);
         const rating = effectiveRating(card, s.reviews, e.rating, e.answer);
+        // Rule 2: a checked drill pays only when right; self-ratings pay up to a lower cap.
+        const checked = card?.drill !== undefined && e.answer !== undefined;
+        const evidence =
+          e.points_rule !== 2 ||
+          (checked ? rating >= 3 : (selfPaid[day] ?? 0) < SELF_RATED_DAILY_CAP);
+        if (isDue(s, e.at) && evidence && (reviewsPaid[day] ?? 0) < REVIEW_DAILY_CAP) {
+          reviewsPaid[day] = (reviewsPaid[day] ?? 0) + 1;
+          if (e.points_rule === 2 && !checked) selfPaid[day] = (selfPaid[day] ?? 0) + 1;
+          earn(e.seq, REVIEW_POINTS, 'review');
+        }
         reviews.push({ seq: e.seq, card: e.card, rating });
         cards[e.card] = reviewed(s, rating, e.at, e.confidence);
         break;
@@ -606,13 +617,12 @@ export function solutionLock(
   if (!sol) return 'This puzzle has no worked solution.';
   const p = puzzleProgress(progress, puzzle.id, section);
   if (p.solutionOpened) return null;
-  const parts: string[] = [];
-  if (p.hintsOpened < sol.unlock_after.hint) parts.push(`open hint ${sol.unlock_after.hint}`);
-  if (p.failedRuns < sol.unlock_after.failed_runs)
-    parts.push(
-      `run the tests and fail ${sol.unlock_after.failed_runs} times (${p.failedRuns} of ${sol.unlock_after.failed_runs})`,
-    );
-  if (parts.length > 0) return `To unlock: ${parts.join(', and ')}.`;
+  // Name only the next step, not the whole rule (accessibility review, cognitive load).
+  if (p.hintsOpened < sol.unlock_after.hint)
+    return `Open hint ${sol.unlock_after.hint} first to unlock the solution.`;
+  const left = sol.unlock_after.failed_runs - p.failedRuns;
+  if (left > 0)
+    return `Fail ${left} more test ${left === 1 ? 'run' : 'runs'} to unlock the solution.`;
   if (progress.balance < sol.cost)
     return `It costs ${sol.cost} points. You have ${progress.balance}.`;
   return null;

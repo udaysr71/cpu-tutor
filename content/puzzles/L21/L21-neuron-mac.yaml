@@ -1,0 +1,79 @@
+id: L21-neuron-mac
+content_version: 35
+world: 6
+level: L21
+type: program
+title: The neuron again, with a MAC unit
+brief: >-
+  Your loop neuron needs about 1,400 cycles for the 5 tests, because it multiplies by adding. Real AI
+  chips add a MAC unit like the one you built in the MAC puzzle, so each product takes one step. Your
+  CPU now has one on ports: a write to F7 clears ACC, a write to F4 sets A, a write to F5 sets B and adds A × B to ACC,
+  and a read of F6 gives ACC. Store the same ReLU(x0 × w0 + … + x3 × w3) at 90 with the MAC. Count the
+  cycles you save. This ACC is 8 bits, so a large sum wraps; real INT8 hardware adds into a 32-bit ACC.
+concepts: [ai, loops]
+terms: []
+requires: [L21-neuron]
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 3000
+  mac: true
+  cases:
+    - {
+        name: 'All weights 1',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 1, 1, 1, 1] }],
+        expect: { mem: [{ at: 0x90, bytes: [10] }] },
+      }
+    - {
+        name: 'Mixed weights',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 2, 255, 0, 3] }],
+        expect: { mem: [{ at: 0x90, bytes: [12] }] },
+      }
+    - {
+        name: 'Negative sum',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 255, 255, 255, 255] }],
+        expect: { mem: [{ at: 0x90, bytes: [0] }] },
+      }
+    - {
+        name: 'Large inputs',
+        data: [{ at: 0x80, bytes: [15, 1, 0, 2, 3, 251, 9, 20] }],
+        expect: { mem: [{ at: 0x90, bytes: [80] }] },
+      }
+    - {
+        name: 'Small negative',
+        data: [{ at: 0x80, bytes: [2, 3, 0, 0, 246, 5, 0, 0] }],
+        expect: { mem: [{ at: 0x90, bytes: [0] }] },
+      }
+stars: { bytes: [60, 48, 40] }
+hints:
+  - { cost: 0, text: 'Which port do you write first so that ACC starts at 0?' }
+  - {
+      cost: 5,
+      text: 'For each input: LD x and ST it to F4, then LD w and ST it to F5. ACC now holds the sum so far.',
+    }
+  - {
+      cost: 10,
+      text: 'After the 4 inputs, LD from F6 into R0. ReLU is the same as before: OR R0 with 0, and JN to R0 = 0.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L21-neuron-mac-norelu.asm }
+    hint: 'ACC holds F6 for a sum of −10. What must ReLU do with it?'
+    error_type: relu-missing
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L21-neuron-mac.asm
+  steps:
+    - 'Write any value to F7 to clear ACC. R2 points at x.'
+    - 'Loop 4 times: x goes to F4 and w (4 bytes later) goes to F5. Each write to F5 adds one product.'
+    - 'Read F6 into R0, apply ReLU, and store at 90.'
+  why: 'The MAC does a whole multiply and add in hardware, so the loop runs 4 times instead of once for every unit of x.'
+  wrong_answers:
+    - {
+        program: programs/L21-neuron-mac-norelu.asm,
+        why_wrong: 'With no ReLU, a negative sum is stored as a large unsigned byte.',
+      }
+why_it_works: 'About 640 cycles instead of about 1,400: extra hardware for the most common job pays for itself.'
+real_world: 'The tensor cores of a GPU and the NPU of a phone are large arrays of MAC units.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L21-mac-unit-predict]

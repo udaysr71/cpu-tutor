@@ -1,12 +1,13 @@
 id: L04-swap
-content_version: 4
+content_version: 35
 world: 2
 level: L04
 type: build
 title: Swap the nibbles
 brief: >-
-  **Endianness** is the order of the parts of a number in memory. Practise the idea on one byte:
-  put the low nibble of A in the high nibble of OUT, and the high nibble in the low nibble.
+  Put the low nibble of A in the high nibble of OUT, and the high nibble in the low nibble. This is
+  a wiring task, not **endianness**: endianness is the order of whole bytes in memory, not of the
+  bits or nibbles inside one byte.
 concepts: [bit-order, endianness]
 terms: [endianness]
 requires: [L04-ones]
@@ -22,7 +23,7 @@ hints:
   - { cost: 5, text: 'Each nibble keeps its own bit order. Bit 0 of A goes to bit 4 of OUT.' }
   - {
       cost: 10,
-      text: 'Connect splitter output oi to merger input i(i + 4) for i = 0 to 3, and oi to i(i − 4) for i = 4 to 7.',
+      text: 'Connect splitter output number i to merger input number i + 4 for i = 0 to 3, and output i to input i − 4 for i = 4 to 7.',
     }
 misconceptions:
   - match:
@@ -48,4 +49,4 @@ solution:
 why_it_works: 'Wires cost no gates. A swap only changes which wire goes where.'
 real_world: 'x86 CPUs store the low byte of a word first (little-endian). Network data puts the high byte first (big-endian).'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L04-endian-def]
+cards: [L04-endian-def, L04-endian-predict]

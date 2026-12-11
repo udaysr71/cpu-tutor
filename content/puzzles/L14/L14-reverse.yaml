@@ -1,5 +1,5 @@
 id: L14-reverse
-content_version: 15
+content_version: 35
 world: 5
 level: L14
 type: program
@@ -12,6 +12,7 @@ terms: [stack overflow]
 requires: [L14-copy]
 program_tests:
   format: hex
+  asm_after: L13-boss
   cpu: references/cpu.json
   max_cycles: 2000
   cases:
@@ -30,6 +31,7 @@ program_tests:
         data: [{ at: 0x80, bytes: [5, 10, 20, 30, 40, 50] }],
         expect: { SP: 0xF0, mem: [{ at: 0x81, bytes: [50, 40, 30, 20, 10] }] },
       }
+stars: { bytes: [38, 30, 25] }
 hints:
   - { cost: 0, text: 'Which byte comes out first after you PUSH 1, 2, 3 and 4?' }
   - {
@@ -58,6 +60,6 @@ solution:
         why_wrong: 'It pushes N once more than it pops, so SP ends at EF and one byte is left on the stack.',
       }
 why_it_works: 'Equal numbers of PUSH and POP leave SP where it started. Code that breaks this rule loses memory on each call.'
-real_world: 'A stack that keeps growing finally runs into other memory: a stack overflow, the bug that the website is named after.'
+real_world: 'A stack that keeps growing finally runs into other memory: a stack overflow, the bug that the question-and-answer website Stack Overflow is named after.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L14-lifo, L14-balance, L14-overflow-def]

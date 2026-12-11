@@ -41,6 +41,7 @@ program_tests:
         data: [{ at: 0x80, bytes: [3, 200, 100, 50] }],
         expect: { mem: [{ at: 0x90, bytes: [200] }] },
       }
+stars: { bytes: [35, 28, 23] }
 hints:
   - {
       cost: 0,

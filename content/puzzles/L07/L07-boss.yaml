@@ -1,5 +1,5 @@
 id: L07-boss
-content_version: 8
+content_version: 35
 world: 3
 level: L07
 type: boss
@@ -94,7 +94,7 @@ sections:
         - 'Add an XOR chip x: x.A from f1.Q, x.B from f0.Q.'
         - 'Add a NOT nr on RST and an AND a: a.A from nr.OUT, a.B from x.OUT. Connect a.OUT to f1.D.'
         - 'Connect CLK to f1.CLK and f1.Q to Q1.'
-      why: 'Both flip-flops change at the same edge, from the old Q0 and Q1. This is a synchronous counter.'
+      why: 'Both flip-flops change at the same edge, from the old Q0 and Q1. This is a synchronous counter (next level).'
       wrong_answers:
         - {
             circuit: wrong/L07-count2-same.json,
@@ -102,10 +102,22 @@ sections:
           }
 mastery_check:
   - id: q1
-    question: 'A clock has a period of 1 ns. What is its frequency?'
-    choices: ['1 MHz', '1 GHz', '1 kHz', '1 Hz']
+    question: 'A clock has a period of 2 ns. What is its frequency?'
+    choices:
+      - '2 GHz'
+      - '500 MHz'
+      - '50 MHz'
+      - '500 kHz'
     answer: 1
     concept: clock
+    variants:
+      - question: 'A clock runs at 250 MHz. What is its period?'
+        choices:
+          - '4 ns'
+          - '25 ns'
+          - '0.4 ns'
+          - '250 ns'
+        answer: 0
   - id: q2
     question: 'Why does a latch fail in a counter?'
     choices:
@@ -116,29 +128,47 @@ mastery_check:
     answer: 0
     concept: flip-flop
   - id: q3
-    question: 'What is the setup time of a flip-flop?'
+    question: 'A flip-flop has a setup time of 2 ns. D changes 1 ns before the rising edge. Is the setup rule met?'
     choices:
-      - 'The time D must stay the same after the clock edge.'
-      - 'The time from the clock edge to a new Q.'
-      - 'The time D must be stable before the clock edge.'
-      - 'The time the clock is 1 in each period.'
-    answer: 2
+      - 'Yes: D changed before the edge.'
+      - 'No: D must be stable 2 ns before the edge.'
+      - 'Yes: setup time is only about the time after the edge.'
+    answer: 1
     concept: clock
+    was: [2]
   - id: q4
-    question: 'A clock is 1 for 25 ns of each 100 ns period. What is its duty cycle?'
-    choices: ['25%', '50%', '75%', '4%']
-    answer: 0
-    concept: clock
-  - id: q5
-    question: 'D changes at the same moment as the clock edge. What can happen?'
+    question: 'A D flip-flop (rising edge) starts with Q = 0. CLK rises while D = 1. Then, with CLK still 1, D goes to 0. What is Q now?'
     choices:
-      - 'Q always becomes 0.'
-      - 'Q can stay between 0 and 1 for a short time before it settles. This is metastability.'
-      - 'The clock stops.'
-      - 'Nothing: a flip-flop has no timing rules.'
+      - '0'
+      - '1'
     answer: 1
     concept: flip-flop
+    was: [0]
+    variants:
+      - question: 'A D latch (open while CLK = 1) starts with Q = 0. CLK goes to 1 while D = 1. Then, with CLK still 1, D goes to 0. What is Q now?'
+        choices:
+          - '0'
+          - '1'
+        answer: 0
+  - id: q5
+    question: 'A full adder gets A = 1, B = 1 and CIN = 1. What are S and COUT?'
+    choices:
+      - 'S = 1, COUT = 1'
+      - 'S = 0, COUT = 1'
+      - 'S = 1, COUT = 0'
+      - 'S = 0, COUT = 0'
+    answer: 0
+    concept: full-adder
+    was: [1]
+    variants:
+      - question: 'A full adder gets A = 1, B = 0 and CIN = 1. What are S and COUT?'
+        choices:
+          - 'S = 1, COUT = 1'
+          - 'S = 0, COUT = 1'
+          - 'S = 1, COUT = 0'
+          - 'S = 0, COUT = 0'
+        answer: 1
 why_it_works: 'All flip-flops change at the same clock edge, from values that were stable before it. So a loop through a flip-flop moves one step per cycle.'
 real_world: 'The program counter of a CPU is a counter like this one, 16 or 64 bits wide.'
 points: { pass: 30, section: 15, star: 5 }
-cards: [L07-latch-counter, L07-setup-def, L07-hold-def, L07-meta-def]
+cards: [L07-latch-counter, L07-setup-def, L07-hold-def, L07-meta-def, L07-sync-predict]

@@ -15,5 +15,6 @@ export * from './lint.ts';
 export * from './sequential.ts';
 export * from './isa.ts';
 export * from './system.ts';
+export * from './cache.ts';
 export * from './program.ts';
 export * from './worksheet.ts';

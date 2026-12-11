@@ -7,7 +7,10 @@
  *
  * - A puzzle's cards join the deck when the puzzle first passes (a boss: its mastery check).
  * - A review of a card that is due at the stored time of the review earns +1 point, at most
- *   REVIEW_DAILY_CAP a day. The day is the UTC date of the stored time.
+ *   REVIEW_DAILY_CAP a day. The day is the UTC date of the stored time. Points follow evidence
+ *   (learning review #20): under points rule 2 (events that say so) a drill card earns its point
+ *   only when the pick is right, and self-rated cards earn at most SELF_RATED_DAILY_CAP a day.
+ *   Older events keep the first rule, so old saves keep a clean ledger.
  * - A high-confidence error (rated Again with confidence 4 or 5) puts the card first in the due
  *   queue until a later review rates it Good or Easy.
  * - A card of a hard concept (content/review.yaml) is scheduled for a higher retention, so it
@@ -19,6 +22,10 @@ import { createEmptyCard, fsrs, generatorParameters, type Card as FsrsCard } fro
 
 export const REVIEW_DAILY_CAP = 20;
 export const REVIEW_POINTS = 1;
+/** Points rule 2: the most points a day from self-rated (not checked) reviews. */
+export const SELF_RATED_DAILY_CAP = 10;
+/** The points rule that new card reviews are recorded with. */
+export const REVIEW_POINTS_RULE = 2;
 
 /** Target retention of a normal card (the FSRS default) and of a card of a hard concept. */
 export const RETENTION = 0.9;

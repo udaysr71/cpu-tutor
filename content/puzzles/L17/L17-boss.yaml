@@ -1,5 +1,5 @@
 id: L17-boss
-content_version: 32
+content_version: 35
 world: 5
 level: L17
 type: boss
@@ -55,6 +55,7 @@ sections:
             data: [{ at: 0x80, bytes: [200, 0, 255, 17, 17, 3, 128, 64] }],
             expect: { SP: 0xF0, mem: [{ at: 0x80, bytes: [0, 3, 17, 17, 64, 128, 200, 255] }] },
           }
+    stars: { bytes: [53, 42, 35] }
     hints:
       - { cost: 0, text: 'After one pass, where is the largest number?' }
       - {
@@ -114,7 +115,7 @@ sections:
         - { id: portb, label: 'Which register does read port B give?', kind: text, answer: 'R1' }
         - {
             id: op,
-            label: 'Which ALU op code does this instruction use? (decimal)',
+            label: 'Which ALU opcode does this instruction use? (decimal)',
             kind: number,
             answer: 4,
           }
@@ -131,7 +132,7 @@ sections:
       - { cost: 0, text: 'Go back to L12: the decoder reads the opcode and the register fields.' }
       - {
           cost: 5,
-          text: 'Port A reads RD and port B reads RS. Opcodes 0 to 7 are the ALU op codes.',
+          text: 'Port A reads RD and port B reads RS. Opcodes 0 to 7 are the ALU opcodes.',
         }
       - {
           cost: 10,
@@ -153,7 +154,9 @@ sections:
         - { answers: { porta: 'R1' }, why_wrong: 'Port A reads RD, bits 3–2: R0.' }
   - id: isa
     title: Your ISA and real ones
-    brief: Read the table and answer.
+    brief: >-
+      Read the table, then use what it says: a load-store ISA, fixed or variable instruction
+      length, and the number of registers.
     worksheet:
       figure: |-
         ISA            Data    Registers    Instruction length   Memory access
@@ -163,93 +166,131 @@ sections:
         x86-64         64-bit  16           1 to 15 bytes        most instructions
         Your CPU       8-bit   4            1 or 2 bytes         only LD, ST and the stack
       fields:
-        - { id: acc, label: 'Which ISA is an accumulator machine?', kind: text, answer: '6502' }
+        - {
+            id: acc,
+            label: 'x86-64 has ADD [mem], reg: read a byte, add, write it back. How many instructions is that on your CPU?',
+            kind: number,
+            answer: 3,
+          }
         - {
             id: var,
-            label: 'Which 64-bit ISA has variable-length instructions?',
-            kind: text,
-            answer: 'x86-64',
-            accept: ['x86', 'x86_64', 'x64'],
+            label: 'A RISC-V RV32I program has 50 instructions. How many bytes is it?',
+            kind: number,
+            answer: 200,
           }
         - {
             id: ls,
-            label: 'Which ISA in the table is 32-bit and load-store?',
+            label: 'On RISC-V, can ADD take one of its operands straight from memory? (yes or no)',
             kind: text,
-            answer: 'RISC-V',
-            accept: ['RISC-V RV32I', 'RV32I', 'RISCV'],
+            answer: 'no',
           }
         - {
             id: mine,
-            label: 'Is your CPU a load-store design? (yes or no)',
-            kind: text,
-            answer: 'yes',
+            label: 'A loop needs 6 values at once. In how many of the five ISAs must some of them stay in memory?',
+            kind: number,
+            answer: 2,
           }
         - {
             id: regs,
-            label: 'How many general registers does your CPU have?',
+            label: 'Your program has 10 one-byte and 5 two-byte instructions. How many bytes is it?',
             kind: number,
-            answer: 4,
+            answer: 20,
           }
     hints:
-      - { cost: 0, text: 'An accumulator machine does most work in one register.' }
-      - { cost: 5, text: 'Load-store: only loads and stores touch memory; ADD works on registers.' }
+      - { cost: 0, text: 'Load-store: only loads and stores touch memory; ADD works on registers.' }
+      - {
+          cost: 5,
+          text: 'A fixed length makes size easy: a program of 10 ARM instructions is 40 bytes.',
+        }
       - {
           cost: 10,
-          text: 'Your ADD only reads registers. Your memory instructions are LD, ST, PUSH, POP, CALL and RET.',
+          text: 'On your CPU, one memory-to-memory add is a load, an add and a store. Values that do not fit in the registers live in memory.',
         }
     misconceptions:
-      - match: { field_equals: { field: mine, value: 'no' } }
-        hint: 'Can your ADD read a byte from memory?'
+      - match: { field_equals: { field: ls, value: 'yes' } }
+        hint: 'RISC-V is load-store. Which instructions may touch memory?'
         error_type: load-store-confused
     solution:
       cost: 20
       unlock_after: { hint: 3, failed_runs: 3 }
       steps:
-        - 'The 6502 is an accumulator machine (A). x86-64 has 1 to 15 bytes per instruction.'
-        - 'RISC-V RV32I is a 32-bit load-store ISA.'
-        - 'Your CPU is load-store: only LD, ST and the stack instructions use memory. It has 4 registers.'
-      why: 'Your CPU is a small RISC: fixed fields, register operands and separate loads and stores.'
+        - 'Your CPU is load-store: LD the byte, ADD, ST it back. 3 instructions.'
+        - 'RISC-V RV32I: 4 bytes each, 50 × 4 = 200 bytes. Its ADD only reads registers: no.'
+        - 'Fewer than 6 registers: the 6502 (3) and your CPU (4). Your program: 10 + 5 × 2 = 20 bytes.'
+      why: 'Load-store ISAs need more instructions for memory work, but each one is simple; fixed lengths make decoding and size easy.'
       wrong_answers:
         - {
-            answers: { mine: 'no' },
-            why_wrong: 'Your ALU instructions only use registers, so your CPU is load-store.',
+            answers: { ls: 'yes' },
+            why_wrong: 'RISC-V is load-store: only LOAD and STORE use memory, so ADD needs its operands in registers.',
+          }
+        - {
+            answers: { var: 50 },
+            why_wrong: 'Each RV32I instruction is 4 bytes, so 50 instructions are 200 bytes.',
           }
 mastery_check:
   - id: q1
-    question: 'A program runs 1,000 instructions with CPI 2 on a 1 MHz clock. How long does it take?'
-    choices: ['2 ms', '1 ms', '0.5 ms', '2 µs']
-    answer: 0
-    concept: performance
-  - id: q2
-    question: 'What is a benchmark?'
+    question: 'A program runs 2,000 instructions with CPI 3 on a 2 MHz clock. How long does it take?'
     choices:
-      - 'A fixed program that is run to compare the speed of computers.'
-      - 'The fastest instruction of a CPU.'
-      - 'A test that checks one gate.'
-      - 'The clock rate.'
-    answer: 0
+      - '1.5 ms'
+      - '6 ms'
+      - '12 ms'
+      - '3 ms'
+    answer: 3
     concept: performance
+    was: [0]
+    variants:
+      - question: 'A program runs 4,000 instructions with CPI 2 on a 4 MHz clock. How long does it take?'
+        choices:
+          - '8 ms'
+          - '2 ms'
+          - '1 ms'
+          - '32 ms'
+        answer: 1
+  - id: q2
+    question: 'Pass 1: LDI R0, 5 (2 bytes) is at 0x00, then ADD R0, R1 (1 byte), then the label done. Which address does done get?'
+    choices:
+      - '0x02'
+      - '0x03'
+      - '0x04'
+      - '0x01'
+    answer: 1
+    concept: assembly
+    was: [0]
+    variants:
+      - question: 'Pass 1: LDI R1, 0x80 (2 bytes) is at 0x10, then LD R0, [R1] (1 byte), then JMP x (2 bytes), then the label end. Which address does end get?'
+        choices:
+          - '0x14'
+          - '0x13'
+          - '0x16'
+          - '0x15'
+        answer: 3
   - id: q3
     question: 'Why run regression tests after every change?'
     choices:
-      - 'To find at once a change that breaks something that worked before.'
       - 'To make the program faster.'
       - 'Because the tests change every time.'
       - 'To count the instructions.'
-    answer: 0
+      - 'To find at once a change that breaks something that worked before.'
+    answer: 3
     concept: performance
+    was: [0]
   - id: q4
     question: 'What is the difference between throughput and latency?'
     choices:
-      - 'Throughput is work done per second; latency is the time for one piece of work.'
       - 'They are the same.'
       - 'Latency is work per second.'
+      - 'Throughput is work done per second; latency is the time for one piece of work.'
       - 'Throughput is the clock rate.'
-    answer: 0
+    answer: 2
     concept: performance
+    was: [0]
   - id: q5
     question: 'Bubble sort of n items needs about how many compares?'
-    choices: ['About n × n / 2', 'About n', 'About 2n', 'Always 8']
+    choices:
+      - 'About n × n / 2'
+      - 'About n'
+      - 'About 2n'
+      - 'Always 8'
     answer: 0
     concept: performance
 why_it_works: 'From one NAND gate you built a computer that sorts numbers. Each layer used only the one below it.'

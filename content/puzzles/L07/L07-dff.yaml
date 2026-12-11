@@ -72,4 +72,4 @@ solution:
 why_it_works: 'The two latches are never open at the same time, so D gets through only at the edge.'
 real_world: 'Every register in a CPU is made of edge-triggered flip-flops on one clock.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L07-ff-def, L07-edge-def, L07-ms-why]
+cards: [L07-ff-def, L07-edge-def, L07-ms-why, L07-drill-latch]

@@ -1,5 +1,5 @@
 id: L00-bits
-content_version: 24
+content_version: 35
 world: 1
 level: L00
 type: trace
@@ -33,7 +33,10 @@ worksheet:
 hints:
   - { cost: 0, text: 'Write the places 8, 4, 2, 1 over the bits.' }
   - { cost: 0, text: 'Each extra bit doubles the patterns: 2, 4, 8, 16, …' }
-  - { cost: 0, text: '6 bits give 64 patterns, 7 bits give 128.' }
+  - {
+      cost: 0,
+      text: 'A case that is not asked: to hold 20 values, find the first power of 2 that is at least 20. 16 is too small, 32 = 2⁵ is enough, so 5 bits. Do the same for 100.',
+    }
 misconceptions:
   - match: { field_equals: { field: b1111, value: 16 } }
     hint: '4 bits have 16 patterns, but one of them is 0. What is the largest?'

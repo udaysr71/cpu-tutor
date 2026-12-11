@@ -1,5 +1,5 @@
 id: L04-msb
-content_version: 4
+content_version: 35
 world: 2
 level: L04
 type: build
@@ -42,6 +42,6 @@ solution:
         why_wrong: 'This connects bit 0 to MSB. Bit 0 is the least significant bit.',
       }
 why_it_works: 'Each wire of a bus has a place value. The splitter output number is the bit number, and bit i has the value 2 to the power i.'
-real_world: 'In a signed byte, the MSB is the sign bit. A CPU copies it to its N (negative) flag.'
+real_world: 'In a signed byte, the MSB is the sign bit. A CPU copies it to its N (negative) flag (Level 6).'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L04-msb-def, L04-byte-def]

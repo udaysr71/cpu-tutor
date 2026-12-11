@@ -1,7 +1,7 @@
 /** The circuit as editable text, for keyboard and screen-reader use (src/ui/workbench/netText.ts). */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { compile } from '../../engine/index.ts';
-import { toNetlist } from './doc.ts';
+import { endpointOf, toNetlist } from './doc.ts';
 import { netlistToText, textToNetlist } from './netText.ts';
 import { netlistDoc } from './startDoc.ts';
 import { useWorkbench } from './store.ts';
@@ -14,6 +14,25 @@ export function TextMode() {
   const edited = useRef(false);
   const current = () =>
     toNetlist(useWorkbench.getState().doc, 'workbench', useWorkbench.getState().library);
+  const box = useRef<HTMLDetailsElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const live = useWorkbench((st) => st.live);
+  const doc = useWorkbench((st) => st.doc);
+  const running = useWorkbench((st) => st.running);
+  const outputs = doc.nodes.filter((n) => n.data.kind === 'OUT');
+  // Alt+Shift+E (Workbench.tsx) opens the text mode and moves focus into it.
+  useEffect(() => {
+    const open = () => {
+      if (!box.current) return;
+      if (!box.current.open) {
+        box.current.open = true;
+        setText(netlistToText(current()));
+      }
+      area.current?.focus();
+    };
+    window.addEventListener('open-text-mode', open);
+    return () => window.removeEventListener('open-text-mode', open);
+  });
   const apply = () => {
     if (text === null) return;
     const n0 = current();
@@ -40,17 +59,19 @@ export function TextMode() {
   };
   return (
     <details
+      ref={box}
       className="text-mode"
       onToggle={(e) => {
         if (!(e.target as HTMLDetailsElement).open) edited.current = false;
         else if (!edited.current) setText(netlistToText(current()));
       }}
     >
-      <summary>Edit as text</summary>
+      <summary>Edit as text (Alt+Shift+E)</summary>
       <p className="note">
         One line per part (NAND n1, CHIP x AND), then one line per wire (A -&gt; n1.a).
       </p>
       <textarea
+        ref={area}
         aria-label="Circuit as text"
         rows={10}
         spellCheck={false}
@@ -61,6 +82,16 @@ export function TextMode() {
         }}
       />
       <button onClick={apply}>Apply to the canvas</button>
+      <p className="note" aria-live={running ? 'off' : 'polite'}>
+        {outputs.length === 0
+          ? 'No outputs yet.'
+          : `Outputs now: ${outputs
+              .map((n) => {
+                const v = live?.ok ? live.values[endpointOf(n, 'in')] : undefined;
+                return `${n.data.label ?? n.id} = ${v === undefined ? 'no value' : v}`;
+              })
+              .join(', ')}.`}
+      </p>
       {errors.map((m, i) => (
         <p key={i} className="bad">
           {m}

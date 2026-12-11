@@ -1,11 +1,12 @@
 id: L04-lesson
-content_version: 31
+content_version: 35
 world: 2
 level: L04
 type: lesson
 title: 'Lesson: bytes, hex and signed numbers'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - twos-complement
   - sign-extension
@@ -29,19 +30,34 @@ requires: [L03-boss]
 worksheet:
   fields:
     - id: hex
+      concept: bit-order
       label: What is the hex value 0x1F in decimal?
       kind: number
       answer: 31
     - id: neg
+      concept: twos-complement
       label: What is the signed byte 1111 1110 in decimal?
       kind: number
       answer: -2
     - id: ext
+      concept: sign-extension
       label: Sign-extend the 4-bit 1010 to 8 bits. What is the result? (8 bits, for example 0000 1010)
       kind: text
       answer: 1111 1010
       accept:
         - '11111010'
+    - id: w-mux
+      label: 'A 4-to-1 MUX has S1 S0 = 1 0. Which input reaches OUT: 0, 1, 2 or 3?'
+      kind: number
+      answer: 2
+      concept: mux
+      warmup: true
+    - id: w-dec
+      label: 'A 3-to-8 decoder gets 101. Which output is 1? (its number)'
+      kind: number
+      answer: 5
+      concept: decoder
+      warmup: true
 hints:
   - cost: 0
     text: 0x1F = 1 × 16 + F.
@@ -60,6 +76,10 @@ solution:
     - 'The MSB of 1010 is 1, so the new bits are 1: 1111 1010.'
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
+    - {
+        answers: { neg: 254 },
+        why_wrong: 'That is the unsigned reading. As a signed byte, bit 7 is worth −128: −128 + 126 = ?',
+      }
     - answers:
         ext: 0000 1010
       why_wrong: That is zero extension. For a signed number, copy the MSB (1).

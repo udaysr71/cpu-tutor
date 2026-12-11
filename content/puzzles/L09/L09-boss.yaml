@@ -1,5 +1,5 @@
 id: L09-boss
-content_version: 34
+content_version: 35
 world: 3
 level: L09
 type: boss
@@ -8,8 +8,8 @@ brief: >-
   Build two state machines: a traffic light and a "101" detector. Each test row is one clock
   cycle. Then answer five questions. Pass four of the five.
 concepts: [fsm, state-encoding]
-terms: [output logic, Moore machine, Mealy machine]
-requires: [L09-ring]
+terms: []
+requires: [L09-mealy]
 hints:
   - {
       cost: 0,
@@ -31,6 +31,7 @@ sections:
     pins:
       inputs: [{ name: T, width: 1 }, { name: RST, width: 1 }, { name: CLK, width: 1 }]
       outputs: [{ name: R, width: 1 }, { name: Y, width: 1 }, { name: G, width: 1 }]
+    lamps: [{ pin: R, color: red }, { pin: Y, color: yellow }, { pin: G, color: green }]
     tests:
       mode: clocked
       clock: CLK
@@ -123,17 +124,30 @@ mastery_check:
   - id: q1
     question: 'What is the difference between a Moore and a Mealy machine?'
     choices:
-      - 'A Moore output depends on the state only. A Mealy output depends on the state and the inputs.'
       - 'A Moore machine has no clock.'
+      - 'A Moore output depends on the state only. A Mealy output depends on the state and the inputs.'
       - 'A Mealy machine has no state.'
       - 'A Moore machine uses one-hot encoding.'
-    answer: 0
+    answer: 1
     concept: fsm
+    was: [0]
   - id: q2
     question: 'An FSM has 5 states. How many flip-flops does binary encoding need? And one-hot?'
-    choices: ['3 and 5', '5 and 3', '2 and 5', '3 and 3']
+    choices:
+      - '3 and 5'
+      - '5 and 3'
+      - '2 and 5'
+      - '3 and 3'
     answer: 0
     concept: state-encoding
+    variants:
+      - question: 'An FSM has 9 states. How many flip-flops does binary encoding need? And one-hot?'
+        choices:
+          - '3 and 9'
+          - '4 and 9'
+          - '9 and 4'
+          - '4 and 4'
+        answer: 1
   - id: q3
     question: 'What does the next-state logic of an FSM compute?'
     choices:
@@ -146,18 +160,32 @@ mastery_check:
   - id: q4
     question: 'Why does an FSM need a reset state?'
     choices:
-      - 'At power-up the flip-flops can hold any value. Reset puts the machine in a known state.'
       - 'To make the clock start.'
+      - 'At power-up the flip-flops can hold any value. Reset puts the machine in a known state.'
       - 'To save flip-flops.'
       - 'Reset is only for Mealy machines.'
-    answer: 0
+    answer: 1
     concept: fsm
+    was: [0]
   - id: q5
-    question: 'Which part of a CPU is a state machine?'
-    choices: ['The ALU', 'The register file', 'The control unit', 'The bus']
-    answer: 2
-    concept: fsm
+    question: 'A rising-edge D flip-flop sees D = 1 at edge 1, D = 0 at edge 2 and D = 1 at edge 3. What is Q just after edge 2?'
+    choices:
+      - '1'
+      - '0'
+      - 'It toggles at each edge'
+      - 'It keeps 1 until edge 3'
+    answer: 1
+    concept: flip-flop
+    was: [2]
+    variants:
+      - question: 'A rising-edge D flip-flop sees D = 0 at edge 1, D = 0 at edge 2 and D = 1 at edge 3. What is Q just after edge 3?'
+        choices:
+          - '0'
+          - 'It toggles at each edge'
+          - '1'
+          - 'It changes only at a falling edge'
+        answer: 2
 why_it_works: 'Every FSM is the same pattern: a state register, next-state logic in front of it and output logic after it.'
 real_world: 'The control unit of a CPU is an FSM. Its state is the step of the instruction; its outputs are the control signals.'
 points: { pass: 30, section: 15, star: 5 }
-cards: [L09-moore-mealy, L09-encoding-count, L09-control-fsm]
+cards: [L09-encoding-count, L09-control-fsm]

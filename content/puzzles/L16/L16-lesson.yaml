@@ -1,11 +1,12 @@
 id: L16-lesson
-content_version: 33
+content_version: 35
 world: 5
 level: L16
 type: lesson
 title: 'Lesson: input, output and interrupts'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - io
   - interrupt
@@ -35,12 +36,12 @@ requires: [L15-boss]
 worksheet:
   fields:
     - id: sw
-      label: From which address does a load read the 8 switches? (hex)
-      kind: text
-      answer: F0
-      accept:
-        - '0xF0'
+      concept: io
+      label: The switches show 0000 0101. LDI R1, 0xF0, then LD R0, [R1]. What is R0? (decimal)
+      kind: number
+      answer: 5
     - id: poll
+      concept: io
       label: A loop that reads a device again and again until it changes is called what?
       kind: text
       answer: polling
@@ -48,23 +49,36 @@ worksheet:
         - busy-wait
         - busy wait
     - id: ret
+      concept: interrupt
       label: Which instruction ends an ISR?
       kind: text
       answer: RETI
+    - id: w-bytes
+      label: 'A program has four 1-byte instructions and two 2-byte ones. How many bytes is it?'
+      kind: number
+      answer: 8
+      concept: assembly
+      warmup: true
+    - id: w-pop
+      label: 'You PUSH 5, PUSH 6, PUSH 7, then POP two times. Which value comes out second?'
+      kind: number
+      answer: 6
+      concept: stack
+      warmup: true
 hints:
   - cost: 0
-    text: The switches are at the first I/O address.
+    text: "See 'Talking to the world' in the lesson. What is at address F0?"
   - cost: 0
     text: The CPU keeps asking the device.
   - cost: 0
-    text: Return from interrupt.
+    text: "See 'Interrupts' in the lesson. Which instruction pops the return address and the flags?"
 solution:
   cost: 0
   unlock_after:
     hint: 3
     failed_runs: 3
   steps:
-    - A load from F0 reads the switches.
+    - A load from F0 reads the switches, so R0 = 0000 0101 = 5.
     - That is polling (a busy-wait loop).
     - RETI, return from interrupt.
   why: Each answer comes from one section of the lesson above.

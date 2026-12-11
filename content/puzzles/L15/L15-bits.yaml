@@ -1,5 +1,5 @@
 id: L15-bits
-content_version: 34
+content_version: 35
 world: 5
 level: L15
 type: program
@@ -27,7 +27,7 @@ hints:
   - { cost: 5, text: 'Loop 8 times. In each pass, SHR R1; if C = 1, add 1 to R0.' }
   - {
       cost: 10,
-      text: 'loop: SHR R1 / JNC zero / ADD R0, R3 / zero: SUB R2, R3 / JNZ loop. R2 = 8 and R3 = 1 before the loop.',
+      text: 'Each / marks a new line: loop: SHR R1 / JNC zero / ADD R0, R3 / zero: SUB R2, R3 / JNZ loop. R2 = 8 and R3 = 1 before the loop.',
     }
 misconceptions:
   - match: { program_equals: programs/L15-bits-short.asm }

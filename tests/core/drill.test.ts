@@ -56,6 +56,10 @@ describe('drill cards', () => {
       'L05-drill-fa-predict',
       'L05-drill-fa-which',
       'L06-drill-flags',
+      'L07-drill-latch',
+      'L18-drill-predictor',
+      'L19-drill-miss',
+      'L20-drill-hazard',
     ]);
     // The L01 cards name only the L01 gates; XNOR comes in L02.
     expect(card('L01-drill-gates-which').family!.members.map((m) => m.name)).toEqual([

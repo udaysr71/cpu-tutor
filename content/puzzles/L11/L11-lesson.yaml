@@ -1,11 +1,12 @@
 id: L11-lesson
-content_version: 33
+content_version: 35
 world: 4
 level: L11
 type: lesson
 title: 'Lesson: the datapath and the instruction cycle'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - alu
   - op-code
@@ -33,22 +34,37 @@ requires: [L10-boss]
 worksheet:
   fields:
     - id: first
+      concept: control
       label: 'Which step of the instruction cycle comes first: fetch, decode or execute?'
       kind: text
       answer: fetch
     - id: ir
-      label: Which register holds the instruction that the CPU is running now? (write its short name)
-      kind: text
-      answer: IR
+      concept: control
+      label: A CPU runs one instruction per clock cycle. How many control words does it use for 4 instructions?
+      kind: number
+      answer: 4
     - id: rtl
+      concept: datapath
       label: In R2 ← R0 + R1, which register changes?
       kind: text
       answer: R2
+    - id: w-addr
+      label: 'How many addresses can an address bus of 10 wires reach?'
+      kind: number
+      answer: 1024
+      concept: memory
+      warmup: true
+    - id: w-hot
+      label: 'A one-hot FSM has 4 states. How many of its flip-flops hold 1 at any time?'
+      kind: number
+      answer: 1
+      concept: state-encoding
+      warmup: true
 hints:
   - cost: 0
     text: The CPU must read the instruction before it can run it.
   - cost: 0
-    text: Instruction register.
+    text: "See 'Two halves of a CPU' in the lesson. How long does one control word last?"
   - cost: 0
     text: The arrow points to the register that takes the value.
 solution:
@@ -58,7 +74,7 @@ solution:
     failed_runs: 3
   steps:
     - Fetch reads the instruction first.
-    - The instruction register (IR).
+    - One control word says what happens in one cycle, so 4 instructions use 4 control words.
     - R2 takes the value of R0 + R1.
   why: Each answer comes from one section of the lesson above.
   wrong_answers:

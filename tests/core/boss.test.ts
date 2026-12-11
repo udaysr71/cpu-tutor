@@ -1,7 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { EventPayload, GameEvent } from '../../src/core/events.ts';
-import { answerHash, gradeMastery } from '../../src/core/mastery.ts';
+import {
+  answerHash,
+  caseOf,
+  gradeMastery,
+  publicQuestion,
+  variantFor,
+} from '../../src/core/mastery.ts';
 import { deriveProgress, puzzleProgress } from '../../src/core/progress.ts';
 import { computeStats } from '../../src/core/stats.ts';
 import type { Netlist } from '../../src/engine/index.ts';
@@ -113,5 +119,35 @@ describe('boss puzzles', () => {
     expect(rows.map((r) => r.section ?? 'boss')).toEqual(['boss', 'nor']);
     expect(rows[0]).toMatchObject({ passed: true, mastery_runs: 1, mastery_best: 5 });
     expect(rows[1]).toMatchObject({ passed: true, stars: 2, runs: 1 });
+  });
+});
+
+describe('mastery question variants', () => {
+  const salt = 'salt';
+  const q = publicQuestion(salt, 'B', {
+    id: 'q1',
+    question: 'base',
+    choices: ['a', 'b', 'c'],
+    answer: 1,
+    was: [2],
+    variants: [{ question: 'v1', choices: ['x', 'y'], answer: 0 }],
+  });
+  const boss = { id: 'B', mastery_check: [q, q, q, q, q] };
+
+  it('rotates the case with the attempt and grades the case that was shown', () => {
+    expect(variantFor(q, 0)).toBe(0);
+    expect(variantFor(q, 1)).toBe(1);
+    expect(variantFor(q, 2)).toBe(0);
+    expect(caseOf(q, 1).question).toBe('v1');
+    expect(gradeMastery(boss, salt, [1, 1, 1, 1, 1], [0, 0, 0, 0, 0]).correct).toBe(5);
+    expect(gradeMastery(boss, salt, [0, 0, 0, 0, 0], [1, 1, 1, 1, 1]).correct).toBe(5);
+    expect(gradeMastery(boss, salt, [1, 1, 1, 1, 1], [1, 1, 1, 1, 1]).correct).toBe(0);
+  });
+
+  it('keeps the grade of a save from before variants: an earlier right choice still counts', () => {
+    expect(gradeMastery(boss, salt, [2, 2, 2, 2, 2]).correct).toBe(5);
+    expect(gradeMastery(boss, salt, [1, 1, 1, 1, 1]).correct).toBe(5);
+    // A new submission records its cases, so the old answer is wrong there.
+    expect(gradeMastery(boss, salt, [2, 2, 2, 2, 2], [0, 0, 0, 0, 0]).correct).toBe(0);
   });
 });

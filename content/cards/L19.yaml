@@ -10,15 +10,20 @@ cards:
     front: 'What is a cache line?'
     back: 'The block of bytes that a cache moves at one time, for example 64 bytes.'
     tags: [cache]
+  - id: L19-rows-predict
+    type: predict
+    front: 'A cache has 2 lines of 4 bytes. A 4 × 4 table at 80–8F is read column by column. How many of the 16 reads miss?'
+    back: 'All 16: rows 0 and 2 share line 0, rows 1 and 3 share line 1, so each line is replaced before its next byte is read. Row by row: 4.'
+    tags: [cache]
   - id: L19-split-predict
     type: predict
     front: 'A cache has 4 lines of 4 bytes. Split address 0x9E into tag, index and offset.'
     back: '1001 11 10: tag 9, index 3, offset 2.'
     tags: [cache]
   - id: L19-direct-def
-    type: definition
-    front: 'What is a direct-mapped cache?'
-    back: 'A cache where each memory block can go into exactly one line, picked by the index.'
+    type: predict
+    front: 'A direct-mapped cache has 4 lines of 4 bytes. Which line holds 0x9E?'
+    back: 'Line 3. 0x9E = 1001 11 10: the index bits are 11.'
     tags: [cache]
   - id: L19-valid-why
     type: why
@@ -26,9 +31,9 @@ cards:
     back: 'At power-up the lines hold random tags. The valid bit says that a line holds real data.'
     tags: [cache]
   - id: L19-hit-def
-    type: definition
-    front: 'What is a cache hit?'
-    back: 'An access whose data is in the cache: the line is valid and its tag matches.'
+    type: predict
+    front: 'Line 2 is valid and holds tag 5 (4 lines of 4 bytes). Is an access to 0x58 a hit?'
+    back: 'Yes. 0x58 = 0101 10 00: index 2 and tag 5 match a valid line.'
     tags: [cache]
   - id: L19-miss-kinds
     type: compare
@@ -46,9 +51,9 @@ cards:
     back: 'Miss: 0x20 replaced 0x10 in line 0 (a conflict miss).'
     tags: [cache]
   - id: L19-vm-def
-    type: definition
-    front: 'What does virtual memory give each program?'
-    back: 'Its own address space; the MMU maps its pages to physical frames.'
+    type: predict
+    front: 'Pages are 4 KB. Virtual page 2 maps to frame 7. Where is the virtual address 0x2ABC in physical memory?'
+    back: '0x7ABC. The page number changes; the offset 0xABC stays the same.'
     tags: [memory]
   - id: L19-tlb-def
     type: definition
@@ -61,14 +66,14 @@ cards:
     back: 'An access to a page that is not in RAM; the operating system loads it from the disk.'
     tags: [memory]
   - id: L19-amat-def
-    type: definition
-    front: 'What is AMAT?'
-    back: 'Average memory access time = hit time + miss rate × miss penalty.'
+    type: predict
+    front: 'Hit time 1 cycle, miss rate 20%, miss penalty 50 cycles. What is the AMAT?'
+    back: '11 cycles: 1 + 0.2 × 50.'
     tags: [cache]
   - id: L19-ways-def
-    type: definition
-    front: 'What is a 2-way set-associative cache?'
-    back: 'A cache where each block can go into either of 2 lines (ways) of its set.'
+    type: predict
+    front: 'A 2-way set-associative cache with LRU. Blocks A, then B, then C of one set come in. Which block leaves?'
+    back: 'A, the least recently used of the two in the set.'
     tags: [cache]
   - id: L19-writeback
     type: compare
@@ -120,3 +125,12 @@ cards:
     front: 'Why is a TLB miss slow?'
     back: 'The MMU must read the page table from RAM, which can take many cycles, or several reads with a multi-level table.'
     tags: [memory]
+  - id: L19-dirty-predict
+    type: predict
+    front: 'A write-back cache must evict a line whose dirty bit is 1. What must happen first?'
+    back: 'The line is written back to RAM, because RAM has an old copy. A line with dirty = 0 can simply be dropped.'
+    tags: [cache]
+  - id: L19-drill-miss
+    type: drill
+    front: 'Hit or miss?'
+    drill: { format: miss }

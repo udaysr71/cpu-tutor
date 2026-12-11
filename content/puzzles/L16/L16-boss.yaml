@@ -1,5 +1,5 @@
 id: L16-boss
-content_version: 33
+content_version: 35
 world: 5
 level: L16
 type: boss
@@ -9,7 +9,7 @@ brief: >-
   through an interrupt by hand. Then answer five questions. Pass four of the five.
 concepts: [io]
 terms: [interrupt, IRQ, ISR, interrupt vector, context save, interrupt enable, timer]
-requires: [L16-wait]
+requires: [L16-wait, L16-irq]
 hints:
   - { cost: 0, text: 'What must the program remember to know that a value is new?' }
   - {
@@ -85,8 +85,9 @@ sections:
   - id: irq
     title: Walk through an interrupt
     brief: >-
-      Some CPUs have **interrupts**: a device sends an IRQ, and the CPU calls an ISR at the
-      address in the interrupt vector. Read this program and answer.
+      Your CPU has **interrupts**: a device sends an IRQ, and the CPU calls an ISR at the
+      address in the interrupt vector. Read this program and answer. You walked through the
+      same steps in "An interrupt arrives", with the rules written out; now use them without.
     worksheet:
       figure: |-
         Main program              ISR (interrupt service routine)
@@ -133,7 +134,10 @@ sections:
           cost: 5,
           text: 'The vector holds the address of the ISR. The ISR changes R0, so it saves it first.',
         }
-      - { cost: 10, text: 'RETI pops 43. POP R0 gave R0 back its old value, 1.' }
+      - {
+          cost: 10,
+          text: 'RETI pops the address that the CPU pushed when the IRQ came. And what did POP R0 put back in R0?',
+        }
     misconceptions:
       - match: { field_equals: { field: ret, value: '42' } }
         hint: 'ADD at 42 already ran. Which address must run next?'
@@ -164,21 +168,23 @@ mastery_check:
   - id: q2
     question: 'What does memory-mapped I/O mean?'
     choices:
-      - 'Devices have addresses in the memory space, so LD and ST reach them.'
       - 'The program is stored in the devices.'
+      - 'Devices have addresses in the memory space, so LD and ST reach them.'
       - 'Each device has its own CPU.'
       - 'Memory is copied to the screen.'
-    answer: 0
+    answer: 1
     concept: io
+    was: [0]
   - id: q3
     question: 'Why does a CPU have an interrupt enable flag?'
     choices:
-      - 'So that a program can stop interrupts during code that must not be broken.'
       - 'To turn the clock on.'
       - 'To make the ALU faster.'
       - 'To clear the memory.'
-    answer: 0
+      - 'So that a program can stop interrupts during code that must not be broken.'
+    answer: 3
     concept: io
+    was: [0]
   - id: q4
     question: 'A timer interrupt comes every 1 ms. What can a program do with it?'
     choices:
@@ -189,14 +195,23 @@ mastery_check:
     answer: 0
     concept: io
   - id: q5
-    question: 'Why must a program debounce a mechanical button?'
+    question: 'SP = F0. CALL pushes a one-byte return address. The function does PUSH R0, POP R0, RET. What is SP after the RET?'
     choices:
-      - 'The contacts bounce, so one press reads as several presses.'
-      - 'The button is too slow.'
-      - 'Buttons need a clock.'
-      - 'To save power.'
-    answer: 0
-    concept: io
+      - 'EF'
+      - 'EE'
+      - 'F0'
+      - 'F1'
+    answer: 2
+    concept: stack
+    was: [0]
+    variants:
+      - question: 'SP = E0. The stack grows down, one byte for each push. CALL, then PUSH R0 inside the function. What is SP now?'
+        choices:
+          - 'DE'
+          - 'E2'
+          - 'DF'
+          - 'E0'
+        answer: 0
 why_it_works: 'I/O is only memory with side effects: the same loads and stores now move lights, read buttons and drive a display.'
 real_world: 'Your keyboard, mouse and network card all send interrupts; your computer handles thousands per second.'
 points: { pass: 30, section: 15, star: 5 }

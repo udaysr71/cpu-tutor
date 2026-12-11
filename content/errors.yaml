@@ -191,7 +191,7 @@ errors:
     front: 'What is wrong with this rotate? 1000 0000 gives 0000 0000.'
     back: 'A rotate puts bit 7 back into bit 0. The answer is 0000 0001.'
   - id: op-bits-swapped
-    name: 'Op code bits swapped'
+    name: 'Opcode bits swapped'
     front: 'What is wrong with this logic unit? OP = 1 gives XOR, not OR.'
     back: 'OP bit 0 must drive the first MUX level, and bit 1 the last. Here they are swapped.'
   # L07
@@ -261,6 +261,10 @@ errors:
     name: 'One-hot reset with no 1'
     front: 'What is wrong with this one-hot ring? After reset, all outputs stay 0.'
     back: 'Reset must set the bit of the reset state to 1. A ring of zeros has no state to move.'
+  - id: moore-reads-input
+    name: 'Moore output that reads the input'
+    front: 'What is wrong with this trace? A Moore detector of "11" shows Z = 1 in the same cycle as the second 1.'
+    back: 'A Moore output reads only the state. The second 1 enters the state at the edge, so Z shows it one cycle later.'
   - id: transition-order
     name: 'Transitions in the wrong order'
     front: 'What is wrong with this traffic light? It goes RED, YELLOW, GREEN.'
@@ -300,7 +304,7 @@ errors:
     front: 'What is wrong with this fetch unit? After reset, IR gets the second byte.'
     back: 'The ROM address must be PC, not PC + 1. The PC moves on at the same edge.'
   - id: wrong-op-code
-    name: 'Wrong op code'
+    name: 'Wrong opcode'
     front: 'What is wrong with this control word? R2 ← R0 + R1 gives R0 − R1.'
     back: 'OP = 5 is SUB. ADD is OP = 4.'
   - id: write-wrong-register
@@ -377,6 +381,10 @@ errors:
     name: 'Off by one in a compare'
     front: 'What is wrong with this division? 20 / 4 gives 4 remainder 4.'
     back: 'Subtract while a ≥ b, not while a > b: JNC after CMP a, b.'
+  - id: loop-off-by-one
+    name: 'Loop stops one early'
+    front: 'What is wrong with this sum of 80–8F? The last byte is missing.'
+    back: 'The loop must stop after 8F: compare R1 with 90, the first address after the table.'
   # L14
   - id: stack-grows-up
     name: 'Stack grows the wrong way'

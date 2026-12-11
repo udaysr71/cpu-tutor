@@ -128,8 +128,8 @@ describe('daily puzzle', () => {
     ])
       log = recordWithPoints(log, p, bundle, '2026-12-06T10:00:00.000Z');
     expect(dailyHistory(log)).toEqual([
-      { date: '2026-12-06', runs: 4, passed: true, bestGates: 9, bestDepth: 4 },
-      { date: '2026-12-05', runs: 1, passed: true, bestGates: 12, bestDepth: 3 },
+      { date: '2026-12-06', kind: 'build', runs: 4, passed: true, bestGates: 9, bestDepth: 4 },
+      { date: '2026-12-05', kind: 'build', runs: 1, passed: true, bestGates: 12, bestDepth: 3 },
     ]);
     // No points for the daily puzzle.
     const progress = deriveProgress(log, bundle);

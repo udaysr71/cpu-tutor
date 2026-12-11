@@ -1,5 +1,5 @@
 id: L18-stages
-content_version: 33
+content_version: 35
 world: 6
 level: L18
 type: trace
@@ -65,7 +65,10 @@ hints:
       cost: 5,
       text: 'The last of n instructions starts in cycle n and needs 4 more cycles: n + 4.',
     }
-  - { cost: 10, text: '100 + 4 = 104. 500 ÷ 104 is about 4.8.' }
+  - {
+      cost: 10,
+      text: 'A case that is not asked: 20 instructions take 20 + 4 = 24 cycles, against 20 × 5 = 100 with no pipeline, so the speedup is 100 ÷ 24, about 4.2. Do the same for 100.',
+    }
 misconceptions:
   - match: { field_equals: { field: five, value: 25 } }
     hint: 'That is the time with no pipeline. In a pipeline, do the instructions wait for each other?'
@@ -80,6 +83,10 @@ solution:
     - 'In time, the clock is set by MEM: 4 + 0.5 = 4.5 ns. 12.5 ÷ 4.5 ≈ 2.8: the slowest stage and the registers keep the speedup below 5.'
   why: 'A pipeline does not make one instruction faster. It finishes one instruction per cycle: more throughput, same latency.'
   wrong_answers:
+    - {
+        answers: { hundred: 500 },
+        why_wrong: '500 is 5 cycles each with no overlap. In a pipeline, when does the last of 100 instructions start?',
+      }
     - {
         answers: { five: 25 },
         why_wrong: '25 cycles is the time with no pipeline; in a pipeline, the instructions overlap.',

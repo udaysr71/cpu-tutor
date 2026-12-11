@@ -1,5 +1,5 @@
 id: L13-branch
-content_version: 33
+content_version: 35
 world: 5
 level: L13
 type: build
@@ -9,7 +9,7 @@ brief: >-
   that decides: TAKE = 1 when the jump must happen. CC is the condition code from the
   instruction: 0 JMP (always), 1 JZ, 2 JNZ, 3 JC, 4 JNC, 5 JN. The branch unit of your CPU also
   has 6 JV and 7 JL, from the V flag; this puzzle builds the first six.
-concepts: [branches, flags]
+concepts: [branches, flags, mux]
 terms: [jump, branch, conditional branch, branch target]
 requires: [L12-boss, L13-lesson]
 allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, MUX]
@@ -23,11 +23,12 @@ pins:
 tests:
   mode: exhaustive
   formula: 'TAKE = CC == 0 ? 1 : CC == 1 ? Z : CC == 2 ? !Z : CC == 3 ? C : CC == 4 ? !C : CC == 5 ? N : 0'
+stars: { gates: [39, 32, 26] }
 hints:
   - { cost: 0, text: 'Which flag does each condition read? Which conditions read it inverted?' }
   - {
       cost: 5,
-      text: 'CC is an address. Make a list of eight values (1, Z, NOT Z, C, NOT C, N, 0, 0) and pick one with CC.',
+      text: 'Treat CC as the select input of a MUX. For CC = 2 (JNZ), which signal must reach TAKE? Find the signal for each CC the same way.',
     }
   - {
       cost: 10,

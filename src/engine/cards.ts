@@ -15,9 +15,20 @@ export type CardType =
 
 /**
  * How a drill card asks: inputs → output, truth table → which member, a missing row, or a
- * number in one format → the same bits in another (convert; no family).
+ * number in one format → the same bits in another (convert; no family). latch-ff, hazard, miss
+ * and predictor make their own cases (learning review #8: look-alikes of the later worlds).
  */
-export type DrillFormat = 'predict' | 'which' | 'row' | 'convert' | 'flags';
+export type DrillFormat =
+  | 'predict'
+  | 'which'
+  | 'row'
+  | 'convert'
+  | 'flags'
+  | 'latch-ff'
+  | 'hazard'
+  | 'miss'
+  | 'predictor'
+  | 'decode';
 
 /** One member of a look-alike family (content/review.yaml). */
 export interface DrillMember {
@@ -110,10 +121,14 @@ export type AchievementRule =
       section?: string;
       max_gates?: number;
       max_depth?: number;
+      /** At least this many stars (programs: their bytes and cycles targets). */
+      min_stars?: number;
       no_help?: boolean;
     }
   /** Pass a boss with no help in any of its sections. */
   | { kind: 'boss_clean'; puzzle: string }
+  /** Pass every boss of a world with no help in any of their sections. */
+  | { kind: 'world_clean'; world: number }
   /** Pass every puzzle of a level with no help. */
   | { kind: 'level_clean'; level: string }
   /** Get 3 stars on every puzzle of a level (each section of its boss). */

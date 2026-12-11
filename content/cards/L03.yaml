@@ -1,9 +1,9 @@
 level: L03
 cards:
   - id: L03-mux-def
-    type: definition
-    front: 'What does a multiplexer (MUX) do?'
-    back: 'It connects one of its data inputs to its output. The select lines choose the input.'
+    type: predict
+    front: 'A 4:1 MUX has S1 S0 = 0 1, and D0 = 0, D1 = 1, D2 = 1, D3 = 0. What is OUT?'
+    back: '1. S = 01 picks D1.'
     tags: [mux]
   - id: L03-mux-predict
     type: predict
@@ -11,14 +11,14 @@ cards:
     back: '0. S = 1 selects B.'
     tags: [mux]
   - id: L03-demux-def
-    type: definition
-    front: 'What does a demultiplexer (DEMUX) do?'
-    back: 'It sends one input to the output that the select lines choose. The other outputs are 0.'
+    type: predict
+    front: 'A 1-to-4 DEMUX gets IN = 1 and S = 10. Which output is 1?'
+    back: 'Y2. The DEMUX sends IN to the output that S names; the others are 0.'
     tags: [demux]
   - id: L03-decoder-def
-    type: definition
-    front: 'What does a 2-to-4 decoder do?'
-    back: 'It sets the output whose number is on the inputs to 1. The other outputs are 0.'
+    type: predict
+    front: 'A 2-to-4 decoder gets A1 A0 = 1 0. Which outputs are 1?'
+    back: 'Only Y2. A decoder sets the output whose number is on its inputs.'
     tags: [decoder]
   - id: L03-onehot-def
     type: definition
@@ -31,9 +31,9 @@ cards:
     back: 'None. EN = 0 sets all outputs to 0.'
     tags: [decoder, enable]
   - id: L03-encoder-def
-    type: definition
-    front: 'What does a 4-to-2 encoder do?'
-    back: 'It gives the number of its one-hot input as 2 bits. It is the opposite of a decoder.'
+    type: predict
+    front: 'A 4-to-2 encoder gets I2 = 1 and the other inputs 0. What does it give?'
+    back: '10, the number 2. An encoder gives the number of the input that is 1.'
     tags: [encoder]
   - id: L03-mux4-predict
     type: predict

@@ -1,9 +1,9 @@
 level: L06
 cards:
   - id: L06-shift-def
-    type: definition
-    front: 'What does a logical shift left by one place do to a byte?'
-    back: 'Each bit moves one place up. Bit 0 gets 0, and bit 7 falls out into the carry.'
+    type: predict
+    front: 'Shift 1010 0011 left by one place. What is the result, and which bit falls out?'
+    back: '0100 0110. Bit 7, a 1, falls out; bit 0 gets 0.'
     tags: [shift]
   - id: L06-shl-mul
     type: predict
@@ -21,9 +21,9 @@ cards:
     back: 'Bit 7 is the sign. A copy keeps a negative number negative, so −4 becomes −2.'
     tags: [shift, twos-complement]
   - id: L06-rotate-def
-    type: definition
-    front: 'What is the difference between a shift and a rotate?'
-    back: 'A shift loses the bit that falls out. A rotate puts it back in at the other end.'
+    type: predict
+    front: 'Rotate 1000 0001 left by one place. What is the result?'
+    back: '0000 0011. The bit that falls out of bit 7 comes back in at bit 0.'
     tags: [rotate]
   - id: L06-mux8-why
     type: why
@@ -32,13 +32,13 @@ cards:
     tags: [mux, bus]
   - id: L06-alu-def
     type: definition
-    front: 'What is an ALU, and what does its op code do?'
-    back: 'The unit that does arithmetic and logic. The op code selects which result goes out.'
+    front: 'What is an ALU, and what does its opcode do?'
+    back: 'The unit that does arithmetic and logic. The opcode selects which result goes out.'
     tags: [alu, op-code]
   - id: L06-flags-def
-    type: definition
-    front: 'What do the flags Z, N, C and V mean?'
-    back: 'Z: the result is 0. N: bit 7 is 1. C: carry out. V: signed overflow.'
+    type: predict
+    front: 'The ALU computes 0x7F + 1 = 1000 0000. What are Z and N?'
+    back: 'Z = 0 (the result is not 0) and N = 1 (bit 7 is 1).'
     tags: [flags]
   - id: L06-cmp-def
     type: why
@@ -49,3 +49,13 @@ cards:
     type: drill
     front: 'Carry or overflow?'
     drill: { format: flags, width: 8 }
+  - id: L06-shr-predict
+    type: predict
+    front: 'Logical shift right of 1001 0000 by one place. What is the result?'
+    back: '0100 1000. Every bit moves down one place, and bit 7 gets 0.'
+    tags: [shift]
+  - id: L06-asr-predict
+    type: predict
+    front: 'Arithmetic shift right of 1001 0000 (−112) by one place. What is the result?'
+    back: '1100 1000 (−56). Bit 7 keeps its value, so the sign stays.'
+    tags: [shift]

@@ -11,14 +11,14 @@ cards:
     back: 'Edge cases find the bugs that a normal input hides, such as a wrong start value.'
     tags: [performance]
   - id: L17-cpi-def
-    type: definition
-    front: 'What is CPI?'
-    back: 'Clock cycles per instruction: cycles divided by instructions.'
+    type: predict
+    front: 'A program takes 6,000 cycles for 2,000 instructions. What is its CPI?'
+    back: '3: cycles ÷ instructions.'
     tags: [performance]
   - id: L17-iron-law
-    type: definition
-    front: 'What is the iron law of performance?'
-    back: 'Time = instruction count × CPI × clock period.'
+    type: predict
+    front: '1,000 instructions, CPI 4, clock period 10 ns. How long does the program run?'
+    back: '40 microseconds: 1,000 × 4 × 10 ns.'
     tags: [performance]
   - id: L17-iron-predict
     type: predict

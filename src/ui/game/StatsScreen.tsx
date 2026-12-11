@@ -12,7 +12,7 @@ import { hasStars } from './common.tsx';
 import { useGame } from './store.ts';
 import { streakOf } from '../../core/streak.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
-import { rankOf, xpOf } from '../../core/xp.ts';
+import { rankOf } from '../../core/xp.ts';
 
 /** A concept or error id as words: "universal-gate" → "universal gate". */
 const words = (id: string) => id.replace(/-/g, ' ');
@@ -243,7 +243,7 @@ function ReviewStreak() {
   const events = useGame((s) => s.events);
   const progress = useGame((s) => s.progress);
   const st = streakOf(events, bundle);
-  const rank = rankOf(xpOf(progress));
+  const rank = rankOf(progress);
   return (
     <p>
       Longest review streak: {st.longest} day{st.longest === 1 ? '' : 's'} · streak freezes left:{' '}

@@ -4,8 +4,9 @@ world: 6
 level: L18
 type: lesson
 title: 'Lesson: pipelines and hazards'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - pipeline
   - branch-prediction
@@ -38,24 +39,39 @@ requires: [L17-boss]
 worksheet:
   fields:
     - id: cycles
+      concept: pipeline
       label: With no stalls, how many cycles do 10 instructions take in a 5-stage pipeline?
       kind: number
       answer: 14
     - id: raw
-      label: 'ADD R1, R2 then SUB R3, R1: which kind of hazard is this? (data, control or structural)'
+      concept: pipeline
+      label: 'OR R2, R3 then AND R0, R2: which kind of hazard is this? (data, control or structural)'
       kind: text
       answer: data
     - id: fwd
+      concept: pipeline
       label: Which fix sends a result from a later stage straight back to EX?
       kind: text
       answer: forwarding
       accept:
         - bypassing
+    - id: w-time
+      label: '500 instructions run at CPI 2 on a 1 MHz clock. How many microseconds does that take?'
+      kind: number
+      answer: 1000
+      concept: performance
+      warmup: true
+    - id: w-sw
+      label: 'The switches show 0000 0011. A load from F0 puts them in R0. What is R0? (decimal)'
+      kind: number
+      answer: 3
+      concept: io
+      warmup: true
 hints:
   - cost: 0
     text: n instructions take n + 4 cycles.
   - cost: 0
-    text: SUB needs the R1 that ADD writes.
+    text: AND needs the R2 that OR writes.
   - cost: 0
     text: Also called bypassing.
 solution:
@@ -65,7 +81,7 @@ solution:
     failed_runs: 3
   steps:
     - 10 + 4 = 14 cycles.
-    - 'SUB reads R1 before ADD writes it: a data hazard (RAW).'
+    - 'AND reads R2 before OR writes it: a data hazard (RAW).'
     - Forwarding (bypassing).
   why: Each answer comes from one section of the lesson above.
   wrong_answers:

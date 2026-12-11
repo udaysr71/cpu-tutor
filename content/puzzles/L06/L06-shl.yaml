@@ -1,5 +1,5 @@
 id: L06-shl
-content_version: 6
+content_version: 35
 world: 2
 level: L06
 type: build
@@ -45,6 +45,6 @@ solution:
         why_wrong: 'This shifts right. 0000 0001 becomes 0000 0000, not 0000 0010.',
       }
 why_it_works: 'In base 2, moving every digit one place left multiplies by 2, as moving a digit left in base 10 multiplies by 10.'
-real_world: 'Compilers often change x * 2 into a shift left. It costs no gates in the ALU, only wires.'
+real_world: 'Programs that translate code (compilers, Level 15) often change x × 2 into a shift left. It costs no gates in the ALU, only wires.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L06-shift-def, L06-shl-mul]

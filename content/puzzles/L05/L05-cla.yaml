@@ -1,5 +1,5 @@
 id: L05-cla
-content_version: 32
+content_version: 35
 world: 2
 level: L05
 type: optimize
@@ -45,7 +45,7 @@ solution:
     - 'For each bit: ng = NAND(A, B), g = NOT ng, t = A OR B for the carries, p = A XOR B for the sum.'
     - 'For each carry, make one NAND for each product term, for example NAND(t1, g0).'
     - 'NAND the terms together with ng of the bit below. That is the AND-OR of the carry, in NANDs.'
-    - 'S bit i = p_i XOR c_i. COUT = c4.'
+    - 'Sum bit i = p of bit i XOR c of bit i. COUT = c4.'
   why: 'Each carry is a two-level formula of the inputs, so no carry waits for the carry below it.'
   gate_count_note: 'About 98 NANDs, against 36 for the ripple-carry adder: speed costs area.'
   wrong_answers:
@@ -54,6 +54,6 @@ solution:
         why_wrong: 'The carries leave out the CIN term, so an addition with CIN = 1 can be wrong.',
       }
 why_it_works: 'Carry i is 1 if some bit below generates a carry and every bit between them propagates it.'
-real_world: 'Fast CPUs use prefix adders, such as Kogge-Stone, a carry-lookahead tree with a depth of log2(n) steps.'
+real_world: 'Fast CPUs use prefix adders, such as Kogge-Stone, a carry-lookahead tree whose depth grows by one step each time the width doubles: about 3 steps for 8 bits, 6 for 64.'
 points: { pass: 10, star: 5, side_quest: 10 }
 cards: [L05-cla-def, L05-cla-why]

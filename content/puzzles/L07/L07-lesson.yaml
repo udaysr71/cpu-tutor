@@ -4,8 +4,9 @@ world: 3
 level: L07
 type: lesson
 title: 'Lesson: latches, flip-flops and the clock'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the overview of this level and answer the questions at
+  the end. A puzzle that needs more explains it on a page of its own, just before you start it.
 concepts:
   - flip-flop
   - clock
@@ -42,19 +43,34 @@ requires: [L06-boss]
 worksheet:
   fields:
     - id: edge
+      concept: edge
       label: 'A flip-flop changes Q at which moment of the clock: the rising edge or while CLK is 1?'
       kind: text
       answer: rising edge
       accept:
         - rising
     - id: freq
+      concept: clock
       label: A clock period is 1 nanosecond (one billionth of a second). What is its frequency in GHz?
       kind: number
       answer: 1
     - id: hold
+      concept: flip-flop
       label: 'In an SR latch, what does S = 0 and R = 0 do: set, reset or hold?'
       kind: text
       answer: hold
+    - id: w-shl
+      label: 'Shift 0000 0011 left by two places. What is the result in decimal?'
+      kind: number
+      answer: 12
+      concept: shift
+      warmup: true
+    - id: w-sum
+      label: 'A full adder gets A = 0, B = 1 and carry-in 1. What is its sum bit S?'
+      kind: number
+      answer: 0
+      concept: full-adder
+      warmup: true
 hints:
   - cost: 0
     text: Edge-triggered means it changes only at an edge.

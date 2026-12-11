@@ -3,17 +3,23 @@
  * then the 5-question mastery check. A failed check points to the puzzles to repair.
  */
 import { useState, type CSSProperties } from 'react';
-import { answerHash, gradeMastery, MASTERY_PASS } from '../../core/mastery.ts';
+import {
+  answeredRight,
+  caseOf,
+  gradeMastery,
+  MASTERY_PASS,
+  variantFor,
+} from '../../core/mastery.ts';
 import { backupNow } from './backup.ts';
 import { isOpen, puzzleProgress } from '../../core/progress.ts';
 import type { PublicPuzzle } from '../../engine/index.ts';
 import { Balance } from './Balance.tsx';
-import { EarnedLine, hasStars, useOpenedOnce } from './common.tsx';
-import { HelpPanel } from './HelpPanel.tsx';
+import { CircuitReplay } from './CircuitReplay.tsx';
+import { WorldClear } from './ChipTree.tsx';
+import { CourseEnd, EarnedLine, hasStars, nextHook, useOpenedOnce } from './common.tsx';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
 import { RichText } from './RichText.tsx';
 import { useGame } from './store.ts';
-import { unitOf } from './unit.ts';
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
@@ -23,23 +29,29 @@ function MasteryCheck({ boss }: { boss: PublicPuzzle }) {
   const record = useGame((s) => s.record);
   const open = useGame((s) => s.open);
   const questions = boss.mastery_check ?? [];
+  const progress = useGame((s) => s.progress);
+  // Each attempt shows the next case of each question, so a retry is not a re-read.
+  const attempt = puzzleProgress(progress, boss.id).masteryRuns;
+  const shown = questions.map((q) => variantFor(q, attempt));
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const last = [...events]
     .reverse()
     .find((e) => e.type === 'mastery_answered' && e.puzzle === boss.id);
   const result =
     last?.type === 'mastery_answered'
-      ? gradeMastery(boss, bundle.solution_salt, last.answers)
+      ? gradeMastery(boss, bundle.solution_salt, last.answers, last.variants)
       : null;
   // Questions the last submission got wrong, and the puzzles that teach their concepts.
   const wrong =
     last?.type === 'mastery_answered' && result && !result.passed
       ? questions.filter(
           (q, i) =>
-            answerHash(bundle.solution_salt, boss.id, q.id, last.answers[i] ?? -1) !==
-            q.answer_hash,
+            !answeredRight(bundle.solution_salt, boss.id, q, last.variants, i, last.answers[i]),
         )
       : [];
+  const wrongIdeas = [
+    ...new Set(wrong.map((q) => (q.concept ?? boss.concepts[0] ?? '').replace(/-/g, ' '))),
+  ].filter(Boolean);
   const repair = bundle.puzzles.filter(
     (p) => p.id !== boss.id && wrong.some((q) => q.concept && p.concepts.includes(q.concept)),
   );
@@ -48,11 +60,14 @@ function MasteryCheck({ boss }: { boss: PublicPuzzle }) {
   const submit = () => {
     if (!complete) return;
     const sent = answers as number[];
-    void record({ type: 'mastery_answered', puzzle: boss.id, answers: sent }).then(() => {
-      // A finished level: write the backup file if the player chose a folder (no prompt here).
-      if (gradeMastery(boss, bundle.solution_salt, sent).passed)
-        void backupNow(false).catch(() => undefined);
-    });
+    // Always record the cases shown: an event without them is graded as a save from before.
+    void record({ type: 'mastery_answered', puzzle: boss.id, answers: sent, variants: shown }).then(
+      () => {
+        // A finished level: write the backup file if the player chose a folder (no prompt here).
+        if (gradeMastery(boss, bundle.solution_salt, sent, shown).passed)
+          void backupNow(false).catch(() => undefined);
+      },
+    );
     setAnswers(questions.map(() => null));
   };
 
@@ -76,10 +91,8 @@ function MasteryCheck({ boss }: { boss: PublicPuzzle }) {
               Level summary
             </button>
           )}
-          {!result.passed && wrong.length > 0 && (
-            <p>
-              Check these questions again: {wrong.map((q) => questions.indexOf(q) + 1).join(', ')}.
-            </p>
+          {!result.passed && wrongIdeas.length > 0 && (
+            <p>Look at these ideas again: {wrongIdeas.join(', ')}. The next try asks new cases.</p>
           )}
           {repair.length > 0 && (
             <p>
@@ -98,24 +111,31 @@ function MasteryCheck({ boss }: { boss: PublicPuzzle }) {
         </div>
       )}
       <ol className="questions">
-        {questions.map((q, qi) => (
-          <li key={q.id}>
-            <p>
-              <RichText text={q.question} />
-            </p>
-            {q.choices.map((c, ci) => (
-              <label key={ci} className="choice">
-                <input
-                  type="radio"
-                  name={`${boss.id}-${q.id}`}
-                  checked={answers[qi] === ci}
-                  onChange={() => setAnswers((a) => a.map((x, i) => (i === qi ? ci : x)))}
-                />{' '}
-                <RichText text={c} />
-              </label>
-            ))}
-          </li>
-        ))}
+        {questions.map((q, qi) => {
+          const c0 = caseOf(q, shown[qi]!);
+          return (
+            <li key={`${q.id}-${shown[qi]}`}>
+              {/* A group named by its question, so a screen reader says the question with each
+                  choice (accessibility review N5). */}
+              <fieldset className="quiz-q" aria-labelledby={`${boss.id}-${q.id}-q`}>
+                <p id={`${boss.id}-${q.id}-q`}>
+                  <RichText text={c0.question} />
+                </p>
+                {c0.choices.map((c, ci) => (
+                  <label key={ci} className="choice">
+                    <input
+                      type="radio"
+                      name={`${boss.id}-${q.id}`}
+                      checked={answers[qi] === ci}
+                      onChange={() => setAnswers((a) => a.map((x, i) => (i === qi ? ci : x)))}
+                    />{' '}
+                    <RichText text={c} />
+                  </label>
+                ))}
+              </fieldset>
+            </li>
+          );
+        })}
       </ol>
       <button
         className="primary"
@@ -142,7 +162,7 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
   const boss = puzzleProgress(progress, puzzle.id);
   const i = bundle.puzzles.findIndex((p) => p.id === puzzle.id);
   const next = bundle.puzzles[i + 1] ?? null;
-  const unit = unitOf(puzzle)!;
+  const nextLesson = bundle.puzzles.slice(i + 1).find((p) => p.type === 'lesson') ?? null;
 
   return (
     <main className="boss-screen">
@@ -211,6 +231,8 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
         {boss.passed && (
           <section className="result">
             <h2 className="stamp-head">Boss cleared</h2>
+            <CircuitReplay boss={puzzle} />
+            {next && next.world !== puzzle.world && <WorldClear world={puzzle.world} />}
             {hasStars(puzzle) && (
               <p>Stars: {stars(boss.bestStars)} (the lowest of your sections)</p>
             )}
@@ -224,12 +246,17 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
                 <RichText text={puzzle.real_world} />
               </p>
             )}
+            {nextHook(nextLesson) && (
+              <p className="next-hook">
+                <strong>Next level:</strong> {nextHook(nextLesson)}
+              </p>
+            )}
             {next && isOpen(next, progress) ? (
               <button className="primary" onClick={() => open({ kind: 'puzzle', id: next.id })}>
                 Next: {next.title}
               </button>
             ) : (
-              !next && <p className="note">You passed the last puzzle.</p>
+              !next && <CourseEnd />
             )}
           </section>
         )}
@@ -238,7 +265,9 @@ export function BossScreen({ puzzle }: { puzzle: PublicPuzzle }) {
         ) : (
           <p className="note">Pass every section to open the mastery check.</p>
         )}
-        <HelpPanel unit={unit} onRebuild={() => undefined} />
+        {/* No boss-wide hint ladder here: each section has its own, tied to what that section asks
+            (learning review #22). Old hint events of the boss stay valid in the ledger. */}
+        <p className="note">Hints are in each section: open a section to see its hints.</p>
       </div>
     </main>
   );

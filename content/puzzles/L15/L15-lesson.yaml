@@ -1,11 +1,12 @@
 id: L15-lesson
-content_version: 31
+content_version: 35
 world: 5
 level: L15
 type: lesson
 title: 'Lesson: assembly and the toolchain'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - assembly
   - loops
@@ -31,26 +32,42 @@ requires: [L14-boss]
 worksheet:
   fields:
     - id: pass
+      concept: assembly
       label: 'In which pass does a two-pass assembler give each label its address: 1 or 2?'
       kind: number
       answer: 1
     - id: size
+      concept: assembly
       label: On your CPU, how many bytes does CALL take?
       kind: number
       answer: 2
     - id: tool
-      label: Which program turns bytes back into assembly text?
-      kind: text
-      answer: disassembler
-      accept:
-        - a disassembler
+      concept: assembly
+      label: LDI R0, 1 (2 bytes) is at 0x05. Then come ADD R0, R1 (1 byte) and the label end. Which address is end? (hex)
+      kind: number
+      base: 16
+      answer: '08'
+    - id: w-sp
+      label: 'SP is E0. After two PUSHes and one POP, what is SP? (hex)'
+      kind: number
+      base: 16
+      answer: 'DF'
+      concept: stack
+      warmup: true
+    - id: w-jmp
+      label: 'JMP 0x10 is at address 0x04. Which address runs next? (hex)'
+      kind: number
+      base: 16
+      answer: '10'
+      concept: branches
+      warmup: true
 hints:
   - cost: 0
-    text: Pass 1 builds the symbol table.
+    text: "See 'How an assembler works' in the lesson. In which pass is the symbol table built?"
   - cost: 0
-    text: LDI, the jumps and CALL take 2 bytes.
+    text: "See 'Your CPU's full instruction set' in the Level 13 lesson. Which instructions carry a second byte?"
   - cost: 0
-    text: It does the opposite of an assembler.
+    text: Add the bytes of each line to the address where it starts.
 solution:
   cost: 0
   unlock_after:
@@ -59,7 +76,7 @@ solution:
   steps:
     - Pass 1 gives each label its address.
     - 'CALL takes 2 bytes: the opcode and the address.'
-    - A disassembler turns bytes back into text.
+    - '0x05 + 2 = 0x07 for ADD, + 1 = 0x08 for end.'
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
     - answers:

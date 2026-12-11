@@ -21,9 +21,9 @@ cards:
     back: 'Pass 1 finds the address of each label (the symbol table). Pass 2 writes the bytes.'
     tags: [assembly]
   - id: L15-symtab-def
-    type: definition
-    front: 'What is a symbol table?'
-    back: 'A list of each label and its address.'
+    type: predict
+    front: 'LDI R0, 0 (2 bytes) is at 0x00. The next line is loop: ADD R0, R1. What is loop in the symbol table?'
+    back: '0x02: the address of the line after the 2-byte LDI.'
     tags: [assembly]
   - id: L15-directive-def
     type: definition
@@ -31,9 +31,9 @@ cards:
     back: 'A line for the assembler, not for the CPU, for example .org (move to an address) or .byte (put data).'
     tags: [assembly]
   - id: L15-disasm-def
-    type: definition
-    front: 'What does a disassembler do?'
-    back: 'It turns bytes of machine code back into assembly text.'
+    type: predict
+    front: 'Disassemble the bytes 94 05.'
+    back: 'LDI R1, 0x05. 9 is LDI, 4 = 01 00 names R1, and 05 is the value.'
     tags: [assembly]
   - id: L15-emulator-def
     type: definition

@@ -56,9 +56,9 @@ cards:
     back: 'A compare sets the flags, and a conditional jump skips the code that must not run.'
     tags: [branches]
   - id: L13-trace-def
-    type: definition
-    front: 'What is a trace table?'
-    back: 'A table with one row per step of a program and one column per register or variable.'
+    type: predict
+    front: 'A trace row says R0 = 1, R1 = 3. Then ADD R0, R1 runs. What is R0 in the next row?'
+    back: '4. A trace table has one row per step, with the registers after that step.'
     tags: [loops]
   - id: L13-mul-loop
     type: predict
@@ -80,3 +80,18 @@ cards:
     front: 'After CMP 100, −100, N = 1. Why is JN wrong as "less than" here, and which jump is right?'
     back: '100 − (−100) = 200 overflows a signed byte, so V = 1 and N is wrong. JL jumps when N ≠ V, which is right even with overflow.'
     tags: [branches, flags]
+  - id: L13-isa-change
+    type: compare
+    front: 'What changed from the one-byte ISA of Level 12 to the ISA of Level 13?'
+    back: 'The opcode grew from bits 7–5 (8 operations) to bits 7–4 (16). RD moved to bits 3–2 and RS to bits 1–0. MOV is now 8, LDI 9 and HALT F, and LDI and the jumps take a second byte.'
+    tags: [isa]
+  - id: L13-encode-predict
+    type: predict
+    front: 'In the Level 13 ISA (MOV = 8, opcode in bits 7–4, RD in 3–2, RS in 1–0), encode MOV R1, R3.'
+    back: '1000 01 11 = 0x87.'
+    tags: [isa]
+  - id: L13-decode-predict
+    type: predict
+    front: 'In the Level 13 ISA (LDI = 9), the bytes are 9C 05. Which instruction is it?'
+    back: '9C = 1001 11 00: opcode 9 (LDI), RD = 3. The second byte is the value: LDI R3, 5.'
+    tags: [isa]

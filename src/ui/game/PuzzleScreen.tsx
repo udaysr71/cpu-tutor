@@ -13,10 +13,19 @@ import { useWorkbench } from '../workbench/store.ts';
 import type { GradeResult } from '../workbench/useSimulation.ts';
 import { Workbench } from '../workbench/Workbench.tsx';
 import { Balance } from './Balance.tsx';
+import { BeforeYouStart } from './BeforeYouStart.tsx';
 import { BossScreen } from './BossScreen.tsx';
 import { HelpPanel } from './HelpPanel.tsx';
 import { RichText } from './RichText.tsx';
-import { EarnedLine, hasStars, starRule, starTargets, starText, useOpenedOnce } from './common.tsx';
+import {
+  CourseEnd,
+  EarnedLine,
+  hasStars,
+  starRule,
+  Stars,
+  starTargets,
+  useOpenedOnce,
+} from './common.tsx';
 import { useGame } from './store.ts';
 import { circuitSlip, PassMoment } from './PassMoment.tsx';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
@@ -82,7 +91,7 @@ export function ResultPanel({ unit, next }: { unit: Unit; next: PublicPuzzle | n
       {targets ? (
         <>
           <p>
-            Best: {starText(pp.bestStars)}
+            Best: <Stars n={pp.bestStars} />
             {pp.bestGates !== null && pp.bestGates !== undefined && ` · ${pp.bestGates} NAND`}
           </p>
           <p className="note">{starRule(targets)}</p>
@@ -146,7 +155,7 @@ export function ResultPanel({ unit, next }: { unit: Unit; next: PublicPuzzle | n
               Next: {next.title}
             </button>
           )}
-          {!next && <p className="note">You passed the last puzzle.</p>}
+          {!next && <CourseEnd />}
         </>
       )}
     </section>
@@ -157,6 +166,16 @@ export function PuzzleScreen({ id, section }: { id: string; section?: string }) 
   const bundle = useGame((s) => s.bundle)!;
   const puzzle = bundle.puzzles.find((p) => p.id === id);
   if (!puzzle) return <p className="note">This puzzle is no longer in the game.</p>;
+  // A boss section is read at the boss: its "Before you start" page shows on the boss screen.
+  if (section !== undefined) return <PuzzleBody puzzle={puzzle} section={section} />;
+  return (
+    <BeforeYouStart puzzle={puzzle}>
+      <PuzzleBody puzzle={puzzle} />
+    </BeforeYouStart>
+  );
+}
+
+function PuzzleBody({ puzzle, section }: { puzzle: PublicPuzzle; section?: string }) {
   if (puzzle.sections && section === undefined) return <BossScreen puzzle={puzzle} />;
   const unit = unitOf(puzzle, section);
   if (!unit) return <p className="note">Section "{section}" is not in this puzzle.</p>;

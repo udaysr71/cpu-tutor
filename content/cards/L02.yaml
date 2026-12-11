@@ -1,9 +1,9 @@
 level: L02
 cards:
   - id: L02-xnor-def
-    type: definition
-    front: 'When does an XNOR gate give 1?'
-    back: 'When its inputs are equal. XNOR = NOT(A XOR B).'
+    type: predict
+    front: 'What are XNOR(1, 1) and XNOR(1, 0)?'
+    back: '1 and 0. XNOR gives 1 when its inputs are equal.'
     tags: [xnor]
   - id: L02-xnor-predict
     type: predict
@@ -21,9 +21,9 @@ cards:
     back: "NOR. By De Morgan's law, (NOT A) AND (NOT B) = NOT(A OR B)."
     tags: [de-morgan, nor]
   - id: L02-minterm-def
-    type: definition
-    front: 'What is a minterm?'
-    back: 'An AND term that has each input once, plain or inverted. It is 1 in exactly one row of the truth table.'
+    type: predict
+    front: 'Write the minterm that is 1 only in the row A = 1, B = 0, C = 1.'
+    back: 'A AND (NOT B) AND C. Each input appears once: plain where it is 1, inverted where it is 0.'
     tags: [minterm]
   - id: L02-sop-def
     type: definition
@@ -41,11 +41,16 @@ cards:
     back: '1. Two of the three inputs are 1.'
     tags: [majority]
   - id: L02-parity-def
-    type: definition
-    front: 'What does an even parity bit do?'
-    back: 'It makes the number of 1s even. For data bits A, B, C, D it is A XOR B XOR C XOR D.'
+    type: predict
+    front: 'Data bits 1101. What is the even parity bit?'
+    back: '1. Three 1s plus the parity bit make four, an even number: 1 XOR 1 XOR 0 XOR 1 = 1.'
     tags: [parity, xor]
   - id: L02-drill-gates-row
     type: drill
     front: 'Truth table rows'
     drill: { family: gates2, format: row }
+  - id: L02-or-demorgan
+    type: why
+    front: 'Why does NAND(NOT A, NOT B) give A OR B? Use De Morgan.'
+    back: "NAND(NOT A, NOT B) = NOT(NOT A AND NOT B). By De Morgan's law that is NOT NOT A OR NOT NOT B = A OR B."
+    tags: [de-morgan]

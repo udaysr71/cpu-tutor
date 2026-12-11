@@ -1,13 +1,61 @@
 /**
- * The daily puzzle: one 3-input function per
- * day, seeded by the local date. This is the one place where the date picks content (CLAUDE.md
- * rule 3). The date is stored in each daily_attempt event, so every result comes from the log.
- * No points: a player can change the device clock, and points must not be farmed (rule 7).
+ * The daily puzzle, seeded by the local date. This is the one place where the date picks content
+ * (CLAUDE.md rule 3). The date is stored in each daily_attempt event, so every result comes from
+ * the log. No points: a player can change the device clock, and points must not be farmed (rule 7).
+ *
+ * The format rotates over the worlds the player has opened (learning review #10, game designer
+ * review #23): a 3-input truth table to build (World 1), or three questions of one kind: number
+ * formats or flags (World 2), latch or flip-flop (World 3), decode a byte (World 5), hazards,
+ * cache misses or a branch predictor (World 6).
  */
-import type { GradeSpec } from '../engine/index.ts';
+import type { Bundle, GradeSpec } from '../engine/index.ts';
+import { generatedVariant, type DrillVariant } from './drill.ts';
 import type { GameEvent } from './events.ts';
 import type { Progress } from './progress.ts';
 import { createRng, hashString } from './rng.ts';
+
+/** The kinds of daily puzzle, and the world that opens each. */
+export const DAILY_KINDS: readonly { kind: string; world: number; title: string }[] = [
+  { kind: 'build', world: 1, title: 'Build a 3-input function' },
+  { kind: 'convert', world: 2, title: 'Number formats' },
+  { kind: 'flags', world: 2, title: 'Carry or overflow?' },
+  { kind: 'latch-ff', world: 3, title: 'Latch or flip-flop?' },
+  { kind: 'decode', world: 5, title: 'Decode a byte' },
+  { kind: 'hazard', world: 6, title: 'RAW, WAR or WAW?' },
+  { kind: 'miss', world: 6, title: 'Hit or miss?' },
+  { kind: 'predictor', world: 6, title: 'Branch predictor states' },
+];
+/** Questions in a quiz day. */
+export const DAILY_QUESTIONS = 3;
+
+/** Worlds in which the player has passed a puzzle. */
+export function openedWorlds(bundle: Pick<Bundle, 'puzzles'>, progress: Progress): number[] {
+  return [
+    ...new Set(
+      bundle.puzzles.filter((p) => progress.puzzles[p.id]?.passed === true).map((p) => p.world),
+    ),
+  ].sort((a, b) => a - b);
+}
+
+/** The kind of a date's daily puzzle, from the kinds of the opened worlds. */
+export function dailyKind(date: string, worlds: readonly number[]): string {
+  const kinds = DAILY_KINDS.filter((k) => k.world === 1 || worlds.includes(k.world));
+  const rng = createRng(hashString(`daily-kind:${date}`));
+  return kinds[rng.int(0, kinds.length - 1)]!.kind;
+}
+
+/** True when every question of a quiz day is answered right. */
+export function quizRight(date: string, kind: string, answers: readonly number[]): boolean {
+  if (!DAILY_KINDS.some((k) => k.kind === kind && k.kind !== 'build')) return false;
+  return dailyQuestions(date, kind).every((q, i) => answers[i] === q.answer);
+}
+
+/** The questions of a quiz day. */
+export function dailyQuestions(date: string, kind: string): DrillVariant[] {
+  return Array.from({ length: DAILY_QUESTIONS }, (_, i) =>
+    generatedVariant(kind, hashString(`daily:${date}:${kind}#${i}`)),
+  );
+}
 
 export const DAILY_INPUTS = ['A', 'B', 'C'] as const;
 export const DAILY_OUTPUT = 'OUT';
@@ -67,6 +115,8 @@ export function dailySpec(date: string, chips: readonly string[]): GradeSpec {
 
 export interface DailyDay {
   date: string;
+  /** 'build', or the kind of a quiz day. */
+  kind: string;
   runs: number;
   passed: boolean;
   /** Fewest gates of a passing run (NAND gates, chips counted by their insides). */
@@ -82,12 +132,19 @@ export function dailyHistory(events: readonly GameEvent[]): DailyDay[] {
     if (e.type !== 'daily_attempt') continue;
     const d = days.get(e.date) ?? {
       date: e.date,
+      kind: e.kind ?? 'build',
       runs: 0,
       passed: false,
       bestGates: null,
       bestDepth: null,
     };
     d.runs++;
+    // A quiz day is graded from its answers again, so the result comes from the log.
+    if (e.kind !== undefined && e.kind !== 'build') {
+      if (quizRight(e.date, e.kind, e.answers ?? [])) d.passed = true;
+      days.set(e.date, d);
+      continue;
+    }
     if (e.status === 'pass' && e.gate_count !== null) {
       d.passed = true;
       const better =

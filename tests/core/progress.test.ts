@@ -15,7 +15,7 @@ import {
   type Puzzle,
 } from '../../src/engine/index.ts';
 import { buildContent, loadContent } from '../../scripts/lib/content.ts';
-import { rankOf, xpOf } from '../../src/core/xp.ts';
+import { rankOf } from '../../src/core/xp.ts';
 
 const root = fileURLToPath(new URL('../../content', import.meta.url));
 const content = loadContent(root);
@@ -75,6 +75,7 @@ describe('progress from the event log', () => {
       'L05-inc',
       'L05-boss',
       'L05-cla',
+      'L05-fix',
       'L06-lesson',
       'L06-shl',
       'L06-shr',
@@ -88,6 +89,7 @@ describe('progress from the event log', () => {
       'L07-dff',
       'L07-dffe',
       'L07-boss',
+      'L07-fix',
       'L08-lesson',
       'L08-reg8',
       'L08-bus4',
@@ -97,6 +99,7 @@ describe('progress from the event log', () => {
       'L09-lesson',
       'L09-gray',
       'L09-ring',
+      'L09-mealy',
       'L09-boss',
       'L10-lesson',
       'L10-ram4',
@@ -111,6 +114,7 @@ describe('progress from the event log', () => {
       'L12-decode',
       'L12-control',
       'L12-boss',
+      'L12-fix',
       'L13-lesson',
       'L13-branch',
       'L13-fix',
@@ -131,8 +135,8 @@ describe('progress from the event log', () => {
       'L16-seg7',
       'L16-echo',
       'L16-wait',
-      'L16-boss',
       'L16-irq',
+      'L16-boss',
       'L17-lesson',
       'L17-max',
       'L17-perf',
@@ -145,10 +149,12 @@ describe('progress from the event log', () => {
       'L18-predict',
       'L18-boss',
       'L18-btb',
+      'L18-fix',
       'L19-lesson',
       'L19-split',
       'L19-hit',
       'L19-trace',
+      'L19-rows',
       'L19-vm',
       'L19-boss',
       'L19-clocked',
@@ -166,6 +172,7 @@ describe('progress from the event log', () => {
       'L21-mul4',
       'L21-mac',
       'L21-neuron',
+      'L21-neuron-mac',
       'L21-quant',
       'L21-memory',
       'L21-boss',
@@ -274,7 +281,7 @@ describe('progress from the event log', () => {
     }
     const progress = deriveProgress(events, bundle);
     // The whole course reaches the top rank.
-    expect(rankOf(xpOf(progress)).name).toBe('Architect');
+    expect(rankOf(progress).name).toBe('Architect');
     expect(Object.keys(progress.chips).sort()).toEqual([
       'ADD4',
       'ADD8',

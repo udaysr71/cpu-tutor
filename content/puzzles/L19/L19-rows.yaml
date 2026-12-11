@@ -1,0 +1,65 @@
+id: L19-rows
+content_version: 35
+world: 6
+level: L19
+type: program
+title: Rows or columns?
+brief: >-
+  A 4 × 4 table of bytes is stored row by row at 80–8F. The program given to you adds all 16 into
+  R0, but it reads the table column by column. Your CPU now has a small data cache: 2 lines of 4
+  bytes, and each miss makes the CPU wait 10 cycles for RAM. Run the program and watch the cache
+  panel: every read is a miss. Change the program so
+  R0 gets the same sum with at most 8 misses for each table.
+concepts: [cache, locality, loops]
+terms: []
+requires: [L19-trace]
+start_program: programs/L19-rows-start.asm
+program_tests:
+  format: asm
+  cpu: references/cpu.json
+  max_cycles: 2000
+  cache: { lines: 2, block: 4, penalty: 10 }
+  cases:
+    - {
+        name: '1 to 16',
+        data: [{ at: 0x80, bytes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] }],
+        expect: { R0: 136, max_misses: 8 },
+      }
+    - {
+        name: 'Rows of 1, 2, 3, 4',
+        data: [{ at: 0x80, bytes: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4] }],
+        expect: { R0: 40, max_misses: 8 },
+      }
+stars: { bytes: [23, 18, 15] }
+hints:
+  - { cost: 0, text: 'Step the program and watch the cache panel. Which line does each read use?' }
+  - {
+      cost: 5,
+      text: 'Rows 0 and 2 use line 0, rows 1 and 3 use line 1. Reading down a column replaces a line before its other 3 bytes are used.',
+    }
+  - {
+      cost: 10,
+      text: 'Read the addresses in order, 80, 81, 82 … 8F: add 1 to R1 each time and stop at 90.',
+    }
+misconceptions:
+  - match: { program_equals: programs/L19-rows-short.asm }
+    hint: 'R0 is short by the last byte. Which address does your loop stop at?'
+    error_type: loop-off-by-one
+solution:
+  cost: 40
+  unlock_after: { hint: 3, failed_runs: 3 }
+  program: programs/L19-rows.asm
+  steps:
+    - 'R0 = 0 and R1 = 80.'
+    - 'Loop: add the byte at R1 to R0, add 1 to R1, and go on until R1 = 90.'
+    - 'Each miss loads 4 bytes, and the next 3 reads hit: 4 misses for 16 reads.'
+  why: 'Spatial locality: a line holds neighbouring bytes, so reading neighbours one after another uses every byte the cache loaded.'
+  wrong_answers:
+    - {
+        program: programs/L19-rows-short.asm,
+        why_wrong: 'The loop stops when R1 = 8F, so the last byte is never added.',
+      }
+why_it_works: 'The same 16 reads, in another order: 16 misses become 4 for each table, and each miss you save is 10 cycles the CPU does not wait. Memory order decides how fast a program runs.'
+real_world: 'Image filters and matrix code are written to walk memory in order, because a miss costs about 100 times a hit.'
+points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
+cards: [L19-rows-predict]

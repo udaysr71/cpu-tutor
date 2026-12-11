@@ -4,9 +4,11 @@ world: 5
 level: L13
 type: lesson
 title: 'Lesson: jumps, loops and machine code'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
+  - isa
   - loops
   - branches
   - flags
@@ -30,16 +32,19 @@ requires: [L12-boss]
 worksheet:
   fields:
     - id: jz
+      concept: flags
       label: After CMP R0, R1 with R0 = R1, does JZ jump? (yes or no)
       kind: text
       answer: yes
     - id: ldi
+      concept: isa
       label: What is the first byte of LDI R2, 7? (hex)
       kind: text
       answer: '98'
       accept:
         - '0x98'
     - id: target
+      concept: branches
       label: JNZ 0x06 jumps to which address? (hex)
       kind: text
       answer: '06'
@@ -48,9 +53,22 @@ worksheet:
         - '0x06'
         - '0x6'
     - id: signed
+      concept: flags
       label: CMP R0, R1 with R0 = 100 and R1 = −100 (signed). Does JL jump? (yes or no)
       kind: text
       answer: 'no'
+    - id: w-opbits
+      label: 'In the one-byte ISA of Level 12, how many bits does the opcode have?'
+      kind: number
+      answer: 3
+      concept: isa
+      warmup: true
+    - id: w-write
+      label: 'R1 ← R1 + 1 on your datapath: which register is written? (R0 to R3)'
+      kind: text
+      answer: 'R1'
+      concept: datapath
+      warmup: true
 hints:
   - cost: 0
     text: 'CMP subtracts: equal numbers give 0, so Z = 1.'

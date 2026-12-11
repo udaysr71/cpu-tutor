@@ -1,5 +1,5 @@
 id: L03-mux2
-content_version: 32
+content_version: 35
 world: 1
 level: L03
 type: build
@@ -20,7 +20,10 @@ tests:
 stars: { gates: [8, 6, 4], depth: [5, 4, 3] }
 hints:
   - { cost: 0, text: 'Write one AND term for "A when S = 0". Write one for "B when S = 1".' }
-  - { cost: 5, text: 'OUT = (A AND NOT S) OR (B AND S). Which chips make this?' }
+  - {
+      cost: 5,
+      text: 'Build one part first: a term that is 1 only when S = 0 and A = 1. Then build the term for B the same way and join the two.',
+    }
   - {
       cost: 10,
       text: "Use NAND parts only: NAND(A, NOT S) and NAND(B, S) go into a third NAND. That is De Morgan's law.",

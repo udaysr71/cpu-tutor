@@ -1,9 +1,9 @@
 level: L21
 cards:
   - id: L21-shift-add
-    type: definition
-    front: 'How does a shift-and-add multiplier work?'
-    back: "For each 1 bit of B, it adds A shifted left by that bit's place."
+    type: predict
+    front: 'Shift-and-add: A = 0101 and B = 0110. Which shifted copies of A are added, and what is the result?'
+    back: 'A shifted by 1 and by 2, because bits 1 and 2 of B are 1: 1010 + 10100 = 11110 = 30.'
     tags: [ai, arithmetic]
   - id: L21-mul-predict
     type: predict
@@ -11,9 +11,9 @@ cards:
     back: '3 = 0011: 5 << 0 and 5 << 1, so 5 + 10 = 15.'
     tags: [ai, arithmetic]
   - id: L21-mac-def
-    type: definition
-    front: 'What is a MAC?'
-    back: 'Multiply-accumulate: ACC = ACC + A × B. A dot product is a chain of MACs.'
+    type: predict
+    front: 'ACC = 10. One MAC with A = 3 and B = 4. What is ACC now?'
+    back: '22: 10 + 3 × 4.'
     tags: [ai]
   - id: L21-dot-predict
     type: predict
@@ -25,10 +25,15 @@ cards:
     front: 'What does one neuron compute?'
     back: 'A dot product of its inputs and weights, then an activation function such as ReLU.'
     tags: [ai]
+  - id: L21-mac-unit-predict
+    type: predict
+    front: 'A MAC unit has ACC = 5. You write A = 3, then B = 4. What is ACC now?'
+    back: '17: the write to B adds A × B = 12 to ACC.'
+    tags: [ai]
   - id: L21-relu-def
-    type: definition
-    front: 'What is ReLU?'
-    back: 'An activation function: negative values become 0, others stay the same.'
+    type: predict
+    front: 'What does ReLU give for −3, 0 and 5?'
+    back: '0, 0 and 5: negative values become 0.'
     tags: [ai]
   - id: L21-signed-add
     type: why
@@ -36,9 +41,9 @@ cards:
     back: "Two's complement addition wraps: adding 0xFF is the same as subtracting 1."
     tags: [ai, numbers]
   - id: L21-quant-def
-    type: definition
-    front: 'What is quantization?'
-    back: 'Storing numbers with fewer bits, for example weights as INT8 integers with a scale.'
+    type: predict
+    front: 'A model has 2 billion weights. How big is it in INT8, and in FP16?'
+    back: '2 GB and 4 GB: 1 byte and 2 bytes per weight.'
     tags: [ai, numbers]
   - id: L21-formats
     type: compare
@@ -81,9 +86,9 @@ cards:
     back: 'It falls to a quarter.'
     tags: [ai]
   - id: L21-amdahl
-    type: definition
-    front: "What does Amdahl's law say?"
-    back: 'The serial part of a program limits its speedup: with 10% serial work, the speedup is at most 10.'
+    type: predict
+    front: '20% of a program is serial. What is the largest speedup that any number of cores can give?'
+    back: '5 times: 1 ÷ 0.2.'
     tags: [ai, parallelism]
   - id: L21-systolic
     type: definition

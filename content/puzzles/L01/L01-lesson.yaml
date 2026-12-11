@@ -23,14 +23,17 @@ lesson: lessons/L01.md
 worksheet:
   fields:
     - id: nand
+      concept: universal-gate
       label: What does a NAND gate give when both inputs are 1?
       kind: number
       answer: 0
     - id: xor
+      concept: universal-gate
       label: What does an XOR gate give when its inputs are 1 and 0?
       kind: number
       answer: 1
     - id: count
+      concept: gate-count
       label: How many NAND gates does an AND chip made of a NAND and a NOT hold?
       kind: number
       answer: 2

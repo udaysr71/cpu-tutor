@@ -34,6 +34,7 @@ tests:
     - { inputs: { TAKEN: 1, UPDATE: 0, RST: 0 }, expected: { S: 0, PRED: 0 } }
     - { inputs: { TAKEN: 1, UPDATE: 1, RST: 0 }, expected: { S: 1, PRED: 0 } }
     - { inputs: { TAKEN: 1, UPDATE: 1, RST: 0 }, expected: { S: 2, PRED: 1 } }
+stars: { gates: [81, 65, 54] }
 hints:
   - {
       cost: 0,
@@ -76,4 +77,4 @@ solution:
 why_it_works: 'Loops jump back many times and fall through once. A 2-bit counter is wrong only once per loop.'
 real_world: 'Modern predictors keep thousands of such counters, indexed by the branch address and the recent history; they guess right more than 95% of the time.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L18-predictor-def, L18-saturate, L18-penalty-def]
+cards: [L18-predictor-def, L18-saturate, L18-penalty-def, L18-drill-predictor]

@@ -4,8 +4,9 @@ world: 3
 level: L10
 type: lesson
 title: 'Lesson: memory and the register file'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - memory
   - decoder
@@ -34,17 +35,33 @@ requires: [L09-boss]
 worksheet:
   fields:
     - id: space
+      concept: memory
       label: How many addresses can an address bus of 8 wires reach?
       kind: number
       answer: 256
     - id: we
+      concept: memory
       label: A RAM has WE = 0 at a clock edge. Does it write? (yes or no)
       kind: text
       answer: no
     - id: dram
+      concept: memory
       label: 'Which kind of RAM stores each bit as a charge and must be refreshed: SRAM or DRAM?'
       kind: text
       answer: DRAM
+    - id: w-enc
+      label: 'How many flip-flops does the binary encoding of 6 states need?'
+      kind: number
+      answer: 3
+      concept: state-encoding
+      warmup: true
+    - id: w-reg
+      label: 'An 8-bit register holds 0x3C. LOAD = 0 at an edge. What does it hold now? (hex)'
+      kind: number
+      base: 16
+      answer: '3C'
+      concept: register
+      warmup: true
 hints:
   - cost: 0
     text: n wires name 2ⁿ addresses.

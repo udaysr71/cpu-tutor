@@ -5,7 +5,17 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { chipLibrary } from '../../core/chips.ts';
-import { dailyHistory, dailyOpen, dailySpec, localDate } from '../../core/daily.ts';
+import {
+  DAILY_KINDS,
+  dailyHistory,
+  dailyKind,
+  dailyOpen,
+  dailyQuestions,
+  dailySpec,
+  localDate,
+  openedWorlds,
+  quizRight,
+} from '../../core/daily.ts';
 import type { DailyAttemptEvent } from '../../core/events.ts';
 import { puzzleDoc, stripView, type ChipSpec, type Doc } from '../workbench/doc.ts';
 import { useWorkbench } from '../workbench/store.ts';
@@ -57,13 +67,111 @@ export function DailyScreen() {
       <main className="map">
         <ScreenHeader title="Daily puzzle" />
         <p>
-          Each day brings one new 3-input puzzle, the same for every player on that date. It opens
-          when you pass {names}.
+          Each day brings one new puzzle, the same for every player on that date: a 3-input circuit
+          to build, or three questions from a level you have opened. It opens when you pass {names}.
         </p>
       </main>
     );
   }
+  // The kind of the day: the one of its first run, so it stays the same all day.
+  const first = useGame
+    .getState()
+    .events.find(
+      (e): e is DailyAttemptEvent & { seq: number; at: string } =>
+        e.type === 'daily_attempt' && e.date === date,
+    );
+  const kind = first ? (first.kind ?? 'build') : dailyKind(date, openedWorlds(bundle, progress));
+  if (kind !== 'build') return <DailyQuiz date={date} kind={kind} back={back} />;
   return <DailyBody date={date} spec={spec} back={back} />;
+}
+
+/** A quiz day: three questions of one kind from a world the player has opened. No points. */
+function DailyQuiz({ date, kind, back }: { date: string; kind: string; back: React.ReactNode }) {
+  const record = useGame((s) => s.record);
+  const events = useGame((s) => s.events);
+  const questions = useMemo(() => dailyQuestions(date, kind), [date, kind]);
+  const [picked, setPicked] = useState<(number | null)[]>(() => questions.map(() => null));
+  const [checked, setChecked] = useState<number[] | null>(null);
+  const title = DAILY_KINDS.find((k) => k.kind === kind)?.title ?? kind;
+  const today = dailyHistory(events).find((d) => d.date === date);
+  const check = () => {
+    const answers = picked.map((p) => p ?? 0);
+    setChecked(answers);
+    void record({
+      type: 'daily_attempt',
+      date,
+      kind,
+      answers,
+      status: quizRight(date, kind, answers) ? 'pass' : 'fail',
+      gate_count: null,
+      depth: null,
+    });
+  };
+  return (
+    <main className="map daily-quiz">
+      <header className="brief">
+        {back}
+        <div className="brief-text">
+          <h1 tabIndex={-1}>
+            Daily puzzle · {date}: {title}
+          </h1>
+          <p>Three questions from a level you have opened. No points: this is for practice.</p>
+        </div>
+      </header>
+      <ol className="quiz">
+        {questions.map((q, i) => (
+          <li key={i}>
+            <fieldset>
+              <legend>{q.prompt}</legend>
+              {q.table && (
+                <table className="drill-table">
+                  <thead>
+                    <tr>
+                      {q.table.inputs.map((n) => (
+                        <th key={n}>{n}</th>
+                      ))}
+                      <th>{q.table.output ?? 'OUT'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {q.table.rows.map((r, j) => (
+                      <tr key={j}>
+                        {r.values.map((v, k) => (
+                          <td key={k}>{v}</td>
+                        ))}
+                        <td>{r.out ?? '?'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {q.choices.map((c, j) => (
+                <label key={j} className="choice">
+                  <input
+                    type="radio"
+                    name={`q${i}`}
+                    checked={picked[i] === j}
+                    onChange={() => setPicked(picked.map((p, k) => (k === i ? j : p)))}
+                  />{' '}
+                  {c}
+                </label>
+              ))}
+              {checked && (
+                <p className={checked[i] === q.answer ? 'ok' : 'bad'} role="status">
+                  {checked[i] === q.answer ? 'Right.' : `Not quite: ${q.choices[q.answer]}.`}{' '}
+                  {q.explain}
+                </p>
+              )}
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+      <button className="primary" onClick={check} disabled={picked.some((p) => p === null)}>
+        Check
+      </button>
+      {today?.passed && <p className="ok">Solved today. Come back tomorrow for a new one.</p>}
+    </main>
+  );
 }
 
 function DailyBody({
@@ -198,7 +306,7 @@ function DailyPanel({ date }: { date: string }) {
           <ul>
             {past.map((d) => (
               <li key={d.date}>
-                {d.date}: {d.bestGates} NAND
+                {d.date}: {d.kind === 'build' ? `${d.bestGates} NAND` : 'solved'}
               </li>
             ))}
           </ul>

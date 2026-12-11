@@ -18,6 +18,10 @@ export interface WorksheetField {
   kind: FieldKind;
   /** Numbers: 16 reads bare digits as hex (the field shows "hex"). Default 10. */
   base?: 10 | 16;
+  /** The concept this field checks (learning review #26). One of the puzzle's concepts. */
+  concept?: string;
+  /** A lesson's warm-up question on an earlier level: shown above the lesson text. */
+  warmup?: boolean;
   answer: string | number;
   /** Other accepted answers, for example "LDI R0, 5" and "LDI R0, 0x05". */
   accept?: (string | number)[];
@@ -40,6 +44,8 @@ export interface Worksheet {
   diagram?: DiagramRef;
   /** A fixed block shown above the fields: a program listing, a trace or a table. */
   figure?: string;
+  /** A hands-on panel above the fields (game designer review #2). */
+  lab?: 'switches';
   fields: WorksheetField[];
 }
 
@@ -49,12 +55,15 @@ export interface PublicField {
   label: string;
   kind: FieldKind;
   base?: 10 | 16;
+  concept?: string;
+  warmup?: boolean;
   hashes: string[];
 }
 
 export interface PublicWorksheet {
   diagram?: PublicDiagram;
   figure?: string;
+  lab?: 'switches';
   fields: PublicField[];
 }
 
@@ -121,11 +130,14 @@ export function publicWorksheet(
       );
       const p: PublicField = { id: f.id, label: f.label, kind: f.kind, hashes };
       if (f.base) p.base = f.base;
+      if (f.concept) p.concept = f.concept;
+      if (f.warmup) p.warmup = true;
       return p;
     }),
   };
   if (w.diagram) out.diagram = { svg: svgOf(w.diagram.file), alt: w.diagram.alt };
   if (w.figure !== undefined) out.figure = w.figure;
+  if (w.lab) out.lab = w.lab;
   return out;
 }
 

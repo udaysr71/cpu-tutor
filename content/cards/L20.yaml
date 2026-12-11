@@ -1,9 +1,9 @@
 level: L20
 cards:
   - id: L20-superscalar-def
-    type: definition
-    front: 'What is a superscalar core?'
-    back: 'A core that can start more than one instruction in each clock cycle.'
+    type: predict
+    front: 'A 2-wide superscalar core runs 8 independent instructions. How many cycles does it need at best?'
+    back: '4: two instructions start in each cycle.'
     tags: [parallelism]
   - id: L20-ilp-def
     type: definition
@@ -16,9 +16,9 @@ cards:
     back: 'Running each instruction when its inputs are ready, not in program order.'
     tags: [parallelism]
   - id: L20-rename-def
-    type: definition
-    front: 'What does register renaming do?'
-    back: 'It gives each new value its own physical register, so WAR and WAW dependencies go away.'
+    type: predict
+    front: 'R1 = R2 + R3, then R1 = R4 + R5. After renaming, does the second still wait for the first?'
+    back: 'No. Each write gets its own physical register, so the WAW dependency is gone.'
     tags: [parallelism]
   - id: L20-false-deps
     type: compare
@@ -105,3 +105,7 @@ cards:
     front: 'Two cores each run LD, ADD 1, ST on one counter. Why can one addition be lost, even with MESI?'
     back: 'Both can load the old value before either stores. Coherence keeps each access right, but the three steps are not one step.'
     tags: [threads, memory]
+  - id: L20-drill-hazard
+    type: drill
+    front: 'RAW, WAR or WAW?'
+    drill: { format: hazard }

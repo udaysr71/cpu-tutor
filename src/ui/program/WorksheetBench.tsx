@@ -14,6 +14,7 @@ import { Balance } from '../game/Balance.tsx';
 import { hasStars, useOpenedOnce } from '../game/common.tsx';
 import { HelpPanel } from '../game/HelpPanel.tsx';
 import { LessonArticle } from '../game/LessonText.tsx';
+import { SwitchLab } from './SwitchLab.tsx';
 import { PassMoment } from '../game/PassMoment.tsx';
 import { ResultPanel } from '../game/PuzzleScreen.tsx';
 import { RichText } from '../game/RichText.tsx';
@@ -112,11 +113,42 @@ export function WorksheetBench({
     return bundle.puzzles[i + 1] ?? null;
   }, [bundle, puzzle.id]);
   const errorNames = Object.fromEntries(bundle.errors.map((e) => [e.id, e.name]));
-  const moment = report?.status === 'pass' && closed !== report;
+  // A lesson check passes quietly (the result card ticks it); a trace worksheet gets a short
+  // "Checked." moment. "It works." is kept for things that run (game designer review #7).
+  const moment = report?.status === 'pass' && closed !== report && unit.puzzle.type !== 'lesson';
   // A mark shows only while the field still holds the value that was checked.
   const mark = (id: string) => {
     if (!report || !checked || checked[id] !== answers[id]) return null;
     return report.results.find((r) => r.id === id)?.correct ? 'ok' : 'fail';
+  };
+  // Warm-up fields (learning review #14) show above the lesson; on other pages they stay in order.
+  const warmups =
+    section === undefined && puzzle.lesson ? sheet.fields.filter((f) => f.warmup) : [];
+  const mainFields = sheet.fields.filter((f) => !warmups.includes(f));
+  const field = (f: (typeof sheet.fields)[number]) => {
+    const m = mark(f.id);
+    return (
+      <label key={f.id} className={`field ${m ?? ''}`}>
+        <span>
+          <RichText text={f.label} />
+          {f.kind === 'number' && f.base === 16 ? ' (hex)' : ''}
+        </span>
+        <input
+          className="val"
+          aria-label={`${f.label}${f.kind === 'number' && f.base === 16 ? ' (hex)' : ''}`}
+          value={answers[f.id] ?? ''}
+          onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+          aria-invalid={m === 'fail'}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {m && (
+          <b className={m} aria-hidden="true">
+            {m === 'ok' ? '✓' : '✗'}
+          </b>
+        )}
+      </label>
+    );
   };
   const onRebuild = () => {
     if (!window.confirm('Clear the answers and fill the worksheet again without help?')) return;
@@ -149,6 +181,16 @@ export function WorksheetBench({
         <section className="program-editor worksheet" aria-label="Worksheet">
           {section === undefined && puzzle.lesson && (
             <>
+              {warmups.length > 0 && (
+                <section className="warmup" aria-labelledby="warmup-title">
+                  <h2 id="warmup-title">Warm-up: from the levels before</h2>
+                  <p className="note">
+                    Answer from memory before you read. They are checked with the questions at the
+                    end.
+                  </p>
+                  <div className="fields">{warmups.map(field)}</div>
+                </section>
+              )}
               <LessonArticle title={puzzle.title} lesson={puzzle.lesson} />
               <h2 className="self-check">Check what you learned</h2>
             </>
@@ -162,7 +204,18 @@ export function WorksheetBench({
               dangerouslySetInnerHTML={{ __html: sheet.diagram.svg }}
             />
           )}
-          {sheet.figure && <pre className="figure">{sheet.figure}</pre>}
+          {sheet.figure && sheet.lab !== 'switches' && <pre className="figure">{sheet.figure}</pre>}
+          {sheet.lab === 'switches' && (
+            <SwitchLab
+              onTry={(a, b) =>
+                setAnswers((prev) => ({
+                  ...prev,
+                  [`s${a}${b}`]: String(a & b),
+                  [`p${a}${b}`]: String(a | b),
+                }))
+              }
+            />
+          )}
           <form
             className="fields"
             onSubmit={(e) => {
@@ -170,31 +223,7 @@ export function WorksheetBench({
               check();
             }}
           >
-            {sheet.fields.map((f) => {
-              const m = mark(f.id);
-              return (
-                <label key={f.id} className={`field ${m ?? ''}`}>
-                  <span>
-                    <RichText text={f.label} />
-                    {f.kind === 'number' && f.base === 16 ? ' (hex)' : ''}
-                  </span>
-                  <input
-                    className="val"
-                    aria-label={`${f.label}${f.kind === 'number' && f.base === 16 ? ' (hex)' : ''}`}
-                    value={answers[f.id] ?? ''}
-                    onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                    aria-invalid={m === 'fail'}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  {m && (
-                    <b className={m} aria-hidden="true">
-                      {m === 'ok' ? '✓' : '✗'}
-                    </b>
-                  )}
-                </label>
-              );
-            })}
+            {mainFields.map(field)}
             <button type="submit" hidden />
           </form>
           {moment && report && (
@@ -207,6 +236,8 @@ export function WorksheetBench({
               title={unit.title}
               lockId={unit.lockId}
               assisted={assisted}
+              heading="Checked."
+              verb="You worked out"
               onClose={() => setClosed(report)}
             />
           )}

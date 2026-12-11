@@ -4,6 +4,7 @@ world: 7
 level: L22
 type: trace
 side_quest: true
+chip_tag: LEAK
 title: 'Module C: a cache that leaks'
 brief: >-
   A **side channel** leaks a secret through a side effect, such as time. A victim reads the byte at position secret × 64 of an array (written array[secret × 64]): one cache line. Then the attacker reads each of 8 lines and times each read.

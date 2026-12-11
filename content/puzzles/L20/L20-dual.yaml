@@ -23,6 +23,7 @@ pins:
 tests:
   mode: exhaustive
   formula: 'DUAL = !((WE1 == 1) & ((RD1 == RS2) | (RD1 == RT2)))'
+stars: { gates: [45, 36, 30] }
 hints:
   - {
       cost: 0,

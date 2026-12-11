@@ -1,5 +1,5 @@
 id: L20-boss
-content_version: 32
+content_version: 35
 world: 6
 level: L20
 type: boss
@@ -63,7 +63,10 @@ sections:
     hints:
       - { cost: 0, text: 'Add the numbers of thread A. 32 slots minus that is empty.' }
       - { cost: 5, text: 'With SMT, each cycle uses A + B, but at most 4. Cycle 2: 3 + 1 = 4.' }
-      - { cost: 10, text: 'Per cycle with SMT: 3, 4, 3, 2, 2, 1, 3, 3.' }
+      - {
+          cost: 10,
+          text: 'A case that is not asked: if A used 3 and B used 3 in one cycle, SMT would use 4, not 6. Add the smaller of A + B and 4 over the 8 cycles.',
+        }
     misconceptions:
       - match: { field_equals: { field: used-smt, value: 20 } }
         hint: 'That is two copies of thread A. Which thread fills the slots while A waits?'
@@ -144,48 +147,61 @@ mastery_check:
   - id: q1
     question: 'Why is "8 cores / 16 threads" not the same as 16 cores?'
     choices:
-      - 'Two threads of one core share its execution units and caches.'
       - 'Threads are slower than cores by law.'
       - 'The operating system cannot use threads.'
       - 'It is the same.'
-    answer: 0
+      - 'Two threads of one core share its execution units and caches.'
+    answer: 3
     concept: parallelism
+    was: [0]
   - id: q2
     question: 'What does speculative execution do?'
     choices:
-      - 'It runs instructions after a predicted branch before the branch is decided, and drops them if the guess was wrong.'
       - 'It runs each instruction two times.'
       - 'It guesses the result of an ADD.'
       - 'It stops the CPU when it is not sure.'
-    answer: 0
+      - 'It runs instructions after a predicted branch before the branch is decided, and drops them if the guess was wrong.'
+    answer: 3
     concept: parallelism
+    was: [0]
   - id: q3
     question: 'When does SMT help most?'
     choices:
-      - 'When one thread often waits, for example on cache misses.'
       - 'When both threads use the same unit all the time.'
+      - 'When one thread often waits, for example on cache misses.'
       - 'When there is only one thread.'
       - 'Never.'
-    answer: 0
+    answer: 1
     concept: parallelism
+    was: [0]
   - id: q4
     question: 'What is SIMD?'
     choices:
-      - 'One instruction that works on several data values at once, in a vector register.'
       - 'Several cores that run one program.'
+      - 'One instruction that works on several data values at once, in a vector register.'
       - 'A kind of cache.'
       - 'A slow mode of the CPU.'
-    answer: 0
+    answer: 1
     concept: parallelism
+    was: [0]
   - id: q5
-    question: 'What happens in a context switch?'
+    question: 'A direct-mapped cache has 4 lines of 4 bytes. Which line holds address 0x38?'
     choices:
-      - 'The operating system saves the registers of one thread and loads those of another.'
-      - 'The CPU changes its clock.'
-      - 'The cache is cleared.'
-      - 'A thread moves to the GPU.'
-    answer: 0
-    concept: parallelism
+      - 'Line 0'
+      - 'Line 3'
+      - 'Line 2'
+      - 'Line 1'
+    answer: 2
+    concept: cache
+    was: [0]
+    variants:
+      - question: 'A direct-mapped cache has 4 lines of 4 bytes. Which line holds address 0x1C?'
+        choices:
+          - 'Line 3'
+          - 'Line 1'
+          - 'Line 0'
+          - 'Line 2'
+        answer: 0
 why_it_works: 'Every trick in this level fills more issue slots: more instructions per cycle from one thread (superscalar, out-of-order) or from two (SMT).'
 real_world: 'Your phone mixes big and small cores and switches threads between them many times per second to save power.'
 points: { pass: 30, section: 15, star: 5 }

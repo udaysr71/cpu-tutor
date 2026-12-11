@@ -1,5 +1,5 @@
 /** The worked solution, read-only: build steps, why it works, common wrong answers, the circuit. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LockedSolution, Netlist } from '../../engine/index.ts';
 import { loadSolution } from './contentSource.ts';
 import { RichText } from './RichText.tsx';
@@ -59,8 +59,26 @@ export function SolutionView({
     };
   }, [bundle, lockId]);
 
+  // A native modal dialog: focus moves in and stays in, Esc closes it, the page behind is inert,
+  // and focus goes back to the button that opened it (DESIGN.md section 12, rule 3).
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = box.current;
+    const opener = document.activeElement as HTMLElement | null;
+    if (d && typeof d.showModal === 'function' && !d.open) d.showModal();
+    return () => opener?.focus?.();
+  }, []);
+
   return (
-    <div className="modal" role="dialog" aria-label="Worked solution">
+    <dialog
+      ref={box}
+      className="modal"
+      aria-label="Worked solution"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
       <div className="modal-box">
         <header className="modal-head">
           <h2>Solution: {title}</h2>
@@ -136,6 +154,6 @@ export function SolutionView({
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

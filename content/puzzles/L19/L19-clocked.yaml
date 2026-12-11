@@ -1,5 +1,5 @@
 id: L19-clocked
-content_version: 27
+content_version: 35
 world: 6
 level: L19
 type: build
@@ -55,7 +55,7 @@ solution:
   wrong_answers:
     - {
         circuit: wrong/L19-clocked-async.json,
-        why_wrong: 'Without the register, DOUT changes in the same cycle. That is the asynchronous RAM of the course CPU.',
+        why_wrong: 'Without the register, DOUT changes in the same cycle. That is the RAM of the course CPU, which answers in the same cycle.',
       }
 why_it_works: 'A clocked read gives the RAM a full cycle to answer. The CPU must wait for the data or do other work.'
 real_world: 'An L1 cache gives data after about 4 cycles and DRAM after more than 200. A load-use stall waits for this read latency.'

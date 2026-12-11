@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 260" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 260">
   <!-- One 7-segment digit with its bars a to g, and the bit of SEG for each bar. -->
   <g class="wire">
     <line x1="96" y1="30" x2="174" y2="30" class="rail" />

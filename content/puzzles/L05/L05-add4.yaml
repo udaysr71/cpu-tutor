@@ -1,12 +1,12 @@
 id: L05-add4
-content_version: 5
+content_version: 35
 world: 2
 level: L05
 type: build
 title: 4-bit ripple-carry adder
 brief: >-
   Add two 4-bit numbers A and B and a carry-in CIN. Give the 4-bit sum S and the carry-out COUT.
-  Use one FA chip for each bit. In a **ripple-carry adder**, the carry-out of each bit goes to the
+  Use one FA chip (your full adder from the last puzzle) for each bit. In a **ripple-carry adder**, the carry-out of each bit goes to the
   carry-in of the next bit.
 concepts: [ripple-carry, addition, bus]
 terms: [ripple-carry adder]

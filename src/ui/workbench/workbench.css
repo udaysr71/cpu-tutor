@@ -1,5 +1,6 @@
 /* The workbench: parts bin, canvas and status panel. Tokens: src/ui/theme/theme.css. */
 .canvas {
+  position: relative;
   display: grid;
   grid-template-columns: 170px 1fr 300px;
   height: 100vh;
@@ -14,7 +15,7 @@
   border-right: 1.5px solid var(--line);
   padding: 14px;
   overflow-y: auto;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .status {
   border-right: none;
@@ -26,7 +27,7 @@
   order: 0;
 }
 h2 {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--muted);
   margin: 18px 0 8px;
@@ -35,7 +36,7 @@ h2:first-child {
   margin-top: 0;
 }
 kbd {
-  font-size: 11px;
+  font-size: 0.6875rem;
   border: 1px solid var(--line2);
   border-bottom-width: 2px;
   border-radius: 5px;
@@ -87,7 +88,7 @@ kbd {
 }
 .bin-note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .row {
   display: flex;
@@ -146,7 +147,7 @@ kbd {
 button.run-tests {
   width: 100%;
   min-height: 56px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   background: var(--sig);
   border: 2px solid var(--cink);
@@ -170,7 +171,7 @@ button.run-tests:active:not(:disabled) {
   background: var(--card);
   color: var(--cink);
   border: 2px solid var(--cink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   animation: rise-in 0.4s var(--out-expo);
 }
 .report.bad {
@@ -182,7 +183,7 @@ button.run-tests:active:not(:disabled) {
 }
 .report strong {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .report .misconception {
   color: var(--cink);
@@ -194,7 +195,7 @@ button.run-tests:active:not(:disabled) {
   padding: 0;
   margin: 8px 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .rows li {
   display: flex;
@@ -221,7 +222,7 @@ button.run-tests:active:not(:disabled) {
 .first-fail {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .keys {
   order: 10;
@@ -259,7 +260,7 @@ details.keys-box summary {
 .canvas-input {
   position: absolute;
   z-index: 2;
-  font: 600 12px var(--font-mono);
+  font: 600 0.75rem var(--font-mono);
   padding: 2px 4px;
   border: 1px solid var(--sig-text);
   border-radius: 4px;
@@ -297,7 +298,7 @@ details.keys-box summary {
   margin: 8px 0;
 }
 .goal-count {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -306,7 +307,7 @@ details.keys-box summary {
   border-collapse: separate;
   border-spacing: 0;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
   background: var(--raised);
   border-radius: 10px;
@@ -315,7 +316,7 @@ details.keys-box summary {
 }
 .goal-table th {
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--muted);
   padding: 6px 4px;
@@ -367,7 +368,7 @@ button.run-tests kbd {
 /* Test playback, known mistakes and the slowest path. */
 .report .mistake-name {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .report .misconception p {
   margin: 2px 0 0;
@@ -409,7 +410,7 @@ button.show-rows {
   width: 100%;
   min-height: 64px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   word-break: break-all;
 }
 .share-box .code-in {
@@ -432,7 +433,7 @@ button.show-rows {
 }
 .lint-item p {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* Number format toggle: one segmented control for every bus value. */
@@ -446,13 +447,13 @@ button.show-rows {
 .number-format > span {
   flex-basis: 100%;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .number-format button {
   min-height: 44px;
   padding: 0 10px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .number-format button.on {
   background: var(--sig);
@@ -483,7 +484,7 @@ button.show-rows {
   width: 3.5em;
   flex: none;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   text-align: right;
 }
@@ -498,7 +499,7 @@ button.show-rows {
 .wave.bus text {
   fill: var(--ink);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 .wave .edge {
   fill: var(--ink);
@@ -507,7 +508,7 @@ button.show-rows {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .strip-row.state .strip-name {
@@ -516,10 +517,186 @@ button.show-rows {
 .text-mode textarea {
   width: 100%;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink);
   background: var(--raised);
   border: 1.5px solid var(--line);
   border-radius: 5px;
   padding: 6px;
+}
+
+/* Editor messages: an always-present live region that takes no room when empty. */
+.message:empty {
+  margin: 0;
+  padding: 0;
+}
+
+/* Goal table: one button per row sets the switches to that row (keyboard and touch). */
+.goal-table .row-set {
+  padding: 0;
+  width: 1%;
+}
+.goal-table .row-set button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.goal-table .row-set button.now {
+  color: var(--ink);
+}
+
+/* The selected part, pin by pin, on a plain plate over the canvas. */
+.selected-part {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  max-width: min(320px, 60%);
+  padding: 8px 10px;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--line2);
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+.selected-part h3 {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+}
+.selected-part ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.canvas-input-problem {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 2px 6px;
+  /* --hot on --bg is 4.9:1 or more in both themes; on --bg-deep it was 4.4:1 in light. */
+  background: var(--bg);
+  color: var(--hot);
+  font-size: 0.75rem;
+}
+.more-box > summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 8px 0 4px;
+}
+
+/* Small screens and high zoom (WCAG 1.4.10): the canvas on top at full width, the parts bin as
+   one row above it, the status panel below. */
+@media (max-width: 900px) {
+  .canvas {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(60dvh, 1fr) auto;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .puzzle {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .puzzle .canvas {
+    flex: none;
+  }
+  .bin {
+    border-right: none;
+    border-bottom: 1.5px solid var(--line);
+    overflow-x: auto;
+    max-height: 30dvh;
+  }
+  .status {
+    border-left: none;
+    border-top: 1.5px solid var(--line);
+    overflow-y: visible;
+  }
+  .flow {
+    min-height: 60dvh;
+  }
+  /* The plate spans from the zoom buttons to the right edge, and scrolls when it is long, so it
+     covers at most a third of the canvas (N2). */
+  .selected-part {
+    left: 64px;
+    right: 10px;
+    max-width: none;
+    max-height: 33%;
+    overflow-y: auto;
+  }
+}
+
+/* Lamps for 1-bit outputs, such as the L09 traffic light (game designer review #24). An off
+   lamp is dim; an on lamp is full colour with an ink ring, so on and off differ without colour. */
+.lamps {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--bg-deep);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  margin-bottom: 8px;
+}
+.lamp {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  opacity: 0.3;
+}
+.lamp.red {
+  background: var(--hot);
+}
+.lamp.yellow {
+  background: var(--sig);
+}
+.lamp.green {
+  background: var(--ok);
+}
+.lamp.on {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* Touch edit bar (accessibility review): undo, select many, wire, copy and delete without a
+   keyboard. It sits at the top of the canvas, so it never meets the zoom buttons (bottom left)
+   or the selected-part plate (bottom right) (N2). */
+.edit-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  z-index: 1;
+  pointer-events: none;
+}
+.edit-bar button {
+  pointer-events: auto;
+}
+/* The pin chosen by a tap, as text over the canvas (N3). */
+.canvas-hint {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 1;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--line2);
+  color: var(--ink);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+.edit-bar button {
+  min-height: 44px;
+  background: var(--bg-deep);
+}
+.edit-bar button[aria-pressed='true'] {
+  outline: 2px solid var(--sig);
 }

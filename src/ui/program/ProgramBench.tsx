@@ -3,14 +3,20 @@
  * machine, and run the tests. The machine in the view is the same Computer the grader uses
  * (src/engine/system.ts); the grade runs in the worker.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { unitKey, puzzleProgress } from '../../core/progress.ts';
+import { chipNetlist } from '../../core/chips.ts';
+import { cpuOwnership } from '../../core/ownership.ts';
 import {
+  compile,
   compileCpu,
   Computer,
+  evaluate,
   disassembleAt,
+  formatOfText,
   hex2,
   readProgram,
+  type CacheView,
   type MachineView,
   type ProgramReport,
   type ProgramSpec,
@@ -24,13 +30,20 @@ import { useGame } from '../game/store.ts';
 import { hasStars, useOpenedOnce } from '../game/common.tsx';
 import type { Unit } from '../game/unit.ts';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
-import { useSettings } from '../theme/settings.ts';
+import { motionReduced, useSettings } from '../theme/settings.ts';
 import { gradeProgramInWorker } from '../workbench/useSimulation.ts';
 import './program.css';
 
 /** Instructions a second for Run; 0 = as fast as the machine goes. */
 const SPEEDS = [2, 10, 100, 0];
 const DRAFT_DELAY = 400;
+/** What each MAC port does, for the machine panel. */
+const MAC_PORT_NAMES: Record<number, string> = {
+  0xf4: 'F4 (set A)',
+  0xf5: 'F5 (set B, ACC += A × B)',
+  0xf6: 'F6 (read ACC)',
+  0xf7: 'F7 (clear ACC)',
+};
 
 /** The program spec of a unit: the section's for a boss section, else the puzzle's. */
 export function programSpecOf(unit: Unit): ProgramSpec | null {
@@ -119,15 +132,124 @@ function Listing({
   );
 }
 
+/** "Running on your CPU": how many CPU parts are chips the player built (src/core/ownership.ts). */
+function YourCpu({ cpuPath }: { cpuPath: string }) {
+  const bundle = useGame((s) => s.bundle)!;
+  const chips = useGame((s) => s.progress.chips);
+  const own = useMemo(() => {
+    const cpu = bundle.netlists[cpuPath];
+    return cpu ? cpuOwnership(cpu, chips) : null;
+  }, [bundle, cpuPath, chips]);
+  if (!own || own.total === 0) return null;
+  return (
+    <p className="note your-cpu">
+      Running on your CPU: {own.yours} of {own.total} parts are chips you built
+      {own.names.length > 0 ? ` (${own.names.join(', ')})` : ''}.
+    </p>
+  );
+}
+
+/** A 7-segment digit: bit 0 is segment a, bit 6 is g (the order of your SEG7 chip). */
+function SevenSeg({ seg, label }: { seg: number; label: string }) {
+  const on = (i: number) => ((seg >> i) & 1 ? 'seg on' : 'seg');
+  return (
+    <svg viewBox="0 0 34 56" width="34" height="56" role="img" aria-label={label}>
+      <rect className={on(0)} x="7" y="2" width="20" height="5" rx="2" />
+      <rect className={on(1)} x="27" y="7" width="5" height="19" rx="2" />
+      <rect className={on(2)} x="27" y="30" width="5" height="19" rx="2" />
+      <rect className={on(3)} x="7" y="49" width="20" height="5" rx="2" />
+      <rect className={on(4)} x="2" y="30" width="5" height="19" rx="2" />
+      <rect className={on(5)} x="2" y="7" width="5" height="19" rx="2" />
+      <rect className={on(6)} x="7" y="25.5" width="20" height="5" rx="2" />
+    </svg>
+  );
+}
+
+/** The display port drawn by the player's own SEG7 chip, one digit per nibble (review #18). */
+function DisplayDigits({ value }: { value: number }) {
+  const seg7 = useGame((s) => s.progress.chips.SEG7);
+  const circuit = useMemo(() => {
+    if (!seg7) return null;
+    const r = compile(chipNetlist(seg7));
+    return r.ok ? r.circuit : null;
+  }, [seg7]);
+  if (!circuit) return null;
+  const digit = (d: number) => evaluate(circuit, { D: d }).SEG ?? 0;
+  return (
+    <span className="seven-seg" title="Drawn by your SEG7 chip">
+      <SevenSeg seg={digit(value >> 4)} label={`Digit ${(value >> 4).toString(16)}`} />
+      <SevenSeg seg={digit(value & 15)} label={`Digit ${(value & 15).toString(16)}`} />
+      <span className="note">drawn by your SEG7 chip</span>
+    </span>
+  );
+}
+
+/** The data cache as the program runs (game designer review #5): lines, tags, hits, misses. */
+function CachePanel({ cache, running }: { cache: CacheView; running: boolean }) {
+  const { lines, block } = cache.config;
+  const last = cache.last;
+  return (
+    <section className="cache-panel" aria-label="Data cache">
+      <h2>Data cache</h2>
+      <p className="note">
+        {lines} lines of {block} bytes, direct-mapped. Hits {cache.hits} · misses {cache.misses}
+      </p>
+      {cache.config.penalty ? (
+        <p className="note">
+          Each miss waits {cache.config.penalty} cycles for RAM:{' '}
+          {cache.misses * cache.config.penalty} cycles of waiting so far, counted in the tests.
+        </p>
+      ) : null}
+      <table className="truth-table cache-lines">
+        <thead>
+          <tr>
+            <th scope="col">Line</th>
+            <th scope="col">Holds bytes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cache.tags.map((tag, i) => {
+            const from = tag === null ? null : (tag * lines + i) * block;
+            const now = last?.line === i;
+            return (
+              <tr key={i} className={now ? (last!.hit ? 'hit' : 'miss') : undefined}>
+                <td>{i}</td>
+                <td className="val">
+                  {from === null ? 'empty' : `${hex2(from)}–${hex2(from + block - 1)}`}
+                  {now ? (last!.hit ? ' · hit' : ' · miss') : ''}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {/* Quiet while the program runs: one line per access would flood a screen reader (N1). */}
+      <p className="note" aria-live={running ? 'off' : 'polite'}>
+        {last
+          ? `Last access: ${last.write ? 'write' : 'read'} ${hex2(last.addr)}, line ${last.line}, ${last.hit ? 'hit' : 'miss'}.`
+          : 'No data access yet.'}
+      </p>
+    </section>
+  );
+}
+
 function MachinePanel({
   view,
   prev,
   usesIo,
+  usesMac,
+  cpuPath,
+  running,
   onSwitch,
 }: {
   view: MachineView;
   prev: MachineView | null;
   usesIo: boolean;
+  /** The puzzle uses the MAC unit: show A and ACC from the start. */
+  usesMac: boolean;
+  cpuPath: string;
+  /** The program runs on its own: live text stays quiet. */
+  running: boolean;
   /** Flip one switch (bit 0–7). */
   onSwitch: (bit: number) => void;
 }) {
@@ -140,6 +262,7 @@ function MachinePanel({
   );
   return (
     <section className="machine" aria-label="Machine">
+      <YourCpu cpuPath={cpuPath} />
       <h2>Registers</h2>
       <div className="regs">
         {view.regs.map((v, i) => reg(`R${i}`, v, prev?.regs[i]))}
@@ -162,6 +285,14 @@ function MachinePanel({
         <span className="val">{disassembleAt(view.memory, view.pc).text}</span>
       </p>
       {view.fault && <p className="bad">{view.fault}</p>}
+      {(usesMac || view.mac !== 0 || view.macA !== 0) && (
+        <p className="note">
+          MAC unit (F4–F7): A <b className="val">{hex2(view.macA)}</b> · ACC{' '}
+          <b className="val">{hex2(view.mac)}</b>
+          {view.macPort !== null && ` · last access: ${MAC_PORT_NAMES[view.macPort] ?? ''}`}
+        </p>
+      )}
+      {view.cache && <CachePanel cache={view.cache} running={running} />}
       {usesIo && (
         <>
           <h2>I/O</h2>
@@ -187,7 +318,8 @@ function MachinePanel({
             Display:{' '}
             <b className="val display" aria-label="Display">
               {view.display === null ? '--' : hex2(view.display)}
-            </b>
+            </b>{' '}
+            {view.display !== null && <DisplayDigits value={view.display} />}
           </p>
         </>
       )}
@@ -219,7 +351,16 @@ function MachinePanel({
   );
 }
 
-export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) {
+export function ProgramBench({ unit, spec: given }: { unit: Unit; spec: ProgramSpec }) {
+  // A hex puzzle takes assembly too once the player has passed its asm_after puzzle.
+  const after = given.program_tests.asm_after;
+  const asmOpen = useGame((s) => after !== undefined && puzzleProgress(s.progress, after).passed);
+  const spec = useMemo(() => {
+    if (asmOpen || after === undefined) return given;
+    const tests = { ...given.program_tests };
+    delete tests.asm_after;
+    return { ...given, program_tests: tests };
+  }, [given, asmOpen, after]);
   const bundle = useGame((s) => s.bundle)!;
   const open = useGame((s) => s.open);
   const record = useGame((s) => s.record);
@@ -242,19 +383,20 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
     const last = puzzleProgress(st.progress, puzzle.id, section).last;
     return st.drafts[key] ?? last?.program ?? startSource;
   });
+  const fmt = asmOpen ? formatOfText(source, t.format) : t.format;
   const [caseIndex, setCaseIndex] = useState(0);
   const cpu = useMemo(() => compileCpu(bundle.netlists[t.cpu]!), [bundle, t.cpu]);
   // Loading the program again (Reset) makes a new machine.
   const [loads, setLoads] = useState(0);
   const machine = useMemo(() => {
     void loads;
-    const r = readProgram(source, t.format);
+    const r = readProgram(source, fmt);
     if (!r.ok) return null;
     const c = t.cases[caseIndex]!;
     const mem = r.program.image.slice();
     for (const b of c.data ?? []) b.bytes.forEach((x, k) => (mem[b.at + k] = x));
-    return new Computer(cpu, mem, c.switches ?? 0, c.switch_changes ?? []);
-  }, [source, t, caseIndex, cpu, loads]);
+    return new Computer(cpu, mem, c.switches ?? 0, c.switch_changes ?? [], t.cache);
+  }, [source, fmt, t, caseIndex, cpu, loads]);
   // The machine changes in place; this counter makes the view render again.
   const [, setTicks] = useState(0);
   const view = machine?.view() ?? null;
@@ -313,25 +455,36 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
             break;
           }
         }
-        setTicks((n) => n + 1);
-        if (hit || m.halted || m.view().fault || m.cycles >= t.max_cycles) stop();
+        const done = hit || m.halted || m.view().fault || m.cycles >= t.max_cycles;
+        // With less motion, the panel shows only the end, not a blinking blur.
+        if (done || !motionReduced()) setTicks((n) => n + 1);
+        if (done) stop();
         else raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
       return () => cancelAnimationFrame(raf);
     }
-    const timer = setInterval(() => {
-      act((x) => x.stepInstruction());
-      if (m.halted || m.view().fault || m.cycles >= t.max_cycles || breaks.has(m.view().pc)) stop();
-    }, 1000 / speed);
+    const timer = setInterval(
+      () => {
+        act((x) => x.stepInstruction());
+        if (m.halted || m.view().fault || m.cycles >= t.max_cycles || breaks.has(m.view().pc))
+          stop();
+      },
+      1000 / (motionReduced() ? Math.min(speed, 2) : speed),
+    );
     return () => clearInterval(timer);
   }, [running, speed, act, machine, t.max_cycles, breaks]);
 
-  // Draft autosave.
+  // Draft autosave. The untouched start text is no draft: a draft would hide the last program
+  // that ran (architect review 2026-12-10 #11). Leaving the bench saves the latest text at once.
+  const draftText = source === startSource ? null : source;
+  const latestDraft = useRef(draftText);
   useEffect(() => {
-    const timer = setTimeout(() => useGame.getState().saveDraft(key, source), DRAFT_DELAY);
+    latestDraft.current = draftText;
+    const timer = setTimeout(() => useGame.getState().saveDraft(key, draftText), DRAFT_DELAY);
     return () => clearTimeout(timer);
-  }, [key, source]);
+  }, [key, draftText]);
+  useEffect(() => () => useGame.getState().saveDraft(key, latestDraft.current), [key]);
 
   const runTests = useCallback(async () => {
     setGrading(true);
@@ -409,7 +562,18 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
       </header>
       <div className="program-bench">
         <section className="program-editor" aria-label="Program">
-          <h2>{t.format === 'hex' ? 'Machine code (hex)' : 'Assembly'}</h2>
+          <h2>
+            {asmOpen
+              ? 'Machine code (hex) or assembly'
+              : t.format === 'hex'
+                ? 'Machine code (hex)'
+                : 'Assembly'}
+          </h2>
+          {asmOpen && (
+            <p className="note">
+              The assembler is open: write assembly with labels, or keep writing bytes.
+            </p>
+          )}
           <textarea
             aria-label="Program text"
             spellCheck={false}
@@ -421,7 +585,7 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
           />
           <Listing
             source={source}
-            format={t.format}
+            format={fmt}
             breaks={breaks}
             pc={view?.pc ?? null}
             onToggle={(at) => {
@@ -515,6 +679,9 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
               view={view}
               prev={prev?.m === machine ? prev.v : null}
               usesIo={usesIo}
+              usesMac={t.mac === true}
+              cpuPath={spec.program_tests.cpu}
+              running={running}
               onSwitch={(b) => act((m) => m.setSwitches(m.switchesNow() ^ (1 << b)))}
             />
           ) : (
@@ -551,6 +718,7 @@ export function ProgramBench({ unit, spec }: { unit: Unit; spec: ProgramSpec }) 
               {report.status === 'pass' && (
                 <p className="note">
                   {report.bytes} bytes · {report.cycles} cycles in all
+                  {report.misses !== null && ` · ${report.misses} cache misses`}
                 </p>
               )}
               {report.misconceptions.map((m) => (

@@ -1,5 +1,5 @@
 id: L21-memory
-content_version: 22
+content_version: 35
 world: 6
 level: L21
 type: trace
@@ -48,6 +48,10 @@ solution:
     - 'FP16: 100 ÷ 14 ≈ 7 tokens per second. 4-bit: 100 ÷ 3.5 ≈ 29.'
   why: 'Reading the weights, not computing with them, is the limit: quantization makes the model both smaller and faster.'
   wrong_answers:
+    - {
+        answers: { bit4: 28 },
+        why_wrong: 'Did you count 4 bytes, not 4 bits? 4 bits is half a byte per parameter.',
+      }
     - { answers: { fp16: 7 }, why_wrong: 'FP16 uses 2 bytes per parameter: 14 GB, not 7.' }
 why_it_works: 'This is the memory wall of L19 again, at the scale of gigabytes.'
 real_world: 'AI chips use HBM, memory stacked next to the chip, for bandwidths of several TB/s.'

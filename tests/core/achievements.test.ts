@@ -68,6 +68,12 @@ function play(
   return log;
 }
 const ids = (log: GameEvent[]) => earnedAchievements(log, bundle).map((a) => a.id);
+/** Whether the rule alone earns it (the log may hold runs that progress rejects as locked). */
+const earnedAt = (log: GameEvent[], id: string) =>
+  earnedAchievements(log, {
+    ...bundle,
+    achievements: bundle.achievements.filter((a) => a.id === id),
+  }).length > 0;
 const L01 = ['L01-not', 'L01-and', 'L01-or', 'L01-nor', 'L01-xor'];
 
 describe('loaner chips', () => {
@@ -198,6 +204,24 @@ describe('achievements', () => {
     ]);
     expect(ids(helped)).not.toContain('clean-l01');
     expect(ids(helped)).toContain('stars-l01');
+  });
+
+  it('a clean world needs every boss of the world clean; star feats need the stars', () => {
+    const one = play([...passBoss('L02-boss')]);
+    expect(ids(one)).not.toContain('world-1-clean');
+    const both = play([...passBoss('L02-boss'), ...passBoss('L03-boss')]);
+    expect(ids(both)).toContain('world-1-clean');
+    const helped = play([
+      ...passBoss('L02-boss'),
+      hint('L03-boss', 0, 'mux4'),
+      run('L03-boss', 'fail', { section: 'mux4' }),
+      hint('L03-boss', 1, 'mux4'),
+      ...passBoss('L03-boss'),
+    ]);
+    expect(ids(helped)).not.toContain('world-1-clean');
+    const sort = (stars: number) => run('L17-boss', 'pass', { section: 'sort', stars });
+    expect(earnedAt(play([sort(2)]), 'small-sort')).toBe(false);
+    expect(earnedAt(play([sort(2), sort(3)]), 'small-sort')).toBe(true);
   });
 
   it('habits: a fail fixed on the next run, a review after 7 days', () => {

@@ -11,6 +11,7 @@ import {
 import type { Netlist } from '../../src/engine/index.ts';
 import { buildContent, loadContent } from '../../scripts/lib/content.ts';
 import { recordWithPoints, simulateHintHeavyPlayer } from '../../scripts/lib/economy.ts';
+import { drillVariant } from '../../src/core/drill.ts';
 
 const bundle = buildContent(
   loadContent(fileURLToPath(new URL('../../content', import.meta.url))),
@@ -132,7 +133,7 @@ describe('points ledger', () => {
     const early = play(hint(0), attempt('fail'), hint(1), attempt('fail'), hint(2), sol);
     expect(deriveProgress(early, rules).rejected).toHaveLength(1);
     const notNot = bundle.puzzles.find((p) => p.id === NOT)!;
-    expect(solutionLock(notNot, deriveProgress(early, rules))).toMatch(/fail 3 times \(2 of 3\)/);
+    expect(solutionLock(notNot, deriveProgress(early, rules))).toMatch(/Fail 1 more test run/);
     // A circuit that cannot be tested (an empty canvas) is not a failed run.
     const empty = play(hint(0), attempt('invalid'), attempt('invalid'), attempt('invalid'), sol);
     expect(deriveProgress(empty, rules).rejected).toHaveLength(1);
@@ -230,5 +231,59 @@ describe('economy simulation', () => {
       expect(r.refused, `world ${r.world}`).toEqual([]);
       expect(r.balance, `world ${r.world}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('hint prices by world', () => {
+  // A world-4 puzzle whose second hint is paid: its price is doubled, the old price is kept.
+  const p = bundle.puzzles.find(
+    (x) => x.world === 4 && !x.sections && (x.hints[1]?.cost ?? 0) > 0,
+  )!;
+  const h1 = p.hints[1]!;
+  const fail = attempt('fail', 0, p.id);
+
+  it('doubles the price in world 4 and keeps the old one', () => {
+    expect(h1.was_cost).toBeDefined();
+    expect(h1.cost).toBe(h1.was_cost! * 2);
+  });
+
+  it('charges the new price when the event states it', () => {
+    const log = play(hint(0, p.id), fail, { ...hint(1, p.id), cost: h1.cost } as EventPayload);
+    expect(reasons(log)).toContain(`hint:${-h1.cost}`);
+    expect(deriveProgress(log, rules).ledgerProblems).toEqual([]);
+  });
+
+  it('charges the old price to an old event with no price', () => {
+    const log = play(hint(0, p.id), fail, hint(1, p.id));
+    expect(reasons(log)).toContain(`hint:${-h1.was_cost!}`);
+    expect(deriveProgress(log, rules).ledgerProblems).toEqual([]);
+  });
+
+  it('rejects a price that is neither', () => {
+    const log = play(hint(0, p.id), fail, { ...hint(1, p.id), cost: 1 } as EventPayload);
+    expect(deriveProgress(log, rules).rejected).toContain(log.at(-1)!.seq);
+  });
+});
+
+describe('review points rule 2', () => {
+  const card = bundle.cards.find((c) => c.drill?.format === 'convert')!;
+  const puzzle = bundle.puzzles.find((p) => p.cards?.includes(card.id))!;
+  const right = drillVariant(card, 0)!.answer;
+  const review = (answer: number, points_rule?: 2): EventPayload => ({
+    type: 'card_reviewed',
+    card: card.id,
+    rating: 3,
+    answer,
+    ...(points_rule ? { points_rule } : {}),
+  });
+  const pass = attempt('pass', 1, puzzle.id);
+
+  it('pays a drill card only for a right pick', () => {
+    expect(reasons(play(pass, review(right, 2)))).toContain('review:1');
+    expect(reasons(play(pass, review((right + 1) % 4, 2)))).not.toContain('review:1');
+  });
+
+  it('keeps the first rule for old events', () => {
+    expect(reasons(play(pass, review((right + 1) % 4)))).toContain('review:1');
   });
 });

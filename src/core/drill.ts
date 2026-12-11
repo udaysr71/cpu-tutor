@@ -9,7 +9,13 @@
  * - which: a full truth table → which member of the family gives it;
  * - row: a member's truth table with one output hidden → the hidden output;
  * - convert: a value in one number format → the same bits in another;
- * - flags: an addition or subtraction → the carry and overflow flags it sets.
+ * - flags: an addition or subtraction → the carry and overflow flags it sets;
+ * - latch-ff: a CLK, D and Q table → was it made by a D latch or a flip-flop;
+ * - hazard: two instructions → RAW, WAR, WAW or none;
+ * - miss: three accesses to a small direct-mapped cache → what the third one is;
+ * - predictor: a 2-bit predictor state and outcomes → its state after them;
+ * - decode: one byte of the course CPU → its instruction.
+ * Every case comes from the seeded generator, so the same log gives the same cases.
  */
 import {
   evalExpr,
@@ -20,6 +26,7 @@ import {
   type Card,
   type DrillFamily,
 } from '../engine/index.ts';
+import { disassembleAt, hex2 } from '../engine/isa.ts';
 import { formatValue, type NumberFormat } from './numbers.ts';
 import { createRng, hashString, type Rng } from './rng.ts';
 
@@ -33,7 +40,7 @@ export interface DrillVariant {
   /** The question (STE-80). */
   prompt: string;
   /** A truth table to show, for "which" and "row". */
-  table?: { inputs: string[]; rows: DrillRow[] };
+  table?: { inputs: string[]; rows: DrillRow[]; output?: string };
   choices: string[];
   /** Index of the right choice. */
   answer: number;
@@ -144,9 +151,187 @@ function flagsVariant(width: number, rng: Rng): DrillVariant {
   };
 }
 
+/** A D latch follows D while CLK = 1; a rising-edge flip-flop takes D only when CLK goes 0 → 1. */
+function latchFfVariant(rng: Rng): DrillVariant {
+  const CLK: (0 | 1)[] = [0, 1, 1, 0, 1, 1];
+  for (;;) {
+    const D = CLK.map(() => rng.int(0, 1) as 0 | 1);
+    let ql: 0 | 1 = 0;
+    let qf: 0 | 1 = 0;
+    const latch: (0 | 1)[] = [];
+    const ff: (0 | 1)[] = [];
+    CLK.forEach((c, i) => {
+      if (c === 1) ql = D[i]!;
+      if (c === 1 && (i === 0 || CLK[i - 1] === 0)) qf = D[i]!;
+      latch.push(ql);
+      ff.push(qf);
+    });
+    if (latch.join() === ff.join()) continue;
+    const isLatch = rng.int(0, 1) === 1;
+    const q = isLatch ? latch : ff;
+    const choices = ['A D latch', 'A rising-edge D flip-flop'];
+    return {
+      prompt: 'Each row is one moment, in order. Q starts at 0. Which part gives this Q?',
+      table: {
+        inputs: ['CLK', 'D'],
+        output: 'Q',
+        rows: CLK.map((c, i) => ({ values: [c, D[i]!], out: q[i]! })),
+      },
+      choices,
+      answer: isLatch ? 0 : 1,
+      explain: isLatch
+        ? 'Q follows D in every row with CLK = 1: a latch is open while the clock is 1.'
+        : 'Q changes only in the rows where CLK goes from 0 to 1: a flip-flop takes D at the rising edge.',
+    };
+  }
+}
+
+const HAZARDS = ['RAW', 'WAR', 'WAW', 'None'];
+
+/** Two instructions in the form "R1 = R2 + R3"; the dependency of the second on the first. */
+function hazardVariant(rng: Rng): DrillVariant {
+  const target = HAZARDS[rng.int(0, 3)]!;
+  const reg = () => rng.int(0, 7);
+  for (;;) {
+    const [d1, a1, b1, d2, a2, b2] = [reg(), reg(), reg(), reg(), reg(), reg()];
+    if (a1 === b1 || a2 === b2 || d1 === a1 || d1 === b1 || d2 === a2 || d2 === b2) continue;
+    const raw = a2 === d1 || b2 === d1;
+    const war = d2 === a1 || d2 === b1;
+    const waw = d2 === d1;
+    const kinds = [raw && 'RAW', war && 'WAR', waw && 'WAW'].filter(Boolean);
+    const kind = kinds.length === 0 ? 'None' : kinds.length === 1 ? kinds[0]! : null;
+    if (kind !== target) continue;
+    const op = ['+', '−', 'AND', 'OR'];
+    const i1 = `R${d1} = R${a1} ${op[rng.int(0, 3)]} R${b1}`;
+    const i2 = `R${d2} = R${a2} ${op[rng.int(0, 3)]} R${b2}`;
+    const why: Record<string, string> = {
+      RAW: `I2 reads R${d1}, which I1 writes: read after write, a true dependency.`,
+      WAR: `I2 writes R${d2}, which I1 reads: write after read. Renaming removes it.`,
+      WAW: `Both write R${d1}: write after write. Renaming removes it.`,
+      None: 'I2 reads no register that I1 writes, and writes none that I1 reads or writes.',
+    };
+    return {
+      prompt: `I1: ${i1}. I2: ${i2}. Which dependency does I2 have on I1?`,
+      choices: HAZARDS,
+      answer: HAZARDS.indexOf(target),
+      explain: why[target]!,
+    };
+  }
+}
+
+const MISSES = ['Hit', 'Compulsory miss', 'Conflict miss', 'Capacity miss'];
+
+/** 4 lines of 4 bytes, direct-mapped, empty at the start: offset bits 1–0, index bits 3–2. */
+function missVariant(rng: Rng): DrillVariant {
+  const target = MISSES[rng.int(0, 2)]!;
+  const hex = (a: number) => `0x${a.toString(16).toUpperCase().padStart(2, '0')}`;
+  const addr = (tag: number, index: number) => (tag << 4) | (index << 2) | rng.int(0, 3);
+  const ta = rng.int(0, 15);
+  const ia = rng.int(0, 3);
+  const a = addr(ta, ia);
+  const other = (t: number) => (t + rng.int(1, 15)) % 16;
+  let b: number;
+  let c: number;
+  if (target === 'Hit') {
+    b = addr(other(ta), (ia + rng.int(1, 3)) % 4);
+    c = addr(ta, ia);
+  } else if (target === 'Conflict miss') {
+    b = addr(other(ta), ia);
+    c = addr(ta, ia);
+  } else {
+    const tb = other(ta);
+    b = addr(tb, rng.int(0, 3));
+    let tc = other(ta);
+    while (tc === tb) tc = other(ta);
+    c = addr(tc, rng.int(0, 3));
+  }
+  const ix = (x: number) => (x >> 2) & 3;
+  const explain: Record<string, string> = {
+    Hit: `${hex(c)} is in the same block as ${hex(a)}, and ${hex(b)} went to another line (index ${ix(b)}).`,
+    'Conflict miss': `${hex(b)} has index ${ix(b)} too, so it threw out the block of ${hex(a)}, which ${hex(c)} needs again.`,
+    'Compulsory miss': `No earlier access touched the block of ${hex(c)}: the first touch of a block always misses.`,
+  };
+  return {
+    prompt: `A direct-mapped cache of 4 lines of 4 bytes starts empty. Accesses: ${hex(a)}, ${hex(b)}, ${hex(c)}. What is the third access?`,
+    choices: MISSES,
+    answer: MISSES.indexOf(target),
+    explain: explain[target]!,
+  };
+}
+
+/** One-byte register instructions of the course CPU: AND … SHR, MOV, CMP, LD, ST. */
+const DECODE_OPS = [0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0xa, 0xc, 0xd];
+
+/** A byte of the course CPU (Level 13 ISA) → its instruction, from the disassembler. */
+function decodeVariant(rng: Rng): DrillVariant {
+  const op = DECODE_OPS[rng.int(0, DECODE_OPS.length - 1)]!;
+  const b = (op << 4) | rng.int(0, 15);
+  const text = (x: number) => disassembleAt([x & 0xff], 0).text;
+  const answer = text(b);
+  const wrong: string[] = [];
+  const add = (x: number) => {
+    const t = text(x);
+    if (t !== answer && !wrong.includes(t) && !t.startsWith('.byte')) wrong.push(t);
+  };
+  add(((b & 0xf0) | ((b & 3) << 2) | ((b >> 2) & 3)) & 0xff); // RD and RS swapped
+  add(b ^ 0x10); // the next opcode
+  add(b ^ 0x04); // another RD
+  while (wrong.length < 3) add((DECODE_OPS[rng.int(0, DECODE_OPS.length - 1)]! << 4) | (b & 15));
+  const choices = [answer, ...wrong.slice(0, 3)];
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [choices[i], choices[j]] = [choices[j]!, choices[i]!];
+  }
+  const bits = b.toString(2).padStart(8, '0');
+  return {
+    prompt: `Your CPU (the ISA of Level 13) reads the byte 0x${hex2(b)}. Which instruction is it?`,
+    choices,
+    answer: choices.indexOf(answer),
+    explain: `0x${hex2(b)} = ${bits.slice(0, 4)} ${bits.slice(4, 6)} ${bits.slice(6)}: opcode ${hex2(op).slice(1)}, then RD and RS. It is ${answer}.`,
+  };
+}
+
+const STATES = ['Strongly not taken', 'Weakly not taken', 'Weakly taken', 'Strongly taken'];
+
+/** A 2-bit saturating counter: taken moves it up, not taken moves it down. */
+function predictorVariant(rng: Rng): DrillVariant {
+  let s = rng.int(0, 3);
+  const start = STATES[s]!;
+  const outcomes = Array.from({ length: rng.int(2, 3) }, () => rng.int(0, 1) === 1);
+  for (const t of outcomes) s = t ? Math.min(3, s + 1) : Math.max(0, s - 1);
+  const said = outcomes.map((t) => (t ? 'taken' : 'not taken')).join(', ');
+  return {
+    prompt: `A 2-bit predictor is "${start.toLowerCase()}". The branch is then ${said}. Which state is it in now?`,
+    choices: STATES,
+    answer: s,
+    explain:
+      'Taken moves the counter one step toward "strongly taken", not taken one step back. It stops at both ends.',
+  };
+}
+
+/** Formats that make their own cases: no family and no width. */
+export const OWN_FORMATS = {
+  'latch-ff': latchFfVariant,
+  hazard: hazardVariant,
+  miss: missVariant,
+  predictor: predictorVariant,
+  decode: decodeVariant,
+} as const;
+
+/** A drill case of a format that makes its own cases, or of convert or flags at 8 bits. */
+export function generatedVariant(format: string, seed: number): DrillVariant {
+  const rng = createRng(seed);
+  if (format === 'convert') return convertVariant(8, rng);
+  if (format === 'flags') return flagsVariant(8, rng);
+  return OWN_FORMATS[format as keyof typeof OWN_FORMATS](rng);
+}
+
 /** The variant of a drill card at a review. Null if the card is not a drill card of the bundle. */
 export function drillVariant(card: Card, reviews: number): DrillVariant | null {
   const format = card.drill?.format;
+  const own = OWN_FORMATS;
+  if (format !== undefined && format in own)
+    return own[format as keyof typeof own](createRng(drillSeed(card.id, reviews)));
   if (format === 'convert' && card.drill?.width)
     return convertVariant(card.drill.width, createRng(drillSeed(card.id, reviews)));
   if (format === 'flags' && card.drill?.width)

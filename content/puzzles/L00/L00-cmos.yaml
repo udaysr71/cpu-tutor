@@ -1,5 +1,5 @@
 id: L00-cmos
-content_version: 32
+content_version: 35
 world: 1
 level: L00
 type: trace
@@ -31,8 +31,14 @@ worksheet:
     - { id: count, label: 'How many transistors does a CMOS NAND have?', kind: number, answer: 4 }
 hints:
   - { cost: 0, text: 'For each input pair, mark which switches are closed.' }
-  - { cost: 0, text: 'OUT reaches ground only when both nMOS are closed: A = 1 and B = 1.' }
-  - { cost: 0, text: 'In every other case at least one pMOS is closed, so OUT = 1.' }
+  - {
+      cost: 0,
+      text: 'Trace one row: A = 0, B = 0. Both pMOS are closed and both nMOS are open. Which rail does OUT reach? Trace the other rows the same way.',
+    }
+  - {
+      cost: 0,
+      text: 'The two nMOS are in series: OUT reaches ground only through both. The two pMOS are in parallel: one closed pMOS is enough to reach the supply.',
+    }
 misconceptions:
   - match: { field_equals: { field: o11, value: 1 } }
     hint: 'With A = 1 and B = 1, are the two pMOS open or closed?'

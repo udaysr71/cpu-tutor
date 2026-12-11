@@ -8,6 +8,7 @@ import { GRID, snap } from './layout.ts';
 import { binOffers, PartsBin } from './PartsBin.tsx';
 import { StatusPanel } from './StatusPanel.tsx';
 import { useWorkbench } from './store.ts';
+import { useSettings } from '../theme/settings.ts';
 import {
   gradeInWorker,
   sendTimeAction,
@@ -44,6 +45,16 @@ function showResult(res: GradeResult): void {
   const t = r?.tests;
   if (r && t && !clocked && t.firstFailure !== null && t.firstFailure < r.hiddenFrom)
     st.showInputs(t.results[t.firstFailure]!.inputs);
+}
+
+/** A focused control that has its own meaning for Space, Enter, Backspace and the arrows. */
+function isControl(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.tagName !== 'CANVAS' &&
+    (['BUTTON', 'A', 'SUMMARY'].includes(target.tagName) ||
+      target.getAttribute('role') === 'button')
+  );
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -124,6 +135,26 @@ export function Workbench({ onGraded, panel, help, name }: WorkbenchProps) {
       if (isTyping(e.target)) return;
       const key = e.key.toLowerCase();
       const ctrl = e.ctrlKey || e.metaKey;
+      const onCanvas = (e.target as Element | null)?.tagName === 'CANVAS';
+      // Alt+Shift+E: the circuit as text, the keyboard and screen reader route to build. Not
+      // Alt+E: on Windows, Chrome and Edge open their menu with it and Firefox its Edit menu
+      // (accessibility review N7). e.code, because Option changes e.key on a Mac.
+      if (e.altKey && e.shiftKey && !ctrl && e.code === 'KeyE') {
+        window.dispatchEvent(new Event('open-text-mode'));
+        e.preventDefault();
+        return;
+      }
+      // Keys that a focused button or link uses itself stay with it.
+      if (
+        isControl(e.target) &&
+        ['delete', 'backspace', ' ', 'enter', 'escape']
+          .concat(['arrowleft', 'arrowright', 'arrowup', 'arrowdown'])
+          .includes(key)
+      )
+        return;
+      // Single-key shortcuts can be turned off (WCAG 2.1.4); Ctrl shortcuts and keys on the
+      // focused canvas stay.
+      if (!ctrl && !e.altKey && !onCanvas && !useSettings.getState().settings.singleKeys) return;
       if (ctrl && key === 'z' && !e.shiftKey) s().undo();
       else if (ctrl && key === 'c') {
         // With no part selected, leave Ctrl+C to the browser (copying page text).
@@ -135,21 +166,36 @@ export function Workbench({ onGraded, panel, help, name }: WorkbenchProps) {
       else if (ctrl || e.altKey) return;
       else if (key === 'delete' || key === 'backspace') s().deleteSelected();
       else if (key === 'w' && e.shiftKey) s().wireAllSelected();
+      else if (key === 'r' && e.shiftKey) s().repeatSelected();
       else if (key === 'w') s().quickWireSelected();
       else if (key === 't') void runTests();
-      else if (
-        key === 'tab' &&
-        (e.target === document.body || (e.target as Element).tagName === 'CANVAS')
-      ) {
-        // Keyboard selection: Tab selects the next part; Shift+Tab
-        // adds the next part to the selection, so W can wire two parts with no mouse.
+      else if (e.code === 'BracketRight' || e.code === 'BracketLeft') {
+        // Keyboard selection: ] selects the next part, [ the previous one; Shift+] adds the
+        // next part to the selection, so W can wire two parts with no mouse. Tab is left to
+        // the browser, so focus can always leave the canvas (WCAG 2.1.2).
         const nodes = s().doc.nodes;
         if (nodes.length === 0) return;
         const sel = nodes.filter((n) => n.selected).map((n) => n.id);
-        const last = sel.length > 0 ? nodes.findIndex((n) => n.id === sel[sel.length - 1]) : -1;
-        const next = nodes[(last + 1) % nodes.length]!.id;
-        s().setSelection(e.shiftKey ? [...sel.filter((x) => x !== next), next] : [next], []);
-        s().setMessage(`Selected: ${nodes.find((n) => n.id === next)!.data.label ?? next}`);
+        const back = e.code === 'BracketLeft';
+        const at = sel.length > 0 ? nodes.findIndex((n) => n.id === sel[sel.length - 1]) : -1;
+        const next =
+          nodes[(at + (back ? -1 : 1) + nodes.length + (at < 0 && back ? 1 : 0)) % nodes.length]!
+            .id;
+        const add = e.shiftKey && !back;
+        s().setSelection(add ? [...sel.filter((x) => x !== next), next] : [next], []);
+        const label = nodes.find((n) => n.id === next)!.data.label ?? next;
+        s().setMessage(add ? `Added to the selection: ${label}` : `Selected: ${label}`);
+      } else if (key === 'escape') {
+        if (canvas.current?.cancelPending()) {
+          // A pin chosen by a tap was dropped.
+        } else if (s().doc.nodes.some((n) => n.selected) || s().doc.edges.some((x) => x.selected)) {
+          s().setSelection([], []);
+          s().setMessage('Selection cleared.');
+        } else return;
+      } else if ((key === ' ' || key === 'enter') && onCanvas) {
+        if (!canvas.current?.activateSelected()) return;
+      } else if (key === 'f2') {
+        if (!canvas.current?.renameSelected()) return;
       } else if (key.startsWith('arrow') && s().doc.nodes.some((n) => n.selected)) {
         // Arrow keys move the selected parts by one grid step (Shift: five steps).
         const step = GRID * (e.shiftKey ? 5 : 1);
@@ -182,6 +228,16 @@ export function Workbench({ onGraded, panel, help, name }: WorkbenchProps) {
       onMouseMove={(e) => (pointer.current = { x: e.clientX, y: e.clientY })}
       onMouseLeave={() => (pointer.current = null)}
     >
+      <a
+        className="skip-link"
+        href="#circuit-canvas"
+        onClick={(e) => {
+          e.preventDefault();
+          wrapper.current?.querySelector<HTMLElement>('.circuit-canvas')?.focus();
+        }}
+      >
+        Skip to the canvas
+      </a>
       <PartsBin onPlace={placeAt} onPlaceChip={placeChipAt} />
       <CircuitCanvas ref={canvas} />
       <StatusPanel onRunTests={() => void runTests()} panel={panel} help={help} />

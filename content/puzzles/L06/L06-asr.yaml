@@ -1,5 +1,5 @@
 id: L06-asr
-content_version: 33
+content_version: 35
 world: 2
 level: L06
 type: build
@@ -40,6 +40,6 @@ solution:
         why_wrong: 'A 0 in bit 7 makes a negative number positive: −4 becomes 126.',
       }
 why_it_works: 'Sign extension and a shift right together give a signed division by 2.'
-real_world: 'For a signed x, C rounds x / 2 toward 0: −7 / 2 is −3, but an arithmetic shift gives −4. So compilers add 1 to a negative x before the shift.'
+real_world: 'For a signed x, the C programming language rounds x ÷ 2 toward 0: −7 ÷ 2 is −3, but an arithmetic shift gives −4. So compilers add 1 to a negative x before the shift.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L06-asr-why]
+cards: [L06-asr-why, L06-asr-predict]

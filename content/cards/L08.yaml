@@ -1,9 +1,9 @@
 level: L08
 cards:
   - id: L08-reg-def
-    type: definition
-    front: 'What is a register?'
-    back: 'A group of flip-flops on one clock and one load signal. It stores a bus value, for example one byte.'
+    type: predict
+    front: 'REG8 holds 0x12. LOAD = 1 and D = 0x34. One rising edge comes. What is Q?'
+    back: '0x34. With LOAD = 1, every bit takes D at the edge.'
     tags: [register]
   - id: L08-sync-def
     type: why
@@ -21,9 +21,9 @@ cards:
     back: 'Serial data moves one bit at a time on one wire. Parallel data moves all bits at once on many wires.'
     tags: [serial]
   - id: L08-counter-def
-    type: definition
-    front: 'What are the two parts of a synchronous counter?'
-    back: 'A register that holds the count, and next-state logic (an adder) that computes count + 1.'
+    type: predict
+    front: 'A 4-bit synchronous counter holds 1110. Two edges come with INC = 1. What does it hold?'
+    back: '0000. 1110 + 1 = 1111, then 1111 + 1 wraps around to 0000.'
     tags: [counter]
   - id: L08-ripple-why
     type: why
@@ -31,9 +31,9 @@ cards:
     back: 'In a ripple counter each bit clocks the next one, so the delays add up. In a synchronous counter all bits change at one edge.'
     tags: [counter]
   - id: L08-tristate-def
-    type: definition
-    front: 'What does a tri-state buffer do?'
-    back: 'With enable = 1 it drives its input onto the wire. With enable = 0 it does not drive the wire: high impedance (Z).'
+    type: predict
+    front: "Two tri-state buffers drive one wire. Enable A = 0. Enable B = 1, and B's input is 1. What is on the wire?"
+    back: '1. Only B drives the wire; A is high impedance (Z).'
     tags: [bus]
   - id: L08-contention-def
     type: why

@@ -1,5 +1,5 @@
 id: L11-boss
-content_version: 32
+content_version: 35
 world: 4
 level: L11
 type: boss
@@ -45,7 +45,7 @@ sections:
       - { cost: 10, text: 'WA = 2 and WE = 1. ISEL = 0. IMM can be 0.' }
     misconceptions:
       - match: { circuit_equals: wrong/L11-word1-sub.json }
-        hint: 'OP = 5 subtracts. Which op code adds?'
+        hint: 'OP = 5 subtracts. Which opcode adds?'
         error_type: wrong-op-code
       - match: { circuit_equals: wrong/L11-word1-wa.json }
         hint: 'The result goes to R2. Which signal selects the register that is written?'
@@ -102,7 +102,7 @@ sections:
       circuit: solutions/L11-boss--word2.json
       steps:
         - 'Constants: RA = 1, RB = 3, OP = 4, WE = 1. They do not matter in step 0.'
-        - 'Add a NOT ns on STEP. ISEL = ns. WA = merge(1, ns). IMM = merge(ns, 0, 0, 0, 0, 0, 0, 0).'
+        - 'Add a NOT ns on STEP. ISEL = ns. WA = a MERGE with i0 = 1 and i1 = ns. IMM = a MERGE with i0 = ns and i1 to i7 = 0.'
       why: 'This little circuit is a control store (more in the next level): the step number goes in, and the control word comes out. A control unit is this, plus a counter for STEP.'
       wrong_answers:
         - {
@@ -113,21 +113,20 @@ mastery_check:
   - id: q1
     question: 'In RTL, what does "IR ← ROM[PC], PC ← PC + 1" mean?'
     choices:
-      - 'In one cycle, IR takes the byte at address PC, and PC goes up by one.'
       - 'IR and PC are added.'
       - 'PC takes the value of IR.'
       - 'The ROM is written.'
-    answer: 0
+      - 'In one cycle, IR takes the byte at address PC, and PC goes up by one.'
+    answer: 3
     concept: datapath
+    was: [0]
   - id: q2
     question: 'What are the steps of the instruction cycle, in order?'
     choices:
-      [
-        'Execute, fetch, decode',
-        'Fetch, decode, execute',
-        'Decode, fetch, execute',
-        'Fetch, execute, decode',
-      ]
+      - 'Execute, fetch, decode'
+      - 'Fetch, decode, execute'
+      - 'Decode, fetch, execute'
+      - 'Fetch, execute, decode'
     answer: 1
     concept: datapath
   - id: q3
@@ -142,21 +141,31 @@ mastery_check:
   - id: q4
     question: 'What do the MAR and the MDR hold?'
     choices:
-      - 'The memory address and the data word of a memory access.'
       - 'The two ALU inputs.'
       - 'The PC and the IR.'
       - 'The flags.'
-    answer: 0
+      - 'The memory address and the data byte of a memory access.'
+    answer: 3
     concept: datapath
+    was: [0]
   - id: q5
-    question: 'What is the difference between the datapath and the control path?'
+    question: 'A 2-bit Gray counter (00, 01, 11, 10) is at 11. Two clock edges come. What is its state?'
     choices:
-      - 'The datapath moves and computes the data; the control path gives the control signals that steer it.'
-      - 'The datapath is the clock.'
-      - 'The control path holds the registers.'
-      - 'There is no difference.'
-    answer: 0
-    concept: control
+      - '01'
+      - '00'
+      - '10'
+      - '11'
+    answer: 1
+    concept: fsm
+    was: [0]
+    variants:
+      - question: 'A 2-bit Gray counter (00, 01, 11, 10) is at 10. Two clock edges come. What is its state?'
+        choices:
+          - '01'
+          - '11'
+          - '00'
+          - '10'
+        answer: 0
 why_it_works: 'A CPU is a datapath plus a source of control words. Until now you were the source; next, a state machine takes over.'
 real_world: 'Early computers were programmed this way: by setting switches for each control signal, step by step.'
 points: { pass: 30, section: 15, star: 5 }

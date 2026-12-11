@@ -1,8 +1,13 @@
 # Content manifest. Raise content_version on every content change that ships.
-content_version: 34
+content_version: 36
 # Mixed into each solution key. Not a secret: it ships in the build.
 solution_salt: cpu-tutor-v1
 # Points not tied to one puzzle . Tune after playtests.
 economy:
   start_points: 55 # cushion for World 1 (the economy check needs 55)
   rebuild: 10 # rebuild an assisted puzzle from a blank canvas
+  # Paid hints cost more in later worlds (game designer review #13): the cost in a puzzle file is
+  # multiplied by this factor. Worlds 5 and 6 stay at 1: with 2 there, a player who opens every
+  # hint runs out of points (npm run economy). Hints opened before this rule (events with no cost) keep their
+  # old price (`was_cost` in the bundle), so old saves keep a clean ledger.
+  hint_price_by_world: { 4: 2, 7: 2 }

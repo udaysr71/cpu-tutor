@@ -1,5 +1,5 @@
 id: L08-count4
-content_version: 32
+content_version: 35
 world: 3
 level: L08
 type: build
@@ -53,6 +53,6 @@ solution:
         why_wrong: 'CIN is always 1, so the counter counts on every edge, also when EN = 0.',
       }
 why_it_works: 'Next-state logic (the adder) plus a register is the pattern of every counter and every state machine (you meet state machines in the next level).'
-real_world: 'Timers in a microcontroller are counters like this, 16 or 32 bits wide, on a fixed clock.'
+real_world: 'Timers in a microcontroller (a small computer on one chip) are counters like this, 16 or 32 bits wide, on a fixed clock.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L08-counter-def, L08-ripple-why]

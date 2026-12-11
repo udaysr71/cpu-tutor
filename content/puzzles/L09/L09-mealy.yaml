@@ -1,0 +1,90 @@
+id: L09-mealy
+content_version: 35
+world: 3
+level: L09
+type: trace
+title: Moore or Mealy?
+brief: >-
+  Two machines detect "11": two 1s in a row on X. The **output logic** of the **Moore machine**
+  reads only the state, which holds the last two bits of X. The **Mealy machine** keeps only the
+  last bit, and its output logic reads the state and X now: Z = X AND last. Both start with
+  every state bit 0. Each column is one clock cycle; the state changes at the edge after it.
+  Trace both machines.
+concepts: [fsm, state]
+terms: [output logic, Moore machine, Mealy machine]
+requires: [L09-ring]
+worksheet:
+  figure: |-
+    Cycle:  1  2  3  4  5  6
+    X:      0  1  1  1  0  1
+  fields:
+    - {
+        id: mealy-first,
+        label: 'In which cycle is the Mealy output Z first 1?',
+        kind: number,
+        answer: 3,
+        concept: fsm,
+      }
+    - {
+        id: moore-first,
+        label: 'In which cycle is the Moore output Z first 1?',
+        kind: number,
+        answer: 4,
+        concept: fsm,
+      }
+    - {
+        id: moore-count,
+        label: 'In how many of the six cycles is the Moore output 1?',
+        kind: number,
+        answer: 2,
+        concept: fsm,
+      }
+    - {
+        id: moore-ffs,
+        label: 'How many flip-flops does the Moore machine need for its state?',
+        kind: number,
+        answer: 2,
+        concept: state,
+      }
+    - {
+        id: mealy-ffs,
+        label: 'How many flip-flops does the Mealy machine need?',
+        kind: number,
+        answer: 1,
+        concept: state,
+      }
+hints:
+  - { cost: 0, text: 'Write a row for the state during each cycle, under the X row.' }
+  - {
+      cost: 5,
+      text: 'In cycle 2 the Mealy state is the X of cycle 1, which is 0. So Z = 1 AND 0 = 0.',
+    }
+  - {
+      cost: 10,
+      text: 'A Moore output in cycle n can only use bits that arrived before cycle n. It sees a pattern one cycle after the Mealy output.',
+    }
+misconceptions:
+  - match: { field_equals: { field: moore-first, value: 3 } }
+    hint: 'In cycle 3, the Moore state holds the bits of cycles 1 and 2. Is that 11?'
+    error_type: moore-reads-input
+solution:
+  cost: 20
+  unlock_after: { hint: 3, failed_runs: 3 }
+  steps:
+    - 'Mealy: last = 0, 0, 1, 1, 1, 0 in cycles 1 to 6. Z = X AND last = 0, 0, 1, 1, 0, 0. First 1 in cycle 3.'
+    - 'Moore: state = the X of the two cycles before: 00, 00, 01, 11, 11, 10. Z = 1 for 11: cycles 4 and 5.'
+    - 'Moore keeps two bits (2 flip-flops). Mealy keeps one bit (1 flip-flop) and reads X for the other.'
+  why: 'A Mealy output reacts in the same cycle as the input. A Moore output waits for the state, so it comes one cycle later but cannot glitch with the input.'
+  wrong_answers:
+    - {
+        answers: { moore-first: 3 },
+        why_wrong: 'That is the Mealy answer. Moore reads only the state, and the second 1 enters the state at the end of cycle 3.',
+      }
+    - {
+        answers: { moore-ffs: 1 },
+        why_wrong: 'The Moore state must hold both bits, because its output cannot read X.',
+      }
+why_it_works: 'The difference is only where the output logic takes its inputs from: the state, or the state and the inputs.'
+real_world: 'Control units are often Moore machines: their outputs are stable for a whole cycle, so no input glitch reaches the datapath.'
+points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
+cards: [L09-moore-mealy, L09-mealy-predict]

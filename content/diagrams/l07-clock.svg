@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260">
   <!-- A timing diagram: CLK, D and the Q of a flip-flop that takes D at each rising edge. -->
   <text class="label" x="10" y="64">CLK</text>
   <g class="wire">

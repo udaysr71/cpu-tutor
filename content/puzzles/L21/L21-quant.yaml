@@ -1,5 +1,5 @@
 id: L21-quant
-content_version: 33
+content_version: 35
 world: 6
 level: L21
 type: trace
@@ -27,7 +27,7 @@ worksheet:
     - { id: int8, label: 'How many bytes do the 8 weights take in INT8?', kind: number, answer: 8 }
     - { id: fp32, label: 'How many bytes do the 8 weights take in FP32?', kind: number, answer: 32 }
 hints:
-  - { cost: 0, text: 'The largest |w| is 1.27. Which scale makes it 127?' }
+  - { cost: 0, text: 'The largest weight, ignoring its sign, is 1.27. Which scale makes it 127?' }
   - { cost: 5, text: 'scale = 0.01. Then q = w × 100, rounded.' }
   - { cost: 10, text: '0.034 → 3.4 → 3 → 0.03. FP32 uses 4 bytes per weight.' }
 misconceptions:

@@ -1,12 +1,14 @@
 id: L08-lesson
-content_version: 33
+content_version: 35
 world: 3
 level: L08
 type: lesson
 title: 'Lesson: registers, counters and buses'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
+  - shift-register
   - counter
   - register
   - program-counter
@@ -32,39 +34,55 @@ requires: [L07-boss]
 worksheet:
   fields:
     - id: ff
-      label: How many flip-flops does an 8-bit register hold?
+      concept: register
+      label: An 8-bit register holds 0x5A. LOAD = 0 at a rising edge. How many of its bits change?
       kind: number
-      answer: 8
+      answer: 0
     - id: sipo
+      concept: shift-register
       label:
         A 4-bit SIPO starts at 0000 and takes the bits 1, 0, 1 (one per cycle). How many 1s does it
         hold now?
       kind: number
       answer: 2
     - id: pc
-      label: Which register holds the address of the next instruction? (write its short name)
-      kind: text
-      answer: PC
+      concept: program-counter
+      label: The program counter holds 0x07 and counts up at the next edge. What does it hold then? (hex)
+      kind: number
+      base: 16
+      answer: '08'
+    - id: w-freq
+      label: 'A clock has a period of 4 ns. What is its frequency in MHz?'
+      kind: number
+      answer: 250
+      concept: clock
+      warmup: true
+    - id: w-n
+      label: 'The ALU result is 1000 0000. What is the negative flag N?'
+      kind: number
+      answer: 1
+      concept: flags
+      warmup: true
 hints:
   - cost: 0
-    text: One flip-flop keeps one bit.
+    text: "See 'Registers' in the lesson. What does the load input decide?"
   - cost: 0
     text: A shift register keeps every bit that came in.
   - cost: 0
-    text: Program counter.
+    text: "See 'The program counter' in the lesson."
 solution:
   cost: 0
   unlock_after:
     hint: 3
     failed_runs: 3
   steps:
-    - 8 bits need 8 flip-flops.
+    - With LOAD = 0 the register keeps its value at the edge, so no bit changes.
     - 'It now holds 1, 0 and 1 in three places: two 1s.'
-    - The program counter (PC).
+    - The PC counts up by one, so 0x07 becomes 0x08.
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
     - answers:
-        ff: 1
-      why_wrong: One flip-flop keeps one bit; a byte needs eight.
+        ff: 8
+      why_wrong: An edge changes the register only when LOAD = 1. With LOAD = 0 it keeps all 8 bits.
 points:
   pass: 0

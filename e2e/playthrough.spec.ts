@@ -42,6 +42,9 @@ async function solve(page: Page, u: Unit, label: string) {
     await page.getByRole('button', { name: /Run tests/ }).click();
   } else {
     await expect(page.locator('canvas.circuit-canvas')).toHaveAttribute('data-view', /,/);
+    const more = page.locator('details.more-box');
+    if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
+      await more.locator('> summary').click();
     const share = page.locator('details.share-box');
     if (!(await share.evaluate((d) => (d as HTMLDetailsElement).open)))
       await share.locator('summary').click();
@@ -89,6 +92,8 @@ test('a new player solves every puzzle from L00 to L22', async ({ page }) => {
     const card = cardFor(page, p.title);
     await expect(card, `${p.id} is open when its turn comes`).toBeEnabled();
     await card.click();
+    // A puzzle that a lesson section moved to opens on its "Before you start" page.
+    if (p.before) await page.getByRole('button', { name: 'Start the puzzle' }).click();
     await closeMoment(page);
     if (src.sections) {
       for (const s of src.sections) {
@@ -135,7 +140,7 @@ test('a new player solves every puzzle from L00 to L22', async ({ page }) => {
     await page.locator('header button').first().click();
     await expect(page.getByRole('heading', { name: 'CPU Tutor' })).toBeVisible();
   }
-  await expect(page.locator('.puzzle-card:disabled')).toHaveCount(0);
+  await expect(page.locator('.puzzle-card[aria-disabled="true"]')).toHaveCount(0);
 
   // Every lesson names only puzzles that are open now (no locked references left).
   for (const l of bundle.puzzles.filter((x) => x.lesson)) {

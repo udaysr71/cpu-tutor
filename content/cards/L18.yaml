@@ -31,9 +31,9 @@ cards:
     back: 'Read after write: an instruction reads a register that an earlier instruction writes.'
     tags: [pipeline]
   - id: L18-bubble-def
-    type: definition
-    front: 'What is a bubble in a pipeline?'
-    back: 'An empty slot that a stall inserts. It moves down the pipeline and does no work.'
+    type: predict
+    front: 'One stall puts one bubble in a 5-stage pipeline. How many cycles do 10 instructions take now?'
+    back: '15: 10 + 4 cycles with no stall, plus 1 for the bubble.'
     tags: [pipeline]
   - id: L18-forward-def
     type: definition
@@ -56,9 +56,9 @@ cards:
     back: 'Still taken: the counter goes to 2.'
     tags: [pipeline]
   - id: L18-penalty-def
-    type: definition
-    front: 'What is the branch penalty?'
-    back: 'The cycles lost when a guess is wrong: the wrong instructions are flushed and fetching starts again.'
+    type: predict
+    front: 'The branch penalty is 2 cycles. 100 branches run and 10% are guessed wrong. How many cycles are lost?'
+    back: '20: 10 wrong guesses × 2 cycles.'
     tags: [pipeline]
   - id: L18-diagram
     type: predict
@@ -90,3 +90,7 @@ cards:
     front: 'Why does a branch predictor alone not stop the bubble after a taken branch?'
     back: 'It gives only the direction. Fetch also needs the target address, which the BTB gives before decode.'
     tags: [branch-prediction]
+  - id: L18-drill-predictor
+    type: drill
+    front: '2-bit predictor states'
+    drill: { format: predictor }

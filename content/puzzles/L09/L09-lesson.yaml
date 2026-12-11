@@ -1,11 +1,12 @@
 id: L09-lesson
-content_version: 31
+content_version: 35
 world: 3
 level: L09
 type: lesson
 title: 'Lesson: finite state machines'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - fsm
   - state-encoding
@@ -28,24 +29,39 @@ requires: [L08-boss]
 worksheet:
   fields:
     - id: states
+      concept: state-encoding
       label: How many flip-flops does a one-hot FSM with 5 states need?
       kind: number
       answer: 5
     - id: kind
+      concept: fsm
       label: 'A traffic light whose colour depends only on its state is which kind: Moore or Mealy?'
       kind: text
       answer: Moore
     - id: bits
+      concept: state-encoding
       label: What is the fewest flip-flops that can hold 4 states in binary?
       kind: number
       answer: 2
+    - id: w-count
+      label: 'A 3-bit counter at 110 counts up two times. What does it hold now? (decimal)'
+      kind: number
+      answer: 0
+      concept: counter
+      warmup: true
+    - id: w-sr
+      label: 'In an SR latch, what does S = 1 and R = 0 do: set, reset or hold?'
+      kind: text
+      answer: 'set'
+      concept: latch
+      warmup: true
 hints:
   - cost: 0
-    text: 'One-hot: one flip-flop per state.'
+    text: "See 'Choosing the bits for each state' in the lesson. How many flip-flops are 1 at a time in one-hot?"
   - cost: 0
-    text: Moore outputs come from the state only.
+    text: "See 'Two kinds of machine' in the lesson. Does this light read its inputs to set its colour?"
   - cost: 0
-    text: 2 bits make 4 patterns.
+    text: "See 'Choosing the bits for each state' in the lesson. How many patterns do n bits make?"
 solution:
   cost: 0
   unlock_after:

@@ -56,10 +56,19 @@ export function phaseOf(level: string): Phase | undefined {
 export const levelLabel = (level: string) =>
   LEVEL_NAMES[level] ? `${level} · ${LEVEL_NAMES[level]}` : level;
 
-/** The short tag printed on a puzzle chip: the part it unlocks, else the end of its id. */
-export function chipTag(p: { id: string; unlocks_part?: string; sections?: unknown }): string {
+/**
+ * The tag printed on a puzzle chip: its `chip_tag`, else the part it unlocks, else the end of its
+ * id. Never cut: the content check keeps every tag to 8 letters, and the chip widens
+ * to fit it.
+ */
+export function chipTag(p: {
+  id: string;
+  chip_tag?: string;
+  unlocks_part?: string;
+  sections?: unknown;
+}): string {
   if (p.sections) return 'BOSS';
-  if (p.unlocks_part) return p.unlocks_part.slice(0, 6);
-  const tail = p.id.split('-').pop() ?? p.id;
-  return tail.toUpperCase().slice(0, 6);
+  if (p.chip_tag) return p.chip_tag;
+  if (p.unlocks_part) return p.unlocks_part;
+  return (p.id.split('-').pop() ?? p.id).toUpperCase();
 }

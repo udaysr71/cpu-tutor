@@ -1,5 +1,5 @@
 id: L18-boss
-content_version: 19
+content_version: 35
 world: 6
 level: L18
 type: boss
@@ -18,7 +18,7 @@ hints:
     }
   - {
       cost: 10,
-      text: 'A wrong guess flushes the instructions fetched after the branch, until the branch leaves EX.',
+      text: 'A wrong guess throws away (flushes) the instructions fetched after the branch, until the branch leaves EX.',
     }
 sections:
   - id: diagram
@@ -64,14 +64,17 @@ sections:
             answer: 25,
           }
     hints:
-      - { cost: 0, text: 'I1 is in MEM in cycle 4. I2 can be in EX in cycle 5 at the earliest.' }
+      - {
+          cost: 0,
+          text: 'I1 is a load: its value is ready only after MEM. In which cycle is that, and when can I2 use it in EX?',
+        }
       - {
           cost: 5,
-          text: 'I3 is in EX in cycle 6, when I2 is in MEM: its result sits in the EX/MEM register. I4 is in EX in cycle 7.',
+          text: 'Forwarding takes a result from the pipeline register just after the stage that made it. In which stage is I2 when I3 is in EX?',
         }
       - {
           cost: 10,
-          text: 'The branch leaves EX at the end of cycle 7, so the target is fetched in cycle 8 and ends WB in cycle 12.',
+          text: 'A case that is not asked: if a branch left EX at the end of cycle 5, the target would be fetched in cycle 6 and end WB 4 cycles later, in cycle 10. Use the real cycle of I4 in EX.',
         }
     misconceptions:
       - match: { field_equals: { field: i2ex, value: 4 } }
@@ -93,24 +96,43 @@ sections:
           }
 mastery_check:
   - id: q1
-    question: 'What does a pipeline improve?'
+    question: 'An interrupt request comes while the CPU runs an ADD. When does the CPU go to the ISR?'
     choices:
-      - 'Throughput: more instructions finish per second.'
-      - 'The latency of one instruction.'
-      - 'The size of the program.'
-      - 'The number of registers.'
-    answer: 0
-    concept: pipeline
+      - 'In the middle of the ADD'
+      - 'After the ADD finishes'
+      - 'Only after HALT'
+      - 'Only if the program polls for it'
+    answer: 1
+    concept: interrupt
+    was: [0]
+    variants:
+      - question: 'An ISR ends with RETI. Where does the CPU go next?'
+        choices:
+          - 'To address 0'
+          - 'To the interrupt vector'
+          - 'To the instruction after the one it was running when the request came'
+          - 'To the start of the ISR again'
+        answer: 2
   - id: q2
     question: 'Which hazard comes from a jump?'
-    choices: ['A control hazard', 'A data hazard', 'A structural hazard', 'A RAW dependency']
-    answer: 0
+    choices:
+      - 'A data hazard'
+      - 'A structural hazard'
+      - 'A control hazard'
+      - 'A RAW dependency'
+    answer: 2
     concept: pipeline
+    was: [0]
   - id: q3
     question: 'Two instructions need the one memory port in the same cycle. What hazard is that?'
-    choices: ['A structural hazard', 'A control hazard', 'A data hazard', 'No hazard']
-    answer: 0
+    choices:
+      - 'A control hazard'
+      - 'A data hazard'
+      - 'A structural hazard'
+      - 'No hazard'
+    answer: 2
     concept: pipeline
+    was: [0]
   - id: q4
     question: 'Why does a load followed by an instruction that uses its data still need one stall with forwarding?'
     choices:
@@ -122,9 +144,14 @@ mastery_check:
     concept: pipeline
   - id: q5
     question: 'A loop jumps back 9 times, then falls through. A 2-bit predictor starts at "strongly taken". How many misses?'
-    choices: ['1', '2', '0', '10']
-    answer: 0
+    choices:
+      - '2'
+      - '0'
+      - '1'
+      - '10'
+    answer: 2
     concept: pipeline
+    was: [0]
 why_it_works: 'Hazards are the price of overlap. Forwarding, stalls and prediction keep the results right while most cycles stay busy.'
 real_world: 'A wrong guess in a deep pipeline costs about 15 to 20 cycles, so modern predictors are very large.'
 points: { pass: 30, section: 15, star: 5 }

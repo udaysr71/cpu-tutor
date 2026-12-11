@@ -1,5 +1,5 @@
 id: L07-sr
-content_version: 34
+content_version: 35
 world: 3
 level: L07
 type: worked
@@ -30,7 +30,7 @@ walkthrough:
     inputs: { S: 0, R: 0 }
   - text: 'Set S = 1 and R = 1. Now Q = 1 and QN = 1. QN is not the opposite of Q. This is the forbidden state.'
     inputs: { S: 1, R: 1 }
-  - text: 'Set S = 0 and R = 0 at the same time. Both NANDs change together, again and again. The circuit oscillates. Press Reset (R) to power it up again.'
+  - text: 'Set S = 0 and R = 0 at the same time. Both NANDs change together, again and again. The circuit oscillates. Press the Reset button (key R) to power it up again.'
     inputs: { S: 0, R: 0 }
 tests:
   mode: clocked

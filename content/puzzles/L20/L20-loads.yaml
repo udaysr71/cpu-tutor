@@ -1,5 +1,5 @@
 id: L20-loads
-content_version: 27
+content_version: 35
 world: 6
 level: L20
 type: trace
@@ -13,6 +13,7 @@ terms: [memory disambiguation, store queue, store-to-load forwarding]
 requires: [L20-boss]
 worksheet:
   figure: |-
+    LD R1 ← [0x40] means R1 takes the byte at address 0x40. ST [0x40] ← 5 writes 5 there.
     Program order. The store queue holds stores that are not yet in the cache.
 
       1  ST [0x40] ← 5     address known

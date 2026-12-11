@@ -4,7 +4,7 @@
  */
 import type { Achievement, Card, CodexEntry, ErrorEntry, ReviewSettings } from './cards.ts';
 import type { Netlist } from './netlist.ts';
-import type { BossSection, MasteryQuestion, Puzzle, Solution } from './puzzle.ts';
+import type { BossSection, MasteryQuestion, MasteryVariant, Puzzle, Solution } from './puzzle.ts';
 import type { PublicWorksheet } from './worksheet.ts';
 
 export const BUNDLE_FORMAT = 'cpu-tutor/content-bundle';
@@ -38,7 +38,13 @@ export interface PublicSolution {
  * A mastery question as shipped: the answer is a hash (src/core/mastery.ts), so the right choice
  * is not plain text in the bundle. A speed bump, not security.
  */
-export type PublicMasteryQuestion = Omit<MasteryQuestion, 'answer'> & { answer_hash: string };
+export type PublicMasteryVariant = Omit<MasteryVariant, 'answer'> & { answer_hash: string };
+export type PublicMasteryQuestion = Omit<MasteryQuestion, 'answer' | 'variants' | 'was'> & {
+  answer_hash: string;
+  variants?: PublicMasteryVariant[];
+  /** Hashes of the earlier right choices (MasteryQuestion.was), for saves from before. */
+  was_hashes?: string[];
+};
 
 /** A boss section as shipped. */
 export type PublicSection = Omit<BossSection, 'solution' | 'worksheet'> & {
@@ -65,6 +71,11 @@ export type PublicPuzzle = Omit<
   'solution' | 'sections' | 'mastery_check' | 'worksheet' | 'lesson'
 > & {
   lesson?: PublicLesson;
+  /**
+   * Lesson sections that this puzzle uses first (learning review #1): shown on a "Before you
+   * start" page when the puzzle opens. `titles` are their headings.
+   */
+  before?: PublicLesson & { titles: string[] };
   solution?: PublicSolution;
   worksheet?: PublicWorksheet;
   sections?: PublicSection[];
@@ -78,7 +89,7 @@ export interface Bundle {
   /** Mixed into each solution key (src/core/scramble.ts). Not a secret. */
   solution_salt: string;
   /** Economy settings that are not per puzzle. */
-  economy: { start_points: number; rebuild: number };
+  economy: { start_points: number; rebuild: number; hint_price_by_world?: Record<string, number> };
   /** In play order: each puzzle after the puzzles it requires; ties by id. */
   puzzles: PublicPuzzle[];
   /** Sorted by id. The authored cards and one error card per known mistake (id "err-<type>"). */

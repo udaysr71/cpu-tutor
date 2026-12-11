@@ -151,12 +151,19 @@ function earnedAt(rule: AchievementRule, f: Facts, rules: AchievementRules): num
           (p) =>
             (rule.max_gates === undefined || (p.gates !== null && p.gates <= rule.max_gates)) &&
             (rule.max_depth === undefined || (p.depth !== null && p.depth <= rule.max_depth)) &&
+            (rule.min_stars === undefined || p.stars >= rule.min_stars) &&
             (!rule.no_help || !p.helped),
         );
       return hit?.seq ?? null;
     }
     case 'boss_clean':
       return bossClean(rule.puzzle);
+    case 'world_clean':
+      return all(
+        rules.puzzles
+          .filter((p) => p.world === rule.world && p.sections)
+          .map((p) => bossClean(p.id)),
+      );
     case 'level_clean':
     case 'level_stars': {
       // Lessons have no stars and nothing to get wrong: level feats count the puzzles only.

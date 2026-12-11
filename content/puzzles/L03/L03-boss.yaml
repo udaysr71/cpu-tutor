@@ -1,5 +1,5 @@
 id: L03-boss
-content_version: 34
+content_version: 35
 world: 1
 level: L03
 type: boss
@@ -198,7 +198,10 @@ sections:
     hints:
       - { cost: 0, text: 'Set D3 = 1. Do the other inputs change the result?' }
       - { cost: 5, text: 'Y1 = D3 OR D2. Y0 = 1 for D3, and for D1 when D2 is 0.' }
-      - { cost: 10, text: 'Y0 = D3 OR (D1 AND NOT D2). V is the OR of all four inputs.' }
+      - {
+          cost: 10,
+          text: 'Y0 is 1 when D3 wins, or when D1 wins because D2 and D3 are off. V is 1 when any input is 1.',
+        }
     misconceptions:
       - match: { truth_table_equals: 'Y1 = D3 OR D2; Y0 = D3 OR D1; V = D3 OR D2 OR D1 OR D0' }
         hint: 'Set D2 = 1 and D1 = 1. D2 has priority, so the number is 2. What must Y0 give?'

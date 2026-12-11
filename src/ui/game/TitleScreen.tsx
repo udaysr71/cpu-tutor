@@ -33,7 +33,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
   const facts = fresh
     ? []
     : [
-        `${built} of ${parts.length} parts built`,
+        `${built} of ${parts.length} puzzles solved`,
         ...(due > 0 ? [`${due} card${due === 1 ? '' : 's'} due`] : []),
       ];
 

@@ -12,9 +12,10 @@
   --mat: #2b2b2b;
   --mat-grid: #3c3f41;
   --line: #43454a;
-  --line2: #5e6366;
+  /* 4.6:1 on --bg and 3.6:1 on --raised: a control's border shows on a card too (WCAG 1.4.11). */
+  --line2: #9298a0;
   --ink: #dfe1e5;
-  --muted: #a1a8b0;
+  --muted: #a9b0b7;
   --card: #ecebe6;
   --cink: #1e1f22;
   --sig: #ffc66d;
@@ -41,13 +42,13 @@
   --mat: #e3f1e2;
   --mat-grid: #b7d6bd;
   --line: #e2d8bb;
-  --line2: #cdbf98;
+  --line2: #8a7a4e;
   --ink: #073642;
   --muted: #52676e;
   --card: #ffffff;
   --cink: #073642;
   --sig: #ffc11a;
-  --sig-text: #8f5f00;
+  --sig-text: #7d5300;
   --wire: #e8590c;
   --off: #93a1a1;
   --cu: #cb4b16;
@@ -195,7 +196,7 @@ kbd {
   border-radius: 999px;
   background: var(--bg-deep);
   font-family: var(--font-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .theme-switch .track {
@@ -315,4 +316,25 @@ kbd {
 .theme.light.palette-cb {
   --wire: #0072b2;
   --hot: #d55e00;
+}
+
+/* A heading that takes focus on a screen change (App.tsx) needs no ring. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* A skip link: off screen until it has keyboard focus, so it never covers a control. */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 8px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--bg-deep);
+  color: var(--ink);
+  border: 2px solid var(--line2);
+  border-radius: 6px;
+}
+.skip-link:focus {
+  left: 8px;
 }

@@ -28,7 +28,7 @@ export interface Unit {
 type SpecSource = Partial<
   Pick<
     PublicSection,
-    'allowed_parts' | 'pins' | 'tests' | 'hidden_tests' | 'stars' | 'misconceptions'
+    'allowed_parts' | 'pins' | 'tests' | 'hidden_tests' | 'stars' | 'misconceptions' | 'lamps'
   >
 >;
 
@@ -39,6 +39,7 @@ export function specOf(p: SpecSource): GradeSpec | null {
   if (p.hidden_tests) spec.hidden_tests = p.hidden_tests;
   if (p.stars) spec.stars = p.stars;
   if (p.misconceptions) spec.misconceptions = p.misconceptions;
+  if (p.lamps) spec.lamps = p.lamps;
   return spec;
 }
 

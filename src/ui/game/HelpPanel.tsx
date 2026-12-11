@@ -49,7 +49,7 @@ function EarnTips({ current }: { current: string }) {
           <button className="link" onClick={() => open({ kind: 'review' })}>
             Review {due} due card{due === 1 ? '' : 's'}
           </button>{' '}
-          (+{REVIEW_POINTS} point each, up to 20 a day)
+          (+{REVIEW_POINTS} point each, up to 20 a day: a drill card pays when you pick right)
         </p>
       )}
       {improvable.length === 0 && due === 0 ? (
@@ -110,14 +110,13 @@ export function HelpPanel({ unit, onRebuild }: { unit: Unit; onRebuild: () => vo
     }
   };
 
+  // No confirm box: the button names the cost, and a line after it says what was spent
+  // (accessibility review: weighing a points question each time keeps learners from help).
+  const [spent, setSpent] = useState<string | null>(null);
   const openHint = async (i: number, cost: number) => {
-    if (
-      cost > 0 &&
-      !window.confirm(`Hint ${i + 1} costs ${cost} points. You have ${balance}. Open it?`)
-    )
-      return;
-    const r = await record({ type: 'hint_opened', ...where, hint: i });
+    const r = await record({ type: 'hint_opened', ...where, hint: i, cost });
     setRefused(r.accepted ? null : 'The hint did not open. Check your points.');
+    setSpent(r.accepted ? `Hint ${i + 1} opened${cost > 0 ? `. −${cost} points` : ''}.` : null);
   };
   const buySolution = async () => {
     const cost = unit.solution?.cost ?? 0;
@@ -134,35 +133,43 @@ export function HelpPanel({ unit, onRebuild }: { unit: Unit; onRebuild: () => vo
   return (
     <section className="help">
       <h2>Help</h2>
-      <ol className="hints">
-        {unit.hints.map((h, i) => (
-          <li key={i} className={i < pp.hintsOpened ? 'open' : 'locked'}>
-            {i < pp.hintsOpened ? (
-              <RichText text={h.text} />
-            ) : i === pp.hintsOpened ? (
-              <>
-                <button
-                  onClick={() => void openHint(i, h.cost)}
-                  disabled={h.cost > balance || hintNeedsRun(pp, i, h.cost)}
-                  title={h.cost > balance ? `You have ${balance} points.` : ''}
-                >
-                  Open hint {i + 1} · {h.cost === 0 ? 'free' : `${h.cost} points`}
-                </button>
-                {hintNeedsRun(pp, i, h.cost) && (
-                  <span className="note hint-guard">
-                    Try hint {i} first: change your circuit and run the tests once more.
-                  </span>
-                )}
-              </>
-            ) : (
-              <span className="note">
-                Hint {i + 1} · {h.cost} points (open hint {i} first)
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-      {next && next.cost > balance && <EarnTips current={puzzle.id} />}
+      {/* After a pass the hint offers step aside, so the next step stands alone (accessibility review #15). */}
+      {!pp.passed && (
+        <ol className="hints">
+          {unit.hints.map((h, i) => (
+            <li key={i} className={i < pp.hintsOpened ? 'open' : 'locked'}>
+              {i < pp.hintsOpened ? (
+                <RichText text={h.text} />
+              ) : i === pp.hintsOpened ? (
+                <>
+                  <button
+                    onClick={() => void openHint(i, h.cost)}
+                    disabled={h.cost > balance || hintNeedsRun(pp, i, h.cost)}
+                    title={h.cost > balance ? `You have ${balance} points.` : ''}
+                  >
+                    Open hint {i + 1} · {h.cost === 0 ? 'free' : `${h.cost} points`}
+                  </button>
+                  {hintNeedsRun(pp, i, h.cost) && (
+                    <span className="note hint-guard">
+                      Try hint {i} first: change your circuit and run the tests once more.
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="note">
+                  Hint {i + 1} · {h.cost} points (open hint {i} first)
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {spent && (
+        <p className="note" role="status">
+          {spent}
+        </p>
+      )}
+      {!pp.passed && next && next.cost > balance && <EarnTips current={puzzle.id} />}
       {unit.solution && (
         <div className="solution-row">
           {pp.solutionOpened && pp.rebuilding ? (

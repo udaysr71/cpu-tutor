@@ -1,5 +1,5 @@
 id: L13-boss
-content_version: 32
+content_version: 35
 world: 5
 level: L13
 type: boss
@@ -184,7 +184,11 @@ sections:
 mastery_check:
   - id: q1
     question: 'R0 = 0 and R1 = 3. The loop is: R0 = R0 + R1, R1 = R1 − 1, jump back if R1 is not 0. What is R0 at the end?'
-    choices: ['3', '6', '9', '0']
+    choices:
+      - '3'
+      - '6'
+      - '9'
+      - '0'
     answer: 1
     concept: loops
   - id: q2
@@ -197,7 +201,7 @@ mastery_check:
     answer: 0
     concept: branches
   - id: q3
-    question: 'A jump uses a PC-relative address with offset −4. Where does it go?'
+    question: 'On x86, a jump uses a PC-relative address with offset −4. Where does it go?'
     choices:
       - 'To the address of the next instruction minus 4.'
       - 'To address 4.'
@@ -208,21 +212,31 @@ mastery_check:
   - id: q4
     question: 'A loop never stops. What is the most likely cause?'
     choices:
-      - 'The loop counter never reaches the value that the test waits for.'
       - 'The program has a HALT.'
       - 'The CPU has too few registers.'
+      - 'The loop counter never reaches the value that the test waits for.'
       - 'The clock is too slow.'
-    answer: 0
+    answer: 2
     concept: loops
+    was: [0]
   - id: q5
-    question: 'What is a trace table?'
+    question: 'Your datapath does R2 ← R0 + R1 in one cycle. What does the control word set?'
     choices:
-      - 'A table with one row per step and one column per register or variable.'
-      - 'The list of opcodes.'
-      - 'A truth table of the ALU.'
-      - 'The memory map.'
-    answer: 0
-    concept: loops
+      - 'RA = 2, RB = 0, WA = 1'
+      - 'RA = 0, RB = 1, WA = 2'
+      - 'RA = 0, RB = 2, WA = 1'
+      - 'RA = 1, RB = 2, WA = 0'
+    answer: 1
+    concept: datapath
+    was: [0]
+    variants:
+      - question: 'Your datapath does R3 ← R1 − R2 in one cycle. What does the control word set?'
+        choices:
+          - 'RA = 3, RB = 1, WA = 2'
+          - 'RA = 2, RB = 1, WA = 3'
+          - 'RA = 1, RB = 3, WA = 2'
+          - 'RA = 1, RB = 2, WA = 3'
+        answer: 3
 why_it_works: 'Three small loops do real arithmetic. With a compare and a branch, a few instructions can compute anything that fits in memory.'
 real_world: 'Early CPUs such as the 6502 had no multiply or divide instruction. Programs did it with loops like yours.'
 points: { pass: 30, section: 15, star: 5 }

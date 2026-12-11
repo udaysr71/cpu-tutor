@@ -28,7 +28,8 @@ export function Welcome() {
   if (settings.onboarded) return null;
   const start = () => {
     update({ onboarded: true, background: bg, goal, session });
-    open({ kind: 'puzzle', id: 'L00-switches' });
+    // The true first unit: the first lesson, so the next Play press does not send the player back.
+    open({ kind: 'puzzle', id: 'L00-lesson' });
   };
   return (
     <section className="welcome" aria-label="Welcome">
@@ -83,7 +84,7 @@ export function Welcome() {
       )}
       <div className="row">
         <button className="primary" onClick={start}>
-          Start: light a lamp
+          Start: switches and bits
         </button>
         <button onClick={() => update({ onboarded: true })}>Skip</button>
       </div>

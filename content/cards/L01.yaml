@@ -23,8 +23,8 @@ cards:
   - id: L01-or-why
     type: why
     front: 'Why does NAND(NOT A, NOT B) give A OR B?'
-    back: "By De Morgan's law, NOT(NOT A AND NOT B) = A OR B."
-    tags: [or, de-morgan]
+    back: 'Check the truth table. NOT A AND NOT B is 1 only when A = 0 and B = 0. NAND inverts that, so the output is 0 only in that row and 1 in every other row: that is OR.'
+    tags: [or]
   - id: L01-or-predict
     type: predict
     front: 'OR gate: A = 0, B = 0. What is the output?'
@@ -55,31 +55,11 @@ cards:
     front: 'What is a universal gate?'
     back: 'A gate type that can make every other logic function. NAND and NOR are universal gates.'
     tags: [universal-gate]
-  - id: L01-functional-completeness
-    type: definition
-    front: 'What does functional completeness mean for a set of gates?'
-    back: 'The set can build every Boolean function. The set {NAND} is functionally complete.'
-    tags: [universal-gate]
   - id: L01-gate-count
     type: which-component
     front: 'How many NANDs does your OR chip use, counted inside its NOT chips?'
     back: '3: one NAND for each NOT, and one NAND that joins them.'
     tags: [gate-count, or]
-  - id: L01-gate-delay
-    type: definition
-    front: 'What is gate delay?'
-    back: 'The time a gate needs to change its output after an input changes.'
-    tags: [gate-delay]
-  - id: L01-fan-in
-    type: definition
-    front: 'What is fan-in?'
-    back: 'The number of inputs of a gate. A 2-input NAND has a fan-in of 2.'
-    tags: [fan-in]
-  - id: L01-fan-out
-    type: definition
-    front: 'What is fan-out?'
-    back: 'The number of gate inputs that one output drives. In the 4-NAND XOR, n1 has a fan-out of 2.'
-    tags: [fan-out]
   - id: L01-drill-gates-predict
     type: drill
     front: 'Gate outputs'

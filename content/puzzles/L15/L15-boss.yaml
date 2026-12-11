@@ -1,5 +1,5 @@
 id: L15-boss
-content_version: 34
+content_version: 35
 world: 5
 level: L15
 type: boss
@@ -133,48 +133,69 @@ mastery_check:
   - id: q1
     question: 'In what order does the toolchain work on a C program?'
     choices:
-      - 'Compiler, assembler, linker, loader'
       - 'Assembler, compiler, loader, linker'
+      - 'Compiler, assembler, linker, loader'
       - 'Linker, compiler, assembler, loader'
       - 'Loader, linker, assembler, compiler'
-    answer: 0
+    answer: 1
     concept: assembly
+    was: [0]
   - id: q2
     question: 'Why does an assembler need two passes?'
     choices:
-      - 'A jump can name a label that is defined later in the program.'
       - 'To check the spelling two times.'
       - 'Because the CPU reads the program two times.'
+      - 'A jump can name a label that is defined later in the program.'
       - 'To make the program faster.'
-    answer: 0
+    answer: 2
     concept: assembly
+    was: [0]
   - id: q3
-    question: 'What does a linker do?'
+    question: 'In pass 1, the assembler gives the label loop the address 0x04. JNZ loop is at 0x0A. Which second byte does pass 2 write for the jump?'
     choices:
-      - 'It joins pieces of object code into one program and fills in the addresses between them.'
-      - 'It turns C into assembly.'
-      - 'It copies the program into memory and starts it.'
-      - 'It runs the program one step at a time.'
-    answer: 0
+      - '0x0A'
+      - '0x04'
+      - '0x0C'
+      - '0x06'
+    answer: 1
     concept: assembly
+    was: [0]
+    variants:
+      - question: 'In pass 1, the assembler gives the label done the address 0x12. JZ done is at 0x08. Which second byte does pass 2 write for the jump?'
+        choices:
+          - '0x08'
+          - '0x0A'
+          - '0x12'
+          - '0x0A + 0x12'
+        answer: 2
   - id: q4
     question: 'What is a pseudo-instruction?'
     choices:
-      - 'A mnemonic that the assembler turns into one or more real instructions.'
       - 'An instruction that the CPU runs two times.'
       - 'A comment.'
+      - 'A mnemonic that the assembler turns into one or more real instructions.'
       - 'A label.'
-    answer: 0
+    answer: 2
     concept: assembly
+    was: [0]
   - id: q5
-    question: 'What does ".byte 7, 8" do?'
+    question: 'R1 = 4. Then: loop: SUB R1, R2 (R2 = 1), JNZ loop. How many times does the SUB run?'
     choices:
-      - 'It puts the bytes 7 and 8 into memory at the current address.'
-      - 'It loads 7 and 8 into registers.'
-      - 'It jumps to address 7.'
-      - 'It reserves 7 bytes.'
-    answer: 0
-    concept: assembly
+      - '3'
+      - '5'
+      - '4'
+      - 'It never stops'
+    answer: 2
+    concept: loops
+    was: [0]
+    variants:
+      - question: 'R1 = 1. Then: loop: SUB R1, R2 (R2 = 1), JNZ loop. How many times does the SUB run?'
+        choices:
+          - '0'
+          - '1'
+          - '2'
+          - '256'
+        answer: 1
 why_it_works: 'Every layer only translates: C to assembly, assembly to bytes, bytes to control signals, control signals to NAND gates.'
 real_world: 'GCC and Clang, two widely used C compilers, do the same steps for your laptop, with thousands of rules for picking fast instructions.'
 points: { pass: 30, section: 15, star: 5 }

@@ -1,5 +1,5 @@
 id: L19-order
-content_version: 32
+content_version: 35
 world: 6
 level: L19
 type: trace
@@ -14,6 +14,7 @@ requires: [L19-boss]
 worksheet:
   figure: |-
     At the start, X = 0 and Y = 0.
+    LD r1 ← [Y] means r1 takes the byte at address Y. ST [X] ← 1 writes 1 to address X.
 
       Core 1             Core 2
       ST [X] ← 1         ST [Y] ← 1

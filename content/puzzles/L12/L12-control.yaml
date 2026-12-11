@@ -1,5 +1,5 @@
 id: L12-control
-content_version: 34
+content_version: 35
 world: 4
 level: L12
 type: build
@@ -29,6 +29,7 @@ tests:
     - { inputs: { HALT: 0, RST: 1 }, expected: { T: 0, H: 0 } }
     - { inputs: { HALT: 1, RST: 0 }, expected: { T: 1, H: 0 } }
     - { inputs: { HALT: 1, RST: 0 }, expected: { T: 0, H: 1 } }
+stars: { gates: [50, 40, 33] }
 hints:
   - { cost: 0, text: 'Write the next-state table: T, H, RST and HALT in; the next T and H out.' }
   - {
@@ -66,6 +67,6 @@ solution:
         why_wrong: 'H does not hold T at 0, so the halted machine still fetches.',
       }
 why_it_works: 'Two bits of state are enough: T says which step of the instruction runs, and H says if the machine runs at all.'
-real_world: 'Simple CPUs such as the 6502 (a 1975 8-bit CPU) count T-states the same way; each instruction takes a known number of them, 2 to 7, plus one when a branch is taken or an index crosses a page.'
+real_world: 'Simple CPUs such as the 6502 (a 1975 8-bit CPU) count T-states the same way; each instruction takes a known number of them, 2 to 7.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L12-tstate-def, L12-hardwired-def, L12-halt-def]

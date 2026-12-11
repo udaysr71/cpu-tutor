@@ -39,6 +39,8 @@ export function PassMoment({
   lockId,
   assisted,
   onClose,
+  heading = 'It works.',
+  verb = 'You built',
 }: {
   /** Stars of this run, or 0 for a unit without stars (no star row). */
   stars: number;
@@ -49,6 +51,10 @@ export function PassMoment({
   lockId: string;
   assisted: boolean;
   onClose: () => void;
+  /** The big line. "It works." is kept for things that run; a worksheet says "Checked." */
+  heading?: string;
+  /** The line under it: "You built …" or, for a worksheet, "You worked out …". */
+  verb?: string;
 }) {
   useEffect(() => {
     const t = setTimeout(onClose, SHOW_MS);
@@ -79,10 +85,12 @@ export function PassMoment({
     <div className={`pass-moment ${host ? 'in-canvas' : ''}`} role="status">
       <div className="pm-dim" />
       <div className="pm-head">
-        <h2 className="pm-title" aria-label="It works.">
-          <Decode text="It works." />
+        <h2 className="pm-title" aria-label={heading}>
+          <Decode text={heading} />
         </h2>
-        <p className="pm-sub">You built {title}.</p>
+        <p className="pm-sub">
+          {verb} {title}.
+        </p>
         {stars > 0 && (
           <p className="pm-stars" aria-label={`${stars} of 3 stars`}>
             {[0, 1, 2].map((i) => (

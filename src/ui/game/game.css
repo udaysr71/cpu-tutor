@@ -18,7 +18,7 @@
 }
 .map-head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 700;
   white-space: pre;
 }
@@ -170,7 +170,7 @@
 .hero-sub {
   max-width: 46ch;
   color: var(--muted);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 button.go {
@@ -181,7 +181,7 @@ button.go {
   padding: 6px 8px 6px 24px;
   border-radius: 999px;
   border: 2px solid var(--cink);
-  font-size: 18px;
+  font-size: 1.125rem;
   /* The one call to action on the map: it pulses twice, then stays still. */
   animation: pulse-sig 2.4s 1.2s ease-in-out 2;
 }
@@ -231,11 +231,11 @@ button.go:hover .go-arrow {
   margin: 0 2px 10px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .die-sub {
   font-family: var(--font-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -282,10 +282,10 @@ button.go:hover .go-arrow {
 .die-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .die-count {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -293,7 +293,7 @@ button.go:hover .go-arrow {
   color: var(--cink);
 }
 .die-region.soon {
-  opacity: 0.75;
+  color: var(--locked);
   background: var(--bg);
   outline: 1.5px dashed var(--line2);
   outline-offset: -1.5px;
@@ -312,12 +312,12 @@ button.go:hover .go-arrow {
 }
 .level h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 1.375rem;
   color: var(--ink);
 }
 .level-status {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -364,7 +364,7 @@ button.go:hover .go-arrow {
   text-align: center;
   min-height: 0;
 }
-.puzzle-card:hover:not(:disabled) {
+.puzzle-card:hover:not(:disabled):not([aria-disabled='true']) {
   transform: translateY(-6px) scale(1.06);
 }
 .pkg-slot {
@@ -376,7 +376,10 @@ button.go:hover .go-arrow {
   position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
+  /* Wide enough for a 6-letter tag; longer tags (at most 8, see chipTag) widen the chip. */
+  box-sizing: border-box;
+  min-width: 72px;
+  padding: 0 9px;
   height: 46px;
   border-radius: 6px;
   background: var(--raised);
@@ -400,19 +403,19 @@ button.go:hover .go-arrow {
 .pkg-tag {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .puzzle-card.boss .pkg {
   width: 96px;
   height: 60px;
 }
 .puzzle-card.boss .pkg-tag {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .puzzle-title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.2;
   /* Two lines high, so the status under every chip lines up. */
   min-height: 2.4em;
@@ -427,7 +430,7 @@ button.go:hover .go-arrow {
   vertical-align: -2px;
 }
 .puzzle-meta {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -444,7 +447,7 @@ button.go:hover .go-arrow {
 }
 .puzzle-card.passed .puzzle-meta {
   color: var(--sig-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   letter-spacing: 0.1em;
 }
 .puzzle-card.now .pkg {
@@ -457,7 +460,8 @@ button.go:hover .go-arrow {
   background: repeating-linear-gradient(90deg, var(--sig) 0 5px, transparent 5px 11px);
 }
 .puzzle-card.locked,
-.puzzle-card:disabled {
+.puzzle-card:disabled,
+.puzzle-card[aria-disabled='true'] {
   opacity: 1;
   cursor: not-allowed;
 }
@@ -526,7 +530,7 @@ button.go:hover .go-arrow {
 }
 .brief-text h1 {
   margin: 0 0 4px;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .brief-text p {
   margin: 0;
@@ -556,7 +560,7 @@ button.go:hover .go-arrow {
   border: 3px solid var(--stamp);
   border-radius: 8px;
   color: var(--stamp);
-  font-size: 18px;
+  font-size: 1.125rem;
   rotate: -4deg;
   animation: pop-in 0.5s 0.2s var(--spring) both;
 }
@@ -633,14 +637,14 @@ button.go:hover .go-arrow {
 }
 .pm-sub {
   margin: 8px 0 0;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-family: var(--font-display);
   font-weight: 600;
   animation: rise-in 0.6s 0.4s var(--out-expo) both;
 }
 .pm-stars {
   margin: 10px 0 0;
-  font-size: 40px;
+  font-size: 2.5rem;
   letter-spacing: 6px;
 }
 .pm-stars span {
@@ -665,7 +669,7 @@ button.go:hover .go-arrow {
   background: var(--card);
   color: var(--cink);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
   border-radius: 4px;
   box-shadow:
     0 0 0 2px var(--cink),
@@ -710,7 +714,7 @@ button.go:hover .go-arrow {
   color: var(--stamp);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: 1.25rem;
   rotate: -16deg;
   background: color-mix(in srgb, var(--card) 70%, transparent);
   animation: stamp-in 0.45s 1.4s var(--spring) both;
@@ -727,7 +731,7 @@ button.go:hover .go-arrow {
   top: 40%;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--sig-text);
   opacity: 0;
   animation: bit-burst 1.4s var(--out-expo) both;
@@ -851,6 +855,21 @@ button.go:hover .go-arrow {
   z-index: 30;
   animation: fade-in 0.2s;
 }
+dialog.modal {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+dialog.modal:not([open]) {
+  display: none;
+}
+dialog.modal::backdrop {
+  background: transparent;
+}
 .modal-box {
   background: var(--card);
   color: var(--cink);
@@ -874,11 +893,11 @@ button.go:hover .go-arrow {
 }
 .modal-head h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--cink);
 }
 .modal-box h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin: 16px 0 6px;
 }
 .circuit-text ul {
@@ -890,7 +909,7 @@ button.go:hover .go-arrow {
 table.stats {
   border-collapse: collapse;
   width: 100%;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-bottom: 12px;
 }
 table.stats th,
@@ -928,7 +947,7 @@ table.stats td.num {
   padding: 8px 16px 48px;
 }
 .boss-body h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin: 24px 0 10px;
 }
 .mastery {
@@ -1001,7 +1020,7 @@ table.stats td.num {
   color: color-mix(in srgb, var(--cink) 70%, transparent);
 }
 .review-card .card-tag {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 0;
 }
 .review-card .front {
@@ -1011,7 +1030,7 @@ table.stats td.num {
   line-height: 1.2;
 }
 .review-card .back {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin: 12px 0;
   padding: 16px 18px;
   border-radius: 14px;
@@ -1054,7 +1073,7 @@ table.stats td.num {
   border-collapse: collapse;
   margin: 4px 0 14px;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .drill-table th,
 .drill-table td {
@@ -1117,7 +1136,7 @@ table.stats td.num {
   margin: 6px 0 0;
   padding-left: 18px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* ---------- Small screens ---------- */
@@ -1206,12 +1225,12 @@ table.stats td.num {
   color: var(--muted);
 }
 button.title-go {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 button.title-go kbd {
   color: inherit;
   background: transparent;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   padding: 1px 6px;
   border: 1.5px solid color-mix(in srgb, var(--cink) 45%, transparent);
@@ -1220,7 +1239,7 @@ button.title-go kbd {
 .title-facts {
   margin: 22px 0 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 .title-warn {
@@ -1248,7 +1267,7 @@ button.title-go kbd {
 }
 .stats-screen > h2,
 .stats-screen section > h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin-top: 32px;
 }
@@ -1263,7 +1282,7 @@ button.title-go kbd {
   color: var(--muted);
 }
 .practise {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1294,10 +1313,10 @@ button.title-go kbd {
 .codex-search input {
   min-height: 44px;
   padding: 0 12px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .codex-level > h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin-top: 32px;
 }
@@ -1331,7 +1350,7 @@ button.title-go kbd {
   padding: 0 6px;
   border: 1px dashed currentColor;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 .tray-chip.loaner {
@@ -1350,7 +1369,7 @@ button.title-go kbd {
   margin-right: auto;
 }
 .achievements-screen section > h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin: 32px 0 4px;
 }
@@ -1375,7 +1394,7 @@ button.title-go kbd {
 }
 .achievement strong {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .achievement p {
   margin: 4px 0 0;
@@ -1388,7 +1407,7 @@ button.title-go kbd {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--locked);
   box-shadow: inset 0 0 0 1.5px var(--line2);
 }
@@ -1416,7 +1435,7 @@ button.title-go kbd {
 }
 .achievement-toast strong {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .achievement-toast p {
   margin: 4px 0;
@@ -1641,7 +1660,7 @@ button.title-go kbd {
 .poster-sheet h2,
 .rebuild-tasks > h2,
 .welcome > h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin: 0 0 10px;
 }
@@ -1650,20 +1669,30 @@ button.title-go kbd {
   max-width: 720px;
 }
 .lesson-page h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin: 28px 0 8px;
 }
 .lesson-page p,
 .lesson-page li {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 .lesson-page .diagram {
   margin: 16px 0;
 }
+.warmup {
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid var(--line);
+}
+.warmup h2 {
+  font-size: 1.125rem;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
 .self-check {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--ink);
   margin: 32px 0 12px;
   padding-top: 20px;
@@ -1693,6 +1722,146 @@ button.title-go kbd {
   margin: 12px 0;
 }
 .lesson-sources li {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
+}
+
+/* After a boss: one line on what the next level lets the player make. */
+.next-hook {
+  margin: 12px 0;
+}
+/* The end of the course. */
+.course-end h3 {
+  margin: 12px 0 4px;
+}
+
+/* Daily quiz days: three questions with choices. */
+.daily-quiz .quiz {
+  padding-left: 1.25rem;
+  max-width: 44rem;
+}
+.quiz-q {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.daily-quiz fieldset {
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+}
+.daily-quiz legend {
+  padding: 0 4px;
+  color: var(--ink);
+}
+.daily-quiz .choice {
+  display: block;
+  margin: 6px 0;
+}
+
+/* "Before you start": lesson sections read right before the puzzle that uses them. */
+.before-page {
+  max-width: 48rem;
+}
+.before-again {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 5;
+  font-size: 0.8125rem;
+}
+
+/* The switch lab of L00: two switches, two lamps. */
+.switch-lab {
+  margin: 12px 0 16px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+.switch-lab h2 {
+  font-size: 1.125rem;
+  margin: 0 0 4px;
+}
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+.lab-lamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.lab-lamp svg {
+  fill: var(--off);
+}
+.lab-lamp.on svg {
+  fill: var(--wire);
+}
+.lab-table {
+  border-collapse: collapse;
+  margin-top: 4px;
+  text-align: center;
+}
+.lab-table th {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  padding: 4px 12px;
+  border-bottom: 1.5px solid var(--line);
+}
+.lab-table td {
+  font-family: var(--font-mono);
+  padding: 3px 12px;
+}
+.lab-table tr.current td {
+  background: var(--sig);
+  color: var(--cink);
+}
+
+/* The milestone replay after a boss (game designer review #6). */
+.circuit-replay {
+  margin: 12px 0;
+}
+.replay-table tr.current td {
+  background: var(--sig);
+  color: var(--cink);
+}
+
+/* A world clear and the end of the course: the player's chips (game designer review #6). */
+.world-clear {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1.5px solid var(--cu);
+  border-radius: 14px;
+}
+.chip-tree h4 {
+  margin: 12px 0 4px;
+}
+.chip-tree ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.chip-tree .chip-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--cu-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world-clear li {
+    animation: chip-in 400ms ease-out both;
+  }
+  .world-clear li:nth-child(n + 2) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }

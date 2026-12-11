@@ -24,6 +24,7 @@ pins:
 tests:
   mode: exhaustive
   formula: 'HIT = (LVALID == 1) & ((ADDR >> 4) == LTAG); INDEX = (ADDR >> 2) & 3; OFFSET = ADDR & 3'
+stars: { gates: [42, 34, 28] }
 hints:
   - { cost: 0, text: 'Three outputs, three jobs: two of them are only wires.' }
   - {

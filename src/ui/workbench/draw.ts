@@ -50,6 +50,8 @@ export interface Scene {
   dpr: number;
   /** A wire being drawn: from a pin to the pointer (world units). */
   preview?: { from: Point; to: Point; ok: boolean } | null;
+  /** A pin chosen by a tap, waiting for the tap on the other end: drawn with a ring (N3). */
+  pending?: Point | null;
   /** A box selection in world units. */
   box?: Rect | null;
   /** The theme colours (theme.ts). Default: the dark board. */
@@ -58,7 +60,13 @@ export interface Scene {
   critical?: CriticalMarks | null;
   /** How bus values show. Default: hex. */
   format?: NumberFormat;
+  /** Text size from the settings, 1 = 100 % (accessibility review): canvas labels follow it. */
+  textScale?: number;
 }
+
+/** A canvas font with its size scaled by the text-size setting. */
+const font = (s: Scene, size: number, family: string, weight = '') =>
+  `${weight ? `${weight} ` : ''}${Math.round(size * (s.textScale ?? 1))}px ${family}`;
 
 const valueAt = (live: LiveResult | null, node: DocNode, pin: string) =>
   live?.ok ? live.values[endpointOf(node, pin)] : undefined;
@@ -109,7 +117,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
 
   // Wires, grouped by style.
   const byId = new Map(doc.nodes.map((n) => [n.id, n]));
-  type Group = { color: string; width: number; curves: number[][] };
+  type Group = { color: string; width: number; dash: 'solid' | 'dash' | 'dot'; curves: number[][] };
+  const halo: number[][] = [];
   const groups = new Map<string, Group>();
   const labels: { at: Point; text: string; color: string }[] = [];
   const slow: number[][] = [];
@@ -127,13 +136,19 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
     const src = byId.get(e.source)!;
     const value = valueAt(live, src, e.sourceHandle);
     const width = pinWidth(src, e.sourceHandle, 'out') ?? 1;
-    const color = e.selected ? COLORS.accent : wireColor(value);
-    const lw = (e.selected ? 4 : width > 1 ? 4 : color === COLORS.on ? 4 : 3) / Math.max(v.k, 0.5);
-    const key = `${color}|${lw}`;
+    // The value keeps its colour on a selected wire; the selection is a halo under it.
+    const color = wireColor(value);
+    const lw = (width > 1 ? 4 : color === COLORS.on ? 4 : 3) / Math.max(v.k, 0.5);
+    // A second cue that does not depend on colour (WCAG 1.4.1): a 1-bit wire at 0 is dashed,
+    // a wire with no value is dotted, a 1 (and every bus) is solid.
+    const dash: 'solid' | 'dash' | 'dot' =
+      value === undefined ? 'dot' : width === 1 && value === 0 ? 'dash' : 'solid';
+    const key = `${color}|${lw}|${dash}`;
     let g = groups.get(key);
-    if (!g) groups.set(key, (g = { color, width: lw, curves: [] }));
+    if (!g) groups.set(key, (g = { color, width: lw, dash, curves: [] }));
     const c = wireCurve(a, b);
     g.curves.push(c);
+    if (e.selected) halo.push(c);
     if (s.critical?.edges.has(e.id)) slow.push(c);
     if (width > 1 && v.k >= 0.5)
       labels.push({
@@ -154,12 +169,31 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
     }
     ctx.stroke();
   }
+  if (halo.length > 0) {
+    // Selected wires: an accent band under them, so the value colour stays visible.
+    ctx.strokeStyle = COLORS.accent;
+    ctx.lineWidth = 10 / Math.max(v.k, 0.5);
+    ctx.beginPath();
+    for (const c of halo) {
+      ctx.moveTo(c[0]!, c[1]!);
+      ctx.bezierCurveTo(c[2]!, c[3]!, c[4]!, c[5]!, c[6]!, c[7]!);
+    }
+    ctx.stroke();
+  }
+  const unit = 1 / Math.max(v.k, 0.5);
   for (const g of groups.values()) {
     // A 1 wire glows: one wide soft stroke under it (one batch per group, not per wire).
     const glow = g.color === COLORS.on;
     for (const pass of glow ? [0, 1] : [1]) {
       ctx.strokeStyle = pass === 0 ? COLORS.onGlow : g.color;
       ctx.lineWidth = pass === 0 ? g.width * 3 : g.width;
+      ctx.setLineDash(
+        pass === 0 || g.dash === 'solid'
+          ? []
+          : g.dash === 'dash'
+            ? [10 * unit, 7 * unit]
+            : [1 * unit, 7 * unit],
+      );
       for (let i = 0; i < g.curves.length; i += 100) {
         ctx.beginPath();
         for (const c of g.curves.slice(i, i + 100)) {
@@ -170,7 +204,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
       }
     }
   }
-  ctx.font = `11px ${FONT_MONO}`;
+  ctx.setLineDash([]);
+  ctx.font = font(s, 11, FONT_MONO);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const l of labels) {
@@ -220,6 +255,20 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: Scene): void {
     ctx.bezierCurveTo(c[2]!, c[3]!, c[4]!, c[5]!, c[6]!, c[7]!);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+  if (s.pending) {
+    // Two rings, so the chosen pin shows on any wire colour; no motion.
+    const r = PIN_R + 7;
+    ctx.lineWidth = 3 / Math.max(v.k, 0.5);
+    ctx.strokeStyle = COLORS.accent;
+    ctx.beginPath();
+    ctx.arc(s.pending.x, s.pending.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1.5 / Math.max(v.k, 0.5);
+    ctx.strokeStyle = COLORS.ink;
+    ctx.beginPath();
+    ctx.arc(s.pending.x, s.pending.y, r + 3, 0, Math.PI * 2);
+    ctx.stroke();
   }
   if (s.box) {
     ctx.fillStyle = COLORS.onGlow;
@@ -272,7 +321,7 @@ function drawPart(ctx: CanvasRenderingContext2D, n: DocNode, s: Scene): void {
   }
 
   ctx.textBaseline = 'middle';
-  ctx.font = `700 12px ${FONT_DISPLAY}`;
+  ctx.font = font(s, 12, FONT_DISPLAY, '700');
   ctx.textAlign = 'left';
   ctx.fillStyle = COLORS.ink;
   const title =
@@ -282,7 +331,7 @@ function drawPart(ctx: CanvasRenderingContext2D, n: DocNode, s: Scene): void {
         ? (n.data.chip ?? TITLE.CHIP)
         : TITLE[kind];
   ctx.fillText(title, r.x + 8, r.y + HEAD / 2);
-  ctx.font = `11px ${FONT_MONO}`;
+  ctx.font = font(s, 11, FONT_MONO);
   ctx.textAlign = 'right';
   if (kind !== 'IN' && kind !== 'OUT') {
     // Error messages and the solution view name parts by this id ("n1.a").
@@ -330,7 +379,7 @@ function drawPart(ctx: CanvasRenderingContext2D, n: DocNode, s: Scene): void {
     ctx.stroke();
     ctx.fillStyle = n.data.width === 1 && value ? COLORS.onInk : COLORS.ink;
     ctx.textAlign = 'center';
-    ctx.font = `700 12px ${FONT_DISPLAY}`;
+    ctx.font = font(s, 12, FONT_DISPLAY, '700');
     ctx.fillText(formatValue(value, n.data.width, s.format), ctl.x + ctl.w / 2, ctl.y + ctl.h / 2);
   } else if (kind === 'OUT') {
     // The value as a large digit; a 1 sits on a lit lamp.
@@ -344,7 +393,7 @@ function drawPart(ctx: CanvasRenderingContext2D, n: DocNode, s: Scene): void {
       ctx.fill();
     }
     ctx.textAlign = 'center';
-    ctx.font = `700 18px ${FONT_MONO}`;
+    ctx.font = font(s, 18, FONT_MONO, '700');
     ctx.fillStyle = n.data.width === 1 && v ? COLORS.onInk : v ? COLORS.ink : COLORS.muted;
     ctx.fillText(formatValue(v, n.data.width, s.format), cx, cy + 1);
   }

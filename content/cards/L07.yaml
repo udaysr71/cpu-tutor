@@ -21,9 +21,9 @@ cards:
     back: 'Each NAND reads the output of the other. With both other inputs at 1, they are two NOTs in a loop, which keep their value.'
     tags: [feedback, latch]
   - id: L07-dlatch-def
-    type: definition
-    front: 'What does a D latch do when E = 1, and when E = 0?'
-    back: 'E = 1: Q follows D. E = 0: Q keeps the last value of D.'
+    type: predict
+    front: 'A D latch: E = 1 while D goes 0, 1, 0. Then E = 0 while D goes to 1. What is Q at the end?'
+    back: '0. Q follows D while E = 1, so it ends at 0. With E = 0 it keeps that value.'
     tags: [latch, enable]
   - id: L07-transparent
     type: predict
@@ -36,9 +36,9 @@ cards:
     back: 'A latch follows D for as long as it is enabled. A flip-flop takes D only at a clock edge.'
     tags: [flip-flop, latch]
   - id: L07-edge-def
-    type: definition
-    front: 'What is a rising edge?'
-    back: 'The moment a signal goes from 0 to 1. Most flip-flops change at the rising edge of the clock.'
+    type: predict
+    front: 'CLK goes 0, 1, 1, 0, 1. How many rising edges is that?'
+    back: '2: one at each change from 0 to 1.'
     tags: [clock, edge]
   - id: L07-ms-why
     type: why
@@ -56,9 +56,9 @@ cards:
     back: '1 / 2 ns = 500 MHz.'
     tags: [clock]
   - id: L07-duty-def
-    type: definition
-    front: 'What is the duty cycle of a clock?'
-    back: 'The part of each period in which the clock is 1. A square clock has a 50% duty cycle.'
+    type: predict
+    front: 'A clock is 1 for 3 ns and 0 for 1 ns in each period. What is its duty cycle?'
+    back: '75%: 3 ns of a 4 ns period.'
     tags: [clock]
   - id: L07-latch-counter
     type: why
@@ -66,9 +66,9 @@ cards:
     back: 'A latch stays open while the clock is 1. The new count goes around the loop many times and the counter oscillates.'
     tags: [flip-flop, counter]
   - id: L07-setup-def
-    type: definition
-    front: 'What is setup time?'
-    back: 'The time that D must be stable before the clock edge.'
+    type: predict
+    front: 'The setup time is 1 ns. D changes 0.5 ns before the clock edge. Is the setup rule met?'
+    back: 'No. D must be stable for 1 ns before the edge, but it changed only 0.5 ns before.'
     tags: [clock]
   - id: L07-hold-def
     type: definition
@@ -80,3 +80,12 @@ cards:
     front: 'What is metastability?'
     back: 'A flip-flop output between 0 and 1 for a short time, when D changes too near the clock edge.'
     tags: [flip-flop]
+  - id: L07-sync-predict
+    type: predict
+    front: 'A button signal goes straight into one flip-flop of a clocked design. What can go wrong, and what does a synchronizer add?'
+    back: 'The button can change just at a clock edge, so the flip-flop can go metastable. A synchronizer adds a second flip-flop in a row, so the first has a whole cycle to settle.'
+    tags: [flip-flop, clock]
+  - id: L07-drill-latch
+    type: drill
+    front: 'Latch or flip-flop?'
+    drill: { format: latch-ff }

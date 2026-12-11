@@ -244,9 +244,9 @@ terms:
   - term: ALU
     level: L06
     definition: 'The arithmetic logic unit: the part of a CPU that adds, subtracts and does logic operations.'
-  - term: op code
+  - term: ALU opcode
     level: L06
-    definition: 'The number that selects the operation of an ALU or of an instruction.'
+    definition: 'The number that selects which operation an ALU does. The opcode of an instruction (Level 12) is decoded into it.'
   - term: flag
     level: L06
     definition: 'One bit that tells a fact about the last result, for example that it is 0.'
@@ -744,7 +744,7 @@ terms:
     definition: 'A program that turns machine code back into assembly text.'
   - term: emulator
     level: L15
-    definition: 'A program that runs the machine code of another CPU.'
+    definition: 'A program that runs the machine code of another CPU by imitating its instructions. The machine panel here goes deeper: it runs every gate.'
   - term: compiler
     level: L15
     definition: 'A program that translates a high-level language into assembly or machine code.'

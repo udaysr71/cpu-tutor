@@ -2,6 +2,7 @@
  * Time tools for circuits with state (World 3): a step counter, step back, power up again, and
  * a timing strip of the pins over the last steps. Each change of an input switch is one step.
  */
+import { motionReduced } from '../theme/settings.ts';
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { formatValue } from './format.ts';
@@ -72,6 +73,28 @@ function Wave({
   );
 }
 
+/** Lamps for 1-bit outputs, such as a traffic light, that follow the outputs as time steps. */
+function Lamps() {
+  const lamps = useWorkbench((s) => s.spec?.lamps);
+  const values = useWorkbench((s) => s.live?.values);
+  if (!lamps) return null;
+  return (
+    <div className="lamps" role="group" aria-label="Lamps">
+      {lamps.map((l) => {
+        const on = values?.[l.pin] === 1;
+        return (
+          <span
+            key={l.pin}
+            className={`lamp ${l.color}${on ? ' on' : ''}`}
+            role="img"
+            aria-label={`${l.pin}: ${on ? 'on' : 'off'}`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 export function TimePanel() {
   const time = useWorkbench((s) => s.live?.time);
   const trace = useWorkbench((s) => s.trace);
@@ -89,22 +112,43 @@ export function TimePanel() {
       }),
     ]),
   );
-  const [running, setRunning] = useState(false);
+  // Shared through the store, so the live regions of the editor stay quiet while the clock
+  // runs (accessibility review N1).
+  const running = useWorkbench((s) => s.running);
+  const setRunning = (on: boolean) => {
+    const st = useWorkbench.getState();
+    st.setRunning(on);
+    if (on) return;
+    // One summary when Run stops, in place of a stream of announcements.
+    const v = st.live?.values ?? {};
+    const outs = st.doc.nodes
+      .filter((n) => n.data.kind === 'OUT')
+      .map((n) => `${n.data.label ?? n.id} = ${v[n.data.label ?? n.id] ?? 'no value'}`);
+    st.setMessage(
+      `Stopped at step ${st.live?.time?.tick ?? 0}.${outs.length ? ` ${outs.join(', ')}.` : ''}`,
+    );
+  };
+  useEffect(() => () => useWorkbench.getState().setRunning(false), []);
   const [speed, setSpeed] = useState(2);
   const clock = time ? clockPin() : null;
   const stable = time?.stable ?? true;
   // Run: tick the clock at the chosen speed. The timer only paces the view; it decides nothing.
   useEffect(() => {
     if (!running || !clock || !stable) return;
-    const timer = setInterval(() => sendTimeAction('tick'), 1000 / speed);
+    // With less motion, the clock blinks at most twice a second.
+    const timer = setInterval(
+      () => sendTimeAction('tick'),
+      1000 / (motionReduced() ? Math.min(speed, 2) : speed),
+    );
     return () => clearInterval(timer);
   }, [running, clock, stable, speed]);
   if (!time) return null;
   return (
     <section className="time-panel" aria-label="Time">
       <h2>Time</h2>
+      <Lamps />
       <div className="row">
-        <span className="tick" aria-live="polite">
+        <span className="tick" aria-live={running ? 'off' : 'polite'}>
           Step {time.tick}
         </span>
         <button
@@ -140,6 +184,7 @@ export function TimePanel() {
               ))}
             </select>
           </label>
+          {motionReduced() && speed > 2 && <span className="note">Less motion: at most 2 Hz.</span>}
         </div>
       )}
       {!time.stable && (

@@ -1,5 +1,5 @@
 id: L13-sum
-content_version: 14
+content_version: 35
 world: 5
 level: L13
 type: program
@@ -7,10 +7,12 @@ title: 'Loop: sum 1 to N'
 brief: >-
   Write a program in machine code: R0 = 1 + 2 + … + N. N is at address 80. Test the counter at
   the start of the loop, so N = 0 gives 0. Write each instruction as its bytes in hex; this is
-  **hand assembly**.
+  **hand assembly**. The editor starts with the setup and the loop test written. Write the loop
+  body and the HALT at the addresses the comments give.
 concepts: [loops, branches]
 terms: [CMP, pseudocode, hand assembly]
 requires: [L13-fix]
+start_program: programs/L13-sum-start.hex
 program_tests:
   format: hex
   cpu: references/cpu.json
@@ -28,7 +30,7 @@ hints:
     }
   - {
       cost: 5,
-      text: 'LDI R2, 0x80 is 98 80. LD R1, [R2] is C6. CMP R1, R2 is A6. JZ addr is B1 addr.',
+      text: 'LDI R2, 0x80 is 98 80: opcode 9, RD = 2, then the byte. Encode LDI R2, 1 the same way.',
     }
   - {
       cost: 10,
@@ -53,6 +55,14 @@ solution:
         why_wrong: 'The test is at the end, so N = 0 runs the loop 256 times.',
       }
 why_it_works: 'CMP subtracts without storing the result: only the flags change, so the next jump can read them.'
-real_world: 'A C "for" loop compiles to the same shape: a test, a jump out, the body and a jump back.'
+real_world: 'A "for" loop of the C language (Level 15) compiles to the same shape: a test, a jump out, the body and a jump back.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L13-cmp-def, L13-test-top, L13-handasm-def]
+cards:
+  [
+    L13-cmp-def,
+    L13-test-top,
+    L13-handasm-def,
+    L13-isa-change,
+    L13-encode-predict,
+    L13-decode-predict,
+  ]

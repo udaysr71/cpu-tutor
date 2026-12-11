@@ -8,12 +8,12 @@ cards:
   - id: L11-control-def
     type: definition
     front: 'What is a control signal?'
-    back: 'A signal that tells one part of the datapath what to do in this cycle, for example the op code or a write enable.'
+    back: 'A signal that tells one part of the datapath what to do in this cycle, for example the opcode or a write enable.'
     tags: [control]
   - id: L11-controlword-def
-    type: definition
-    front: 'What is a control word?'
-    back: 'All control signals for one clock cycle together, for example RA, RB, OP, WA and WE.'
+    type: predict
+    front: 'Write the control word of R3 ← R2 − R0: RA, RB, OP, WA and WE.'
+    back: 'RA = 2, RB = 0, OP = SUB, WA = 3, WE = 1.'
     tags: [control]
   - id: L11-writeback-def
     type: definition
@@ -31,14 +31,14 @@ cards:
     back: 'The instruction that the CPU is running now, while the PC already points to the next one.'
     tags: [datapath]
   - id: L11-rtl-def
-    type: definition
-    front: 'What does R2 ← R0 + R1 mean in register transfer notation (RTL)?'
-    back: 'At the next clock edge, R2 takes the sum of R0 and R1.'
+    type: predict
+    front: 'R0 = 5 and R1 = 2. At the next edge: R1 ← R0 + R1. What are R0 and R1 after it?'
+    back: 'R0 = 5 and R1 = 7. Only the register on the left of the arrow changes.'
     tags: [datapath]
   - id: L11-cycle-def
-    type: definition
-    front: 'What is the difference between an instruction cycle and a clock cycle?'
-    back: 'A clock cycle is one period of the clock. An instruction cycle is all the clock cycles of one instruction: fetch, decode, execute.'
+    type: predict
+    front: 'A CPU takes 3 clock cycles per instruction at 300 MHz. How many instructions does it finish per microsecond?'
+    back: '100: 300 clock cycles per microsecond ÷ 3.'
     tags: [datapath]
   - id: L11-single-multi
     type: why

@@ -22,6 +22,7 @@ import {
   offersPart,
   quickWire,
   removeElements,
+  repeatForBits,
   setNodeData,
   stripView,
   type ChipSpec,
@@ -89,6 +90,8 @@ export interface WorkbenchState extends Omit<WorkbenchSetup, 'doc' | 'errorNames
   /** How bus values show: on the canvas, in the panel and in the report. */
   numberFormat: NumberFormat;
   message: string | null;
+  /** The clock runs on its own (Run): live regions stay quiet until it stops. */
+  running: boolean;
   /** Parts copied with Ctrl+C. Kept when another puzzle opens. */
   clipboard: Clip | null;
 
@@ -105,6 +108,8 @@ export interface WorkbenchState extends Omit<WorkbenchSetup, 'doc' | 'errorNames
   /** Shift+W: wire every free output of one selected part to the other, in order. */
   wireAllSelected: () => void;
   deleteSelected: () => void;
+  /** Shift+R: copy the one selected part for the next bits of its split and merge. */
+  repeatSelected: () => void;
   updateData: (id: string, patch: Partial<PartData>) => void;
   toggleInput: (id: string) => void;
   setInputValue: (id: string, value: number) => void;
@@ -127,6 +132,7 @@ export interface WorkbenchState extends Omit<WorkbenchSetup, 'doc' | 'errorNames
   setShowCritical: (show: boolean) => void;
   setNumberFormat: (format: NumberFormat) => void;
   setMessage: (message: string | null) => void;
+  setRunning: (running: boolean) => void;
   /** Copies the selected parts (not puzzle pins) and the wires between them. */
   copy: () => void;
   /** Pastes the clipboard with its top-left part at `at` (world units). One undo step. */
@@ -158,6 +164,7 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => ({
   showCritical: true,
   numberFormat: 'hex',
   message: null,
+  running: false,
   clipboard: null,
 
   commit: (next) => {
@@ -232,6 +239,21 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => ({
     const next = wireAll(doc, sel[0]!, sel[1]!);
     if (next === doc) set({ message: 'No free pins of the same width to wire.' });
     else get().commit(next);
+  },
+  repeatSelected: () => {
+    const { doc } = get();
+    const sel = doc.nodes.filter((n) => n.selected).map((n) => n.id);
+    if (sel.length !== 1) {
+      set({ message: 'Select exactly 1 part to repeat it for all bits (Shift+R).' });
+      return;
+    }
+    const r = repeatForBits(doc, sel[0]!);
+    if ('problem' in r) {
+      set({ message: r.problem });
+      return;
+    }
+    get().commit(r.doc);
+    set({ message: `Repeated for ${r.ids.length} more bit(s): ${r.ids.join(', ')}.` });
   },
   deleteSelected: () => {
     const { doc } = get();
@@ -335,6 +357,7 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => ({
   setShowCritical: (show) => set({ showCritical: show }),
   setNumberFormat: (numberFormat) => set({ numberFormat }),
   setMessage: (message) => set({ message }),
+  setRunning: (running) => set({ running }),
   copy: () => {
     const { doc, spec } = get();
     const clip = copySelection(doc, spec === null);

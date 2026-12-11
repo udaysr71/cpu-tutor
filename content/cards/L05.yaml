@@ -1,9 +1,9 @@
 level: L05
 cards:
   - id: L05-half-def
-    type: definition
-    front: 'What are the two outputs of a half adder, and what gives each one?'
-    back: 'The sum S = A XOR B and the carry C = A AND B.'
+    type: predict
+    front: 'A half adder gets A = 1 and B = 1. What are S and C?'
+    back: 'S = 0 and C = 1. S = A XOR B, C = A AND B.'
     tags: [half-adder]
   - id: L05-full-def
     type: definition
@@ -31,9 +31,9 @@ cards:
     back: 'To the carry-in of the high adder. The high nibble is the next 4 columns.'
     tags: [ripple-carry]
   - id: L05-inc-def
-    type: definition
-    front: 'How does an adder make A + 1?'
-    back: 'Set B = 0 and the carry-in to 1.'
+    type: predict
+    front: 'Your adder computes 0x7F with B = 0 and a carry-in of 1. What is the result?'
+    back: '0x80. B = 0 and a carry-in of 1 add exactly 1.'
     tags: [incrementer]
   - id: L05-sub-why
     type: why
@@ -41,9 +41,9 @@ cards:
     back: "It adds NOT B and a carry-in of 1. NOT B + 1 is −B in two's complement."
     tags: [subtraction, twos-complement]
   - id: L05-flags-def
-    type: definition
-    front: 'What is the difference between the carry flag C and the overflow flag V?'
-    back: 'C shows that an unsigned result does not fit. V shows that a signed result does not fit.'
+    type: predict
+    front: '8 bits: 0x80 + 0x80. Which flags are set: C, V or both?'
+    back: 'Both. Unsigned 128 + 128 = 256 does not fit (C = 1). Signed −128 + −128 = −256 does not fit (V = 1).'
     tags: [overflow]
   - id: L05-cmp-why
     type: why

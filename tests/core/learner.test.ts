@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { EventPayload, GameEvent } from '../../src/core/events.ts';
 import {
   BKT,
+  SELF_RATED_WEIGHT,
   bktUpdate,
   deriveLearner,
   HINT_FACTOR,
@@ -79,15 +80,23 @@ describe('learner model', () => {
     expect(bktUpdate(BKT.init, 0)).toBeLessThan(BKT.init + BKT.learn);
     const pass = learn(play([{ type: 'game_started' }, attempt('L01-not', 'pass')]));
     expect(pass.mastery).toEqual([{ concept: 'universal-gate', mastery: one, evidence: 1 }]);
-    expect(pass.weak).toEqual(['universal-gate']);
-    expect(pass.practise).toEqual([
+    // One observation: the concept is new, not weak, so "next to practise" does not name it.
+    expect(pass.weak).toEqual([]);
+    expect(pass.practise).toEqual([]);
+    const twice = learn(
+      play([{ type: 'game_started' }, attempt('L01-not', 'pass'), review('L01-not-def', 1)]),
+    );
+    expect(twice.weak).toEqual(['universal-gate']);
+    expect(twice.practise).toEqual([
       { concept: 'universal-gate', puzzles: ['L01-not', 'L01-and', 'L01-or'] },
     ]);
     const good = learn(
       play([{ type: 'game_started' }, attempt('L01-not', 'pass'), review('L01-not-def', 3)]),
     );
-    expect(masteryOf(good, 'universal-gate')).toBeCloseTo(0.775);
-    expect(good.weak).toEqual([]);
+    // A self-rated review moves the estimate half as far as a checked answer.
+    expect(masteryOf(good, 'universal-gate')).toBeCloseTo(one + SELF_RATED_WEIGHT * (0.775 - one));
+    // A self-rating alone does not lift a concept out of "weak": a checked answer would.
+    expect(good.weak).toEqual(['universal-gate']);
   });
 
   it('scores a first pass by failed runs and hint depth; the solution scores 0', () => {
@@ -119,7 +128,10 @@ describe('learner model', () => {
   it('counts each card review with the rating it counts with', () => {
     const base = [{ type: 'game_started' } as EventPayload, attempt('L01-not', 'pass')];
     const again = learn(play([...base, review('L01-not-def', 1)]));
-    expect(masteryOf(again, 'universal-gate')).toBeCloseTo(bktUpdate(bktUpdate(BKT.init, 1), 0));
+    const one = bktUpdate(BKT.init, 1);
+    expect(masteryOf(again, 'universal-gate')).toBeCloseTo(
+      one + SELF_RATED_WEIGHT * (bktUpdate(one, 0) - one),
+    );
     const later = learn(play([...base, review('L01-not-def', 1), review('L01-not-def', 4)]));
     expect(later.mastery[0]!.evidence).toBe(3);
     expect(masteryOf(later, 'universal-gate')).toBeGreaterThan(masteryOf(again, 'universal-gate')!);
@@ -176,7 +188,7 @@ describe('learner model', () => {
     );
     expect(s.learner).toEqual({
       mastery: { 'universal-gate': Math.round(bktUpdate(BKT.init, 0) * 100) / 100 },
-      weak: ['universal-gate'],
+      weak: [],
       errors: { 'no-inversion': 1 },
       confident_errors: 0,
     });
@@ -237,5 +249,27 @@ describe('save file checks for the learner fields', () => {
       1,
     );
     expect(() => parseSave(text, bundle.content_version)).toThrow(/confidence/);
+  });
+});
+
+describe('evidence per field', () => {
+  it('counts a lesson pass for the concepts its fields name, warm-ups included', () => {
+    const lesson = bundle.puzzles.find((p) => p.id === 'L05-lesson')!;
+    const named = new Set(lesson.worksheet!.fields.flatMap((f) => (f.concept ? [f.concept] : [])));
+    expect(named.has('mux')).toBe(true); // a warm-up from Level 3
+    const before = bundle.puzzles
+      .slice(
+        0,
+        bundle.puzzles.findIndex((p) => p.id === 'L05-lesson'),
+      )
+      .map((p) => attempt(p.id, 'pass'));
+    const l = learn(play([{ type: 'game_started' }, ...before, attempt('L05-lesson', 'pass')]));
+    const after = (c: string) => l.mastery.find((m) => m.concept === c)?.evidence ?? 0;
+    // Each named concept gains one observation from the lesson; L05's own "bus" is not named.
+    expect(named.has('bus')).toBe(false);
+    const withoutLesson = learn(play([{ type: 'game_started' }, ...before]));
+    const was = (c: string) => withoutLesson.mastery.find((m) => m.concept === c)?.evidence ?? 0;
+    for (const c of named) expect(after(c)).toBe(was(c) + 1);
+    expect(after('bus')).toBe(was('bus'));
   });
 });

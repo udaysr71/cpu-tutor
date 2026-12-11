@@ -1,0 +1,14 @@
+; R0 = 1 + 2 + ... + N. N is at address 80.
+; The setup and the loop test are written for you. Write the loop body from 0A,
+; then the HALT. The JZ at 08 already jumps to 10, so the body must end just before 10.
+98 80   ; 00  LDI R2, 0x80
+C6      ; 02  LD R1, [R2]    R1 = N (the loop counter)
+90 00   ; 03  LDI R0, 0      R0 = sum
+98 00   ; 05  LDI R2, 0      loop: R2 = 0
+A6      ; 07  CMP R1, R2     is the counter 0?
+B1 10   ; 08  JZ 10          yes: done
+; 0A  sum = sum + counter
+; 0B  R2 = 1
+; 0D  counter = counter - 1
+; 0E  jump back to the loop at 05
+; 10  HALT

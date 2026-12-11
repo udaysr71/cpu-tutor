@@ -1,5 +1,5 @@
 id: L14-copy
-content_version: 32
+content_version: 35
 world: 5
 level: L14
 type: program
@@ -13,6 +13,7 @@ terms: [load, store, array, pointer, addressing mode, indirect addressing, effec
 requires: [L14-sp]
 program_tests:
   format: hex
+  asm_after: L13-boss
   cpu: references/cpu.json
   max_cycles: 2000
   cases:
@@ -68,6 +69,6 @@ solution:
         why_wrong: 'The test is at the end, so N = 0 copies 256 bytes.',
       }
 why_it_works: 'The effective address is the address that the instruction really uses: here, the value in the pointer register.'
-real_world: 'The C function memcpy is this loop. Fast versions copy 8, 16 or 64 bytes per pass.'
+real_world: 'The function memcpy of the C language (Level 15) is this loop. Fast versions copy 8, 16 or 64 bytes per pass.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L14-pointer-def, L14-modes, L14-ea-def]

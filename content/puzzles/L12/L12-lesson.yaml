@@ -1,11 +1,12 @@
 id: L12-lesson
-content_version: 31
+content_version: 35
 world: 4
 level: L12
 type: lesson
 title: 'Lesson: instruction sets and the control unit'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the overview of this level and answer the questions at
+  the end. A puzzle that needs more explains it on a page of its own, just before you start it.
 concepts:
   - isa
   - control
@@ -41,37 +42,51 @@ requires: [L11-boss]
 worksheet:
   fields:
     - id: op
-      label: In this level, bits 7–5 of an instruction are which field?
-      kind: text
-      answer: opcode
-      accept:
-        - the opcode
+      concept: isa
+      label: In this level's ISA, bits 7–5 are the opcode. What is the opcode of 0xA5? (decimal)
+      kind: number
+      answer: 5
     - id: ops
+      concept: isa
       label: How many opcodes fit in 3 bits?
       kind: number
       answer: 8
     - id: ucode
+      concept: isa
       label:
-        'A control unit that reads control words from a control store uses what: hardwired control or
-        microcode?'
+        'ADD R1, [R2] reads one operand from memory. Can a load-store ISA have this instruction? (yes or
+        no)'
       kind: text
-      answer: microcode
+      answer: 'no'
+    - id: w-pc
+      label: 'The PC is 0x09 when a fetch starts. What is the PC after the fetch? (hex)'
+      kind: number
+      base: 16
+      answer: '0A'
+      concept: program-counter
+      warmup: true
+    - id: w-ram
+      label: 'A RAM holds 7 at address 1. You write 3 at address 2. What does address 1 hold now?'
+      kind: number
+      answer: 7
+      concept: memory
+      warmup: true
 hints:
   - cost: 0
-    text: The opcode says which operation to do.
+    text: Write 0xA5 in binary first, then read the top three bits.
   - cost: 0
-    text: 3 bits make 2³ patterns.
+    text: "See 'Fields' in the lesson. How many patterns do n bits make?"
   - cost: 0
-    text: The control store holds microinstructions.
+    text: "See 'Kinds of ISA' in the lesson. Which instructions may touch memory in a load-store ISA?"
 solution:
   cost: 0
   unlock_after:
     hint: 3
     failed_runs: 3
   steps:
-    - Bits 7–5 are the opcode.
+    - '0xA5 = 1010 0101. Bits 7–5 are 101 = 5: SUB.'
     - 2³ = 8 opcodes.
-    - A table of control words in a control store is microcode.
+    - 'No: in a load-store ISA only loads and stores use memory. ADD works on registers.'
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
     - answers:

@@ -82,12 +82,28 @@ function Sandbox({ netlist }: { netlist?: Netlist | undefined }) {
 
 const sectionProp = (section: string | undefined) => (section === undefined ? {} : { section });
 
+/**
+ * An always-present live region for achievements: a region that is mounted together with its
+ * text is often not announced (WCAG 4.1.3).
+ */
+function AchievementAnnouncer() {
+  const id = useGame((s) => s.toasts[0]);
+  const bundle = useGame((s) => s.bundle);
+  const a = bundle?.achievements.find((x) => x.id === id);
+  return (
+    <p className="sr-only" aria-live="polite">
+      {a ? `Achievement: ${a.name}. ${a.text}` : ''}
+    </p>
+  );
+}
+
 export function App() {
   const body = <Screen />;
   return (
     <>
       {body}
       <AchievementToast />
+      <AchievementAnnouncer />
     </>
   );
 }
@@ -116,9 +132,29 @@ function Screen() {
   );
 }
 
+/**
+ * On each screen change: name the page after the screen's heading and move focus to it, so a
+ * screen reader says where the player is and Tab starts at the top of the new screen
+ * (WCAG 2.4.2, 2.4.3).
+ */
+function useScreenFocus(key: string) {
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const h1 = document.querySelector<HTMLElement>('main h1, h1');
+      const name = h1?.textContent?.trim();
+      document.title = name ? `${name} · CPU Tutor` : 'CPU Tutor';
+      if (!h1) return;
+      if (!h1.hasAttribute('tabindex')) h1.tabIndex = -1;
+      h1.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [key]);
+}
+
 function ScreenBody() {
   const screen = useGame((s) => s.screen);
   setErrorContext(screen.kind === 'puzzle' ? `puzzle ${screen.id}` : screen.kind);
+  useScreenFocus(JSON.stringify(screen));
   if (screen.kind === 'puzzle') {
     const key = `${screen.id}#${screen.section ?? ''}`;
     return <PuzzleScreen key={key} id={screen.id} {...sectionProp(screen.section)} />;

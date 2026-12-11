@@ -1,9 +1,9 @@
 level: L10
 cards:
   - id: L10-ram-def
-    type: definition
-    front: 'What are the three parts of a RAM?'
-    back: 'Memory words (registers), a write decoder that loads one word, and a read MUX that shows one word.'
+    type: predict
+    front: 'A RAM4 gets ADDR = 2, DIN = 9 and WE = 1 at an edge. Then ADDR = 2 and WE = 0. What is DOUT?'
+    back: '9. The write decoder loaded word 2, and the read MUX shows word 2.'
     tags: [memory]
   - id: L10-we-why
     type: why
@@ -21,9 +21,9 @@ cards:
     back: 'An instruction such as ADD R2, R0, R1 needs two registers at the same time for the two ALU inputs.'
     tags: [register-file]
   - id: L10-map-def
-    type: definition
-    front: 'What is a memory map?'
-    back: 'A table of which address ranges go to which memory or device, for example ROM, RAM and I/O.'
+    type: predict
+    front: 'A memory map: ROM 00–7F, RAM 80–EF, I/O F0–FF. Which part answers address 0xC4?'
+    back: 'The RAM: 0xC4 is between 80 and EF.'
     tags: [memory-map]
   - id: L10-vn-harvard
     type: definition
@@ -36,7 +36,7 @@ cards:
     back: 'DRAM stores a bit in one capacitor, so it is dense and cheap. SRAM uses 6 transistors per bit, so it is fast but large.'
     tags: [memory]
   - id: L10-latency-def
-    type: definition
-    front: 'What is memory latency?'
-    back: 'The time from a request for data to the moment the data arrives.'
+    type: predict
+    front: 'A RAM read has a latency of 3 cycles on a 1 GHz clock. How long does the CPU wait?'
+    back: '3 ns: 3 cycles of 1 ns.'
     tags: [memory]

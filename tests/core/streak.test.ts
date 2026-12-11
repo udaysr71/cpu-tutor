@@ -49,8 +49,18 @@ describe('XP and ranks', () => {
       { cause: 4, amount: 5, reason: 'stars' as const },
     ];
     expect(xpOf({ expected })).toBe(15);
-    expect(rankOf(0).name).toBe('Switch');
-    expect(rankOf(RANKS[1]!.xp)).toEqual({ name: 'Gate', xp: RANKS[1]!.xp, next: RANKS[2] });
-    expect(rankOf(99999).next).toBeNull();
+    const pass = (ids: string[]) => ({
+      expected,
+      puzzles: Object.fromEntries(ids.map((id) => [id, { passed: true } as never])),
+    });
+    expect(rankOf(pass([]))).toEqual({
+      name: 'Switch',
+      xp: 15,
+      next: { name: 'Gate', level: 'L02' },
+    });
+    expect(rankOf(pass(['L02-boss', 'L05-boss'])).name).toBe('Adder');
+    // A rank needs its own boss: XP alone does not give it.
+    expect(rankOf(pass(['L05-boss'])).name).toBe('Switch');
+    expect(rankOf(pass(RANKS.flatMap((r) => (r.boss ? [r.boss] : [])))).next).toBeNull();
   });
 });

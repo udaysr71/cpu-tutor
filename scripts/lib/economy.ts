@@ -68,9 +68,13 @@ export function simulateHintHeavyPlayer(
     };
     for (const p of bundle.puzzles.filter((x) => x.world === world)) {
       r.puzzles++;
-      const units: { section?: string; hints: number }[] = p.sections
-        ? p.sections.map((s) => ({ section: s.id, hints: s.hints.length }))
-        : [{ hints: p.hints.length }];
+      const units: { section?: string; hints: number; costs: number[] }[] = p.sections
+        ? p.sections.map((s) => ({
+            section: s.id,
+            hints: s.hints.length,
+            costs: s.hints.map((h) => h.cost),
+          }))
+        : [{ hints: p.hints.length, costs: p.hints.map((h) => h.cost) }];
       for (const u of units) {
         const where = { puzzle: p.id, ...(u.section !== undefined ? { section: u.section } : {}) };
         const attempt = (status: 'pass' | 'fail'): EventPayload => ({
@@ -86,7 +90,11 @@ export function simulateHintHeavyPlayer(
         // Each hint, then a failed run (the hint guard asks for one before the next paid hint).
         for (let h = 0; h < u.hints; h++) {
           const before = events.length;
-          events = recordWithPoints(events, { type: 'hint_opened', ...where, hint: h }, rules);
+          events = recordWithPoints(
+            events,
+            { type: 'hint_opened', ...where, hint: h, cost: u.costs[h]! },
+            rules,
+          );
           const seq = before + 1;
           if (deriveProgress(events, rules).rejected.includes(seq))
             r.refused.push(`${p.id}${u.section ? '#' + u.section : ''} hint ${h + 1}`);

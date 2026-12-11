@@ -192,8 +192,8 @@ export function wireDistance(c: number[], p: Point): number {
  * control, then parts (topmost = last), then wires. `k` is the zoom, so the pin and wire
  * pick areas stay about the same size on screen.
  */
-export function hitTest(doc: Doc, p: Point, k: number): Hit {
-  const pinSlop = Math.max(PIN_R + 3, 9 / k);
+export function hitTest(doc: Doc, p: Point, k: number, minPinSlop = 0): Hit {
+  const pinSlop = Math.max(PIN_R + 3, 9 / k, minPinSlop);
   for (let i = doc.nodes.length - 1; i >= 0; i--) {
     const node = doc.nodes[i]!;
     const r = partRect(node);

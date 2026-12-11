@@ -4,8 +4,9 @@ world: 5
 level: L14
 type: lesson
 title: 'Lesson: memory, the stack and subroutines'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the overview of this level and answer the questions at
+  the end. A puzzle that needs more explains it on a page of its own, just before you start it.
 concepts:
   - stack
   - memory
@@ -41,26 +42,41 @@ requires: [L13-boss]
 worksheet:
   fields:
     - id: sp
+      concept: stack
       label: SP is F0. After one PUSH, what is SP? (hex)
       kind: text
       answer: EF
       accept:
         - '0xEF'
     - id: lifo
+      concept: stack
       label: You PUSH 1, then PUSH 2, then POP. Which value comes out?
       kind: number
       answer: 2
     - id: ret
-      label: Which instruction ends a subroutine and goes back after the CALL?
-      kind: text
-      answer: RET
+      concept: stack
+      label: You PUSH 3, PUSH 4, POP, then PUSH 5. Which value is on top of the stack now?
+      kind: number
+      answer: 5
+    - id: w-z
+      label: 'R0 = 3. CMP R0, R0. What is the Z flag now?'
+      kind: number
+      answer: 1
+      concept: flags
+      warmup: true
+    - id: w-loop
+      label: 'A loop runs while R1 is not 0. R1 starts at 3 and drops by 1 each pass. How many passes?'
+      kind: number
+      answer: 3
+      concept: loops
+      warmup: true
 hints:
   - cost: 0
     text: PUSH first takes 1 from SP.
   - cost: 0
     text: Last in, first out.
   - cost: 0
-    text: It pops the return address into the PC.
+    text: "See 'The stack' in the lesson. POP takes the top value away; PUSH puts a new one on top."
 solution:
   cost: 0
   unlock_after:
@@ -69,7 +85,7 @@ solution:
   steps:
     - F0 − 1 = EF.
     - The last value pushed, 2, comes out first.
-    - RET pops the return address into the PC.
+    - '4 is popped, then 5 goes on top of the 3: the top is 5.'
   why: Each answer comes from one section of the lesson above.
   wrong_answers:
     - answers:

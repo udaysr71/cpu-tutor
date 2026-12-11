@@ -7,18 +7,24 @@
  *   inputs  CLK, RST, DIN (8)
  *   outputs ADDR (8), DOUT (8), MWE, HALT, and for the viewer PC, IR, SP (8), R0–R3 (8), Z, N, C,
  *           V (optional: the course CPU has it),
- *           T (2: the step of the instruction; 0 = fetch)
+ *           T (2: the step of the instruction; 0 = fetch),
+ *           ASEL (2) and APUSH (optional: the address select; ASEL = 0 and APUSH = 0 put the PC on
+ *           ADDR, anything else is a data access, which the data cache model counts)
  *
  * One cycle: the clock falls; DIN takes the byte at ADDR (the memory answers in the same cycle);
  * the clock rises; then, if MWE was 1, the byte DOUT is written at ADDR.
  *
  * Memory map: 0x00–0xEF RAM (the program starts at 0). 0xF0 reads the switches, 0xF1 writes the
- * LEDs, 0xF2 writes the display. Other addresses from 0xF0 read 0 and ignore writes.
+ * LEDs, 0xF2 writes the display. 0xF4–0xF7 are a MAC unit, like the one built in L21-mac but 8
+ * bits wide (game designer review #4): a write to F4 sets A; a write to F5 sets B and adds A × B
+ * to ACC (wrapping at 256, so signed bytes work too); F6 reads ACC; a write to F7 sets ACC = 0.
+ * Other addresses from 0xF0 read 0 and ignore writes.
  */
 import type { CompiledCircuit } from './compile.ts';
 import { outputsOf, powerUp, settle } from './sequential.ts';
 import type { PinValues } from './evaluate.ts';
 import { MEMORY_SIZE } from './isa.ts';
+import { DataCache, type CacheConfig, type CacheView } from './cache.ts';
 
 export const IO_BASE = 0xf0;
 
@@ -30,6 +36,10 @@ export interface SwitchChange {
 export const PORT_SWITCHES = 0xf0;
 export const PORT_LEDS = 0xf1;
 export const PORT_DISPLAY = 0xf2;
+export const PORT_MAC_A = 0xf4;
+export const PORT_MAC_B = 0xf5;
+export const PORT_MAC_ACC = 0xf6;
+export const PORT_MAC_CLR = 0xf7;
 
 /** Pins every CPU circuit must have. */
 export const CPU_INPUTS = [
@@ -70,6 +80,14 @@ export interface MachineView {
   display: number | null;
   /** Every value written to the display, in order. */
   shown: number[];
+  /** The ACC of the MAC unit (ports F4–F7). */
+  mac: number;
+  /** The A register of the MAC unit (port F4). */
+  macA: number;
+  /** The MAC port of the last access in this cycle, or null (architect review 2026-12-10 #10). */
+  macPort: number | null;
+  /** The data cache model, when the puzzle has one: hits, misses and the line tags. */
+  cache: CacheView | null;
   /** Set when the circuit does not settle in a cycle; the machine then stops. */
   fault: string | null;
 }
@@ -82,6 +100,9 @@ export class Computer {
   private leds = 0;
   private display: number | null = null;
   private shown: number[] = [];
+  private macA = 0;
+  private macAcc = 0;
+  private macPort: number | null = null;
   private fault: string | null = null;
   private out: PinValues = {};
   /** Snapshots for step back: one per cycle. */
@@ -92,7 +113,12 @@ export class Computer {
     leds: number;
     display: number | null;
     shown: number[];
+    macA: number;
+    macAcc: number;
+    macPort: number | null;
+    cache: CacheView | null;
   }[] = [];
+  private readonly dcache: DataCache | null;
 
   private readonly cpu: CompiledCircuit;
   /** The switch value and its changes: from each cycle on, the switches read that value. */
@@ -104,7 +130,9 @@ export class Computer {
     image: readonly number[],
     switches = 0,
     changes: readonly SwitchChange[] = [],
+    cache?: CacheConfig,
   ) {
+    this.dcache = cache ? new DataCache(cache) : null;
     this.cpu = cpu;
     this.switches = switches;
     this.changes = [...changes].sort((a, b) => a.cycle - b.cycle);
@@ -123,6 +151,7 @@ export class Computer {
 
   private read(addr: number): number {
     if (addr === PORT_SWITCHES) return this.switchesNow();
+    if (addr === PORT_MAC_ACC) return this.macAcc;
     if (addr >= IO_BASE) return 0;
     return this.memory[addr]!;
   }
@@ -150,11 +179,32 @@ export class Computer {
     if (this.out.ADDR !== addr)
       return fail('ADDR changes when DIN changes: the address must not depend on the data read.');
     const write = this.out.MWE === 1 ? { addr, data: this.out.DOUT! } : null;
+    // A data access: the CPU's address select picks a register or SP, not the PC (outputs ASEL
+    // and APUSH; architect review 2026-12-10 #6). A CPU without them falls back to "ADDR is not
+    // the PC". Only RAM goes through the cache.
+    const data =
+      this.out.ASEL !== undefined
+        ? this.out.ASEL !== 0 || this.out.APUSH === 1
+        : addr !== this.out.PC;
+    if (this.dcache && rst === 0 && data && addr < IO_BASE)
+      this.dcache.access(addr, write !== null);
+    this.macPort =
+      rst === 0 &&
+      data &&
+      addr >= PORT_MAC_A &&
+      addr <= PORT_MAC_CLR &&
+      (write || addr === PORT_MAC_ACC)
+        ? addr
+        : null;
     // Rising edge.
     if (!this.settleTo({ CLK: 1, RST: rst, DIN: this.din }))
       return fail('The CPU does not settle.');
     if (write) {
       if (write.addr === PORT_LEDS) this.leds = write.data;
+      else if (write.addr === PORT_MAC_A) this.macA = write.data;
+      else if (write.addr === PORT_MAC_B)
+        this.macAcc = (this.macAcc + this.macA * write.data) & 0xff;
+      else if (write.addr === PORT_MAC_CLR) this.macAcc = 0;
       else if (write.addr === PORT_DISPLAY) {
         this.display = write.data;
         this.shown.push(write.data);
@@ -196,6 +246,10 @@ export class Computer {
       leds: this.leds,
       display: this.display,
       shown: this.shown.slice(),
+      macA: this.macA,
+      macAcc: this.macAcc,
+      macPort: this.macPort,
+      cache: this.dcache?.snapshot() ?? null,
     });
     if (this.history.length > 2000) this.history.shift();
     this.cycle(0);
@@ -223,6 +277,10 @@ export class Computer {
     this.leds = h.leds;
     this.display = h.display;
     this.shown = h.shown;
+    this.macA = h.macA;
+    this.macAcc = h.macAcc;
+    this.macPort = h.macPort;
+    if (this.dcache && h.cache) this.dcache.restore(h.cache);
     this.fault = null;
     this.cycleCount--;
     this.out = outputsOf(this.cpu, this.values);
@@ -248,6 +306,10 @@ export class Computer {
       switches: this.switchesNow(),
       display: this.display,
       shown: this.shown.slice(),
+      mac: this.macAcc,
+      macA: this.macA,
+      macPort: this.macPort,
+      cache: this.dcache?.snapshot() ?? null,
       fault: this.fault,
     };
   }

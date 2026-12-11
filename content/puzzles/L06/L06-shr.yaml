@@ -1,5 +1,5 @@
 id: L06-shr
-content_version: 6
+content_version: 35
 world: 2
 level: L06
 type: build
@@ -41,6 +41,6 @@ solution:
         why_wrong: 'C takes bit 7. In a shift right, the bit that falls out is bit 0.',
       }
 why_it_works: 'Moving every bit one place right divides by 2. The bit that falls out is the remainder.'
-real_world: 'x / 2 for an unsigned integer compiles to a shift right.'
+real_world: 'A compiler (Level 15) turns x ÷ 2 for an unsigned number into a shift right.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
-cards: [L06-shr-div]
+cards: [L06-shr-div, L06-shr-predict]

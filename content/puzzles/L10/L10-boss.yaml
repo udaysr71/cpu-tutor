@@ -1,5 +1,5 @@
 id: L10-boss
-content_version: 34
+content_version: 35
 world: 3
 level: L10
 type: boss
@@ -98,7 +98,7 @@ sections:
   - id: map
     title: Memory map
     brief: >-
-      The CPU has an 8-bit **address bus**: 256 addresses. The memory map: 0x00–0x7F program ROM,
+      The CPU has an 8-bit **address bus**: 256 addresses. An example memory map of a small computer with a program ROM: 0x00–0x7F program ROM,
       0x80–0xEF data RAM, 0xF0–0xFF I/O. Give one select line for each.
     allowed_parts: [NAND, CONST, SPLIT, MERGE, NOT, AND, OR, NOR, XOR, MUX, DEC2]
     pins:
@@ -135,38 +135,77 @@ sections:
 mastery_check:
   - id: q1
     question: 'An address bus has 16 bits. How many addresses can it reach?'
-    choices: ['16', '256', '65,536', '1,048,576']
+    choices:
+      - '16'
+      - '256'
+      - '65,536'
+      - '1,048,576'
     answer: 2
     concept: memory-map
   - id: q2
-    question: 'What is the difference between von Neumann and Harvard architecture?'
+    question: 'A RAM gives DOUT = the byte at ADDR. You write 9 at address 2, then 5 at address 3, then read address 2. What is DOUT?'
     choices:
-      - 'Von Neumann keeps programs and data in one memory; Harvard has separate memories for them.'
-      - 'Harvard has no RAM.'
-      - 'Von Neumann has no registers.'
-      - 'Harvard uses only ROM.'
-    answer: 0
+      - '5'
+      - '14'
+      - '9'
+      - '0'
+    answer: 2
     concept: memory
+    was: [0]
+    variants:
+      - question: 'A RAM gives DOUT = the byte at ADDR. You write 7 at address 1, then 4 at address 1, then read address 1. What is DOUT?'
+        choices:
+          - '7'
+          - '4'
+          - '11'
+          - '0'
+        answer: 1
   - id: q3
-    question: 'Why is DRAM used for main memory and SRAM for caches?'
+    question: 'A RAM uses a 3-to-8 decoder to pick the row that a write goes to. ADDR = 6 and WE = 1. Which decoder output is 1?'
     choices:
-      - 'DRAM is smaller and cheaper per bit; SRAM is faster.'
-      - 'SRAM keeps its data with the power off.'
-      - 'DRAM is faster.'
-      - 'SRAM cannot be written.'
-    answer: 0
-    concept: memory
+      - 'Y3'
+      - 'Y0'
+      - 'Y6'
+      - 'All of them'
+    answer: 2
+    concept: decoder
+    was: [0]
+    variants:
+      - question: 'A RAM uses a 3-to-8 decoder to pick the row that a write goes to. ADDR = 5 and WE = 0. Which rows are written?'
+        choices:
+          - 'Row 5'
+          - 'None'
+          - 'Rows 0 to 5'
+          - 'All rows'
+        answer: 1
   - id: q4
     question: 'What does ROM hold in a small computer?'
-    choices: ['The stack', 'The program, which does not change', 'The registers', 'The I/O values']
+    choices:
+      - 'The ALU results'
+      - 'The program, which does not change'
+      - 'The registers'
+      - 'The I/O values'
     answer: 1
     concept: memory
   - id: q5
-    question: 'A RAM read takes 3 clock cycles. What is that delay called?'
-    choices: ['Bus width', 'Latency', 'Address space', 'Write enable']
-    answer: 1
-    concept: memory
+    question: 'Your 4-bit counter is at 0111. INC = 1 for one rising edge. What does it hold now?'
+    choices:
+      - '0110'
+      - '1111'
+      - '0000'
+      - '1000'
+    answer: 3
+    concept: counter
+    was: [1]
+    variants:
+      - question: 'Your 4-bit counter is at 1111. INC = 1 for one rising edge. What does it hold now?'
+        choices:
+          - '1110'
+          - '1111'
+          - '0000'
+          - '1 0000 (5 bits)'
+        answer: 2
 why_it_works: 'Decoders and MUX trees scale: each extra address bit doubles the memory with one more level.'
-real_world: 'A microcontroller datasheet starts with its memory map: flash, RAM and peripherals at fixed address ranges.'
+real_world: "The data sheet (the maker's manual) of a microcontroller, a small computer on one chip, starts with its memory map: program memory, RAM and I/O devices at fixed address ranges."
 points: { pass: 30, section: 15, star: 5 }
 cards: [L10-map-def, L10-vn-harvard, L10-sram-dram, L10-latency-def]

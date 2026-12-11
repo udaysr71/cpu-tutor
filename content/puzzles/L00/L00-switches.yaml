@@ -7,11 +7,13 @@ title: Light a lamp with two switches
 brief: >-
   A computer is made of switches. Each wire carries a **signal** that is on (1) or off (0): one
   **bit**. Two switches A and B light a lamp. In series, the current must pass both. In parallel,
-  either one is enough. Fill the **truth table**: lamp = 1 when it lights.
+  either one is enough. Click the switches and watch both lamps: each combination you try fills
+  its rows of the **truth table** (lamp = 1 when it lights). Try all four, then press Check.
 concepts: [signals]
 requires: [L00-lesson]
 terms: [signal, bit, truth table]
 worksheet:
+  lab: switches
   diagram:
     file: diagrams/l00-switches.svg
     alt: 'Two circuits. Series: battery, switch A, switch B and the lamp in one loop. Parallel: the wire splits into switch A and switch B, joins again, then goes to the lamp.'

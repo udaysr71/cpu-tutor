@@ -1,5 +1,5 @@
 id: L00-lesson
-content_version: 33
+content_version: 35
 world: 1
 level: L00
 type: lesson
@@ -46,7 +46,7 @@ hints:
       cost: 0,
       text: 'Look at the drawing of the two transistors: the circle means "the opposite".',
     }
-  - { cost: 0, text: 'Pull-up goes to the supply (1); pull-down goes to ground (0).' }
+  - { cost: 0, text: "See 'CMOS: two networks that take turns' in the lesson. Which rail is 0?" }
   - { cost: 0, text: '110 has places 4, 2 and 1. Add the places that hold a 1.' }
 solution:
   cost: 0
@@ -57,6 +57,10 @@ solution:
     - '110 = 4 + 2 + 0 = 6.'
   why: 'The circle on a pMOS input means it does the opposite of an nMOS.'
   wrong_answers:
+    - {
+        answers: { bin: 3 },
+        why_wrong: 'Did you read 110 from the left? The place values grow from the right: 4, 2, 1.',
+      }
     - {
         answers: { pmos: 'open' },
         why_wrong: 'An nMOS is open on 0. A pMOS does the opposite: it is closed.',

@@ -1,11 +1,12 @@
 id: L06-lesson
-content_version: 31
+content_version: 35
 world: 2
 level: L06
 type: lesson
 title: 'Lesson: shifts, the ALU and flags'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - shift
   - twos-complement
@@ -17,7 +18,7 @@ terms:
   - arithmetic shift
   - rotate
   - ALU
-  - op code
+  - ALU opcode
   - flag
   - zero flag
   - negative flag
@@ -27,24 +28,39 @@ requires: [L05-boss]
 worksheet:
   fields:
     - id: shl
+      concept: shift
       label: Shift 0000 0101 left by one place. What is the result in decimal?
       kind: number
       answer: 10
     - id: asr
+      concept: shift
       label: Arithmetic shift 1111 1000 (−8) right by one. What is the result in decimal?
       kind: number
       answer: -4
     - id: z
+      concept: alu
       label: The ALU result is 0000 0000. What is the zero flag Z?
       kind: number
       answer: 1
+    - id: w-add
+      label: 'What is 0110 + 0111? (decimal)'
+      kind: number
+      answer: 13
+      concept: addition
+      warmup: true
+    - id: w-neg
+      label: 'What is the signed byte 1000 0000 in decimal?'
+      kind: number
+      answer: -128
+      concept: twos-complement
+      warmup: true
 hints:
   - cost: 0
     text: A left shift multiplies by 2.
   - cost: 0
     text: An arithmetic shift right keeps the sign.
   - cost: 0
-    text: Z is 1 when the result is 0.
+    text: "See 'Flags' in the lesson. What does Z say about the result?"
 solution:
   cost: 0
   unlock_after:

@@ -30,6 +30,7 @@ tests:
     - { RS: 1, EXRD: 1, EXWE: 0, REG: 5, EXVAL: 9 }
     - { RS: 3, EXRD: 1, EXWE: 1, REG: 5, EXVAL: 9 }
     - { RS: 2, EXRD: 3, EXWE: 1, REG: 7, EXVAL: 8 }
+stars: { gates: [59, 47, 39] }
 hints:
   - { cost: 0, text: 'Two conditions must both be true. What are they?' }
   - {

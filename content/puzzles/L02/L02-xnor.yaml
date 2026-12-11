@@ -1,5 +1,5 @@
 id: L02-xnor
-content_version: 1
+content_version: 35
 world: 1
 level: L02
 type: build
@@ -27,7 +27,7 @@ misconceptions:
     hint: 'Set A = 0 and B = 0. The inputs are equal. What must XNOR give?'
     error_type: xnor-is-xor
   - match: { truth_table_equals: 'A AND B' }
-    hint: 'Set A = 0 and B = 0. Both inputs are 0, so they are equal. What must XNOR give?'
+    hint: 'Set A = 1 and B = 1. Both inputs are 1, so they are equal. What must XNOR give?'
     error_type: equal-means-both-one
 solution:
   cost: 40

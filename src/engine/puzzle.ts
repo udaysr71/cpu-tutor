@@ -75,6 +75,8 @@ export interface StarTargets {
 
 export interface Hint {
   cost: number;
+  /** Set by the build when the world's price factor changed the cost: the price before. */
+  was_cost?: number;
   text: string;
 }
 
@@ -121,6 +123,8 @@ export interface GradeSpec {
   hidden_tests?: PuzzleVector[];
   stars?: StarTargets;
   misconceptions?: MisconceptionRule[];
+  /** 1-bit outputs drawn as lamps beside the canvas while time steps (game designer review #24). */
+  lamps?: { pin: string; color: 'red' | 'yellow' | 'green' }[];
 }
 
 /** A boss section is a circuit (GradeSpec fields) or a program (ProgramSpec fields). */
@@ -131,6 +135,15 @@ export interface BossSection extends Partial<GradeSpec>, Partial<ProgramSpec> {
   /** Staged boss: start from the player's passed circuit of this earlier section. */
   start_from?: string;
   start_program?: string;
+  /**
+   * Clocked sections: after the boss is cleared, replay the player's circuit on these output pins,
+   * one test step at a time (game designer review #6). Labels name values, such as an opcode.
+   */
+  replay?: {
+    title: string;
+    pins: string[];
+    labels?: { pin: string; value: number; text: string }[];
+  };
   worksheet?: Worksheet;
   /** Bundle only: gates and depth of the reference circuit (set by the content build). */
   reference_metrics?: ReferenceMetrics;
@@ -139,12 +152,27 @@ export interface BossSection extends Partial<GradeSpec>, Partial<ProgramSpec> {
   why_it_works?: string;
 }
 
+/** Another case of the same mastery question: same concept, different numbers or case. */
+export interface MasteryVariant {
+  question: string;
+  choices: string[];
+  answer: number;
+}
+
 export interface MasteryQuestion {
   id: string;
   question: string;
   choices: string[];
   answer: number;
   concept?: string;
+  /** Other cases; attempt n shows case n mod (1 + variants), so a retry is not a re-read. */
+  variants?: MasteryVariant[];
+  /**
+   * Right choice indexes of earlier wordings of this question. A submission saved before
+   * variants existed (no `variants` in the event) is also right with one of these, so an old
+   * save keeps its grade and its ledger when a question is fixed or its choices move.
+   */
+  was?: number[];
 }
 
 export interface Puzzle extends Partial<GradeSpec>, Partial<ProgramSpec> {
@@ -186,6 +214,8 @@ export interface Puzzle extends Partial<GradeSpec>, Partial<ProgramSpec> {
   };
   cards?: string[];
   unlocks_part?: string;
+  /** The tag on the puzzle's chip on the map, when the default (part or id tail) is too long. */
+  chip_tag?: string;
   /** Puzzles to pass before this one opens. */
   requires?: string[];
   /**

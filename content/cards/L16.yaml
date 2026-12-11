@@ -11,9 +11,9 @@ cards:
     back: 'a, b and c: the top bar and the two bars on the right (0x07).'
     tags: [io]
   - id: L16-mmio-def
-    type: definition
-    front: 'What is memory-mapped I/O?'
-    back: 'Devices have addresses in the memory space, so normal loads and stores reach them.'
+    type: predict
+    front: 'R1 = 0xF1 and R0 = 0x0F. ST [R1], R0 runs. What happens?'
+    back: 'The 4 low LEDs light: a store to F1 writes the LEDs.'
     tags: [io]
   - id: L16-mmio-vs-port
     type: compare
@@ -21,9 +21,9 @@ cards:
     back: 'Memory-mapped I/O uses memory addresses and LD/ST. Port-mapped I/O has its own address space and its own instructions (IN, OUT).'
     tags: [io]
   - id: L16-polling-def
-    type: definition
-    front: 'What is polling?'
-    back: 'Reading a device again and again until it has new data.'
+    type: predict
+    front: 'A polling loop takes 4 cycles on a 1 MHz clock. At most how long does a new switch value wait to be read?'
+    back: 'About 4 microseconds: one pass of the loop.'
     tags: [io]
   - id: L16-mask-predict
     type: predict
@@ -46,9 +46,9 @@ cards:
     back: 'An interrupt service routine: the code that runs when an interrupt comes.'
     tags: [io]
   - id: L16-vector-def
-    type: definition
-    front: 'What is an interrupt vector?'
-    back: 'A memory location that holds the address of the ISR.'
+    type: predict
+    front: 'The interrupt vector holds 0x60. An IRQ comes. Where does the CPU jump?'
+    back: 'To 0x60: the vector holds the address of the ISR.'
     tags: [io]
   - id: L16-context-def
     type: why

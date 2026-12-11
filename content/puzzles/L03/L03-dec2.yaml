@@ -1,5 +1,5 @@
 id: L03-dec2
-content_version: 1
+content_version: 35
 world: 1
 level: L03
 type: build
@@ -24,7 +24,10 @@ tests:
 stars: { gates: [22, 18, 14], depth: [7, 6, 5] }
 hints:
   - { cost: 0, text: 'Write the four rows for EN = 1. Which output is 1 in each row?' }
-  - { cost: 5, text: 'Y2 = EN AND A1 AND NOT A0. Write the other three outputs the same way.' }
+  - {
+      cost: 5,
+      text: 'Each output is an AND of three conditions: EN, one condition on A1 and one on A0. For Y1 (A1 A0 = 0 1), which bit goes through a NOT?',
+    }
   - {
       cost: 10,
       text: 'Make EN AND NOT A1 one time and EN AND A1 one time. Each feeds two outputs.',
@@ -66,7 +69,7 @@ solution:
         why_wrong: 'A1 and A0 are swapped. A1 A0 = 0 1 is the number 1, but here it sets Y2.',
       }
 why_it_works: 'The 4 minterms of two inputs are 1 in different rows. So exactly one output is 1.'
-real_world: 'A CPU decodes the op code of an instruction to turn on one unit.'
+real_world: 'A CPU decodes the number of an instruction (its opcode, Level 6) to turn on one unit.'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards:
   [

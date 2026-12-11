@@ -1,5 +1,5 @@
 id: L04-zext
-content_version: 4
+content_version: 35
 world: 2
 level: L04
 type: build
@@ -44,6 +44,6 @@ solution:
         why_wrong: 'This puts A in the high nibble. That multiplies the value by 16.',
       }
 why_it_works: 'A 0 bit adds 0 to the value. So 0 bits at the top keep an unsigned number the same.'
-real_world: 'An 8-bit CPU zero-extends a byte when it adds it to a 16-bit address.'
+real_world: 'An 8-bit CPU zero-extends a byte when it adds it to a 16-bit memory address (Level 10).'
 points: { pass: 10, star: 5, no_fail: 5, no_paid_hint: 5 }
 cards: [L04-nibble-def, L04-zext-def]

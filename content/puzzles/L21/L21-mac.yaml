@@ -34,6 +34,7 @@ tests:
     - { inputs: { A: 5, B: 5, EN: 1, CLR: 0 }, expected: { ACC: 25 } }
     - { inputs: { A: 5, B: 5, EN: 1, CLR: 1 }, expected: { ACC: 0 } }
     - { inputs: { A: 6, B: 2, EN: 1, CLR: 0 }, expected: { ACC: 12 } }
+stars: { gates: [1068, 855, 712] }
 hints:
   - {
       cost: 0,

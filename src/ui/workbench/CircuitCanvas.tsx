@@ -4,12 +4,23 @@
  *
  * - Drag empty space: pan. Wheel: zoom at the pointer. Shift + drag on empty space: box select.
  * - Click a part or wire: select it (Shift or Ctrl adds). Drag a part: move the selection.
- * - Drag from a pin to a pin: draw a wire. Click an input's value: toggle it (or type a bus value).
+ * - Drag from a pin to a pin: draw a wire. Or tap a pin, then tap another pin (touch, tremor).
+ * - Click an input's value: toggle it (or type a bus value).
  * - Double-click an input or output name: rename it.
+ * - Keyboard (Workbench.tsx): Space or Enter on a selected input toggles it or opens its value
+ *   field; F2 renames it.
  * A hidden list of parts and wires mirrors the canvas for screen readers and UI tests.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { connectProblem, labelProblem, type ConnectRequest, type DocNode } from './doc.ts';
+import {
+  connectProblem,
+  endpointOf,
+  labelProblem,
+  pinsOf,
+  type ConnectRequest,
+  type Doc,
+  type DocNode,
+} from './doc.ts';
 import { criticalMarks, type CriticalMarks } from './critical.ts';
 import { drawScene } from './draw.ts';
 import { parseValue } from './format.ts';
@@ -37,7 +48,16 @@ export interface CanvasApi {
   /** Shows the whole circuit, not larger than maxZoom. */
   fit: (maxZoom?: number) => void;
   zoomBy: (factor: number) => void;
+  /** Space or Enter: toggles the selected 1-bit input, or opens the value field of a bus input. */
+  activateSelected: () => boolean;
+  /** F2: opens the name field of the selected input or output. */
+  renameSelected: () => boolean;
+  /** Esc: drops a pin chosen by a tap. Returns true when there was one. */
+  cancelPending: () => boolean;
 }
+
+/** A coarse pointer (touch) gets a larger pin hit area: at least 12 screen px of radius. */
+const coarse = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 type Drag =
   | { type: 'pan'; start: Point; view: View; moved: boolean }
@@ -58,6 +78,8 @@ interface Overlay {
   node: string;
   mode: 'label' | 'value';
   at: Rect;
+  /** Where it shows: screen point and zoom, from the view when it opened (a pan closes it). */
+  screen: { x: number; y: number; k: number };
   draft: string;
 }
 
@@ -71,7 +93,29 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
   const drag = useRef<Drag | null>(null);
   const frame = useRef(0);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  /** A pin chosen by a tap with no drag: the next tapped pin gets the wire. */
+  const pending = useRef<{ node: DocNode; pin: string; side: 'in' | 'out' } | null>(null);
+  /** The same choice as text over the canvas: on a phone the message line is off screen (N3). */
+  const [pendingHint, setPendingHint] = useState<string | null>(null);
+  // Pinch zoom (accessibility review): the touch points that are down, and the pinch start.
+  const touches = useRef(new Map<number, Point>());
+  const pinch = useRef<{ dist: number; mid: Point; view: View } | null>(null);
+  // Touch select mode: each tap adds a part to the selection, like Shift+click.
+  const [multi, setMulti] = useState(false);
+  const local = (e: { clientX: number; clientY: number }): Point => {
+    const r = canvas.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const pinchState = () => {
+    const [a, b] = [...touches.current.values()] as [Point, Point];
+    return {
+      dist: Math.hypot(a.x - b.x, a.y - b.y),
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    };
+  };
   const doc = useWorkbench((s) => s.doc);
+  const live = useWorkbench((s) => s.live);
+  const canUndo = useWorkbench((s) => s.past.length > 0);
   const s = useWorkbench.getState;
   /** The slowest path marks, cached for one (path, doc) pair. */
   const marks = useRef<{ key: unknown[]; value: CriticalMarks } | null>(null);
@@ -101,6 +145,14 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
       height: size.current.h,
       dpr: size.current.dpr,
       colors: canvasColors(useTheme.getState().theme),
+      textScale: useSettings.getState().settings.textSize / 100,
+      pending: pending.current
+        ? pinPoint(
+            st.doc.nodes.find((n) => n.id === pending.current!.node.id) ?? pending.current.node,
+            pending.current.pin,
+            pending.current.side,
+          )
+        : null,
       preview:
         d?.type === 'wire' ? { from: pinPoint(d.node, d.pin, d.side)!, to: d.to, ok: d.ok } : null,
       box:
@@ -185,6 +237,38 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
     (maxZoom = 1) => setView(fitView(s().doc, size.current.w, size.current.h, 0.3, maxZoom)),
     [s, setView],
   );
+  const pick = (d: typeof doc, p: Point) =>
+    hitTest(d, p, view.current.k, coarse() ? 12 / view.current.k : 0);
+
+  const placeOverlay = (at: Rect) => ({
+    ...toScreen(view.current, { x: at.x, y: at.y }),
+    k: view.current.k,
+  });
+  const openValue = (n: DocNode) => {
+    const at = controlRect(n)!;
+    setOverlay({
+      node: n.id,
+      mode: 'value',
+      at,
+      screen: placeOverlay(at),
+      draft: String(s().inputValues[n.id] ?? 0),
+    });
+  };
+  const openLabel = (n: DocNode) => {
+    const at = { x: n.position.x, y: n.position.y, w: 120, h: 24 };
+    setOverlay({
+      node: n.id,
+      mode: 'label',
+      at,
+      screen: placeOverlay(at),
+      draft: n.data.label ?? n.id,
+    });
+  };
+  const selectedOne = () => {
+    const sel = s().doc.nodes.filter((n) => n.selected);
+    return sel.length === 1 ? sel[0]! : null;
+  };
+
   useImperativeHandle(
     ref,
     () => ({
@@ -192,7 +276,29 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
       fit,
       zoomBy: (f) =>
         setView(zoomAt(view.current, { x: size.current.w / 2, y: size.current.h / 2 }, f)),
+      activateSelected: () => {
+        const n = selectedOne();
+        if (!n || n.data.kind !== 'IN') return false;
+        if (n.data.width === 1) s().toggleInput(n.id);
+        else openValue(n);
+        return true;
+      },
+      renameSelected: () => {
+        const n = selectedOne();
+        if (!n || (n.data.kind !== 'IN' && n.data.kind !== 'OUT') || n.data.locked) return false;
+        openLabel(n);
+        return true;
+      },
+      cancelPending: () => {
+        if (!pending.current) return false;
+        pending.current = null;
+        setPendingHint(null);
+        s().setMessage('Pin choice dropped.');
+        request();
+        return true;
+      },
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [clientToWorld, fit, setView],
   );
 
@@ -236,10 +342,44 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
     if (e.button !== 0) return;
     setOverlay(null);
     canvas.current!.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch') {
+      touches.current.set(e.pointerId, local(e));
+      if (touches.current.size === 2) {
+        // A second finger: stop what the first one started and zoom instead.
+        drag.current = null;
+        pinch.current = { ...pinchState(), view: view.current };
+        request();
+        return;
+      }
+      if (touches.current.size > 2) return;
+    }
     const p = clientToWorld({ x: e.clientX, y: e.clientY });
     const st = s();
-    const additive = e.shiftKey || e.ctrlKey || e.metaKey;
-    const hit = hitTest(st.doc, p, view.current.k);
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey || multi;
+    const hit = pick(st.doc, p);
+    if (pending.current && hit.type !== 'pin') {
+      // A tap away from the pins drops the chosen pin.
+      pending.current = null;
+      setPendingHint(null);
+      st.setMessage(null);
+      request();
+    }
+    if (hit.type === 'pin' && pending.current) {
+      // Second tap of a tap-tap wire.
+      const from = pending.current;
+      pending.current = null;
+      setPendingHint(null);
+      const req = wireRequest(from, hit);
+      if (req) {
+        const problem = connectProblem(st.doc, req);
+        if (problem) st.setMessage(problem);
+        else st.wire(req);
+      } else if (from.node.id !== hit.node.id || from.pin !== hit.pin)
+        st.setMessage('A wire goes from an output pin to an input pin.');
+      else st.setMessage(null);
+      request();
+      return;
+    }
     if (hit.type === 'pin') {
       drag.current = {
         type: 'wire',
@@ -255,13 +395,7 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
     if (hit.type === 'control') {
       const n = hit.node;
       if (n.data.width === 1) st.toggleInput(n.id);
-      else
-        setOverlay({
-          node: n.id,
-          mode: 'value',
-          at: controlRect(n)!,
-          draft: String(st.inputValues[n.id] ?? 0),
-        });
+      else openValue(n);
       return;
     }
     if (hit.type === 'node') {
@@ -303,11 +437,21 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch' && touches.current.has(e.pointerId)) {
+      touches.current.set(e.pointerId, local(e));
+      const pc = pinch.current;
+      if (pc && touches.current.size === 2) {
+        const now = pinchState();
+        const z = zoomAt(pc.view, pc.mid, now.dist / Math.max(1, pc.dist));
+        setView({ ...z, tx: z.tx + now.mid.x - pc.mid.x, ty: z.ty + now.mid.y - pc.mid.y });
+        return;
+      }
+    }
     const d = drag.current;
     const cv = canvas.current!;
     if (!d) {
       // Cursor feedback only.
-      const hit = hitTest(s().doc, clientToWorld({ x: e.clientX, y: e.clientY }), view.current.k);
+      const hit = pick(s().doc, clientToWorld({ x: e.clientX, y: e.clientY }));
       cv.style.cursor =
         hit.type === 'pin'
           ? 'crosshair'
@@ -338,7 +482,7 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
       s().moveNodes(next);
     } else if (d.type === 'wire') {
       d.to = p;
-      const hit = hitTest(s().doc, p, view.current.k);
+      const hit = pick(s().doc, p);
       const req = hit.type === 'pin' ? wireRequest(d, hit) : null;
       d.ok = req !== null && connectProblem(s().doc, req) === null;
       request();
@@ -349,6 +493,12 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    touches.current.delete(e.pointerId);
+    if (pinch.current) {
+      // The pinch ends when its fingers lift; the last finger does nothing more.
+      if (touches.current.size === 0) pinch.current = null;
+      return;
+    }
     const d = drag.current;
     drag.current = null;
     if (!d) return;
@@ -357,9 +507,16 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
     else if (d.type === 'move' && !d.moved && !d.additive) st.setSelection([d.clicked], []);
     else if (d.type === 'wire') {
       const p = clientToWorld({ x: e.clientX, y: e.clientY });
-      const hit = hitTest(st.doc, p, view.current.k);
+      const hit = pick(st.doc, p);
       const req = hit.type === 'pin' ? wireRequest(d, hit) : null;
-      if (req) {
+      if (hit.type === 'pin' && hit.node.id === d.node.id && hit.pin === d.pin) {
+        // A tap on a pin with no drag: wait for a tap on the other end.
+        pending.current = { node: d.node, pin: d.pin, side: d.side };
+        const text = `Pin ${d.node.data.label ?? d.node.id}.${d.pin} chosen. Tap another pin to wire it, or press Esc.`;
+        st.setMessage(text);
+        setPendingHint(text);
+        request();
+      } else if (req) {
         const problem = connectProblem(st.doc, req);
         if (problem) st.setMessage(problem);
         else st.wire(req);
@@ -380,12 +537,11 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
 
   const onDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const p = clientToWorld({ x: e.clientX, y: e.clientY });
-    const hit = hitTest(s().doc, p, view.current.k);
+    const hit = pick(s().doc, p);
     if (hit.type !== 'node' || !hit.label) return;
     const n = hit.node;
     if ((n.data.kind !== 'IN' && n.data.kind !== 'OUT') || n.data.locked) return;
-    const r = { x: n.position.x, y: n.position.y, w: 120, h: 24 };
-    setOverlay({ node: n.id, mode: 'label', at: r, draft: n.data.label ?? n.id });
+    openLabel(n);
   };
 
   const closeOverlay = (commit: boolean) => {
@@ -411,7 +567,7 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
         ? labelProblem(s().doc, overlay.node, overlay.draft)
         : null
       : null;
-  const overlayBox = overlay ? toScreen(view.current, { x: overlay.at.x, y: overlay.at.y }) : null;
+  const overlayBox = overlay?.screen ?? null;
   const byId = new Map(doc.nodes.map((n) => [n.id, n]));
 
   return (
@@ -419,13 +575,19 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
       <canvas
         ref={canvas}
         className="circuit-canvas"
-        role="img"
+        role="application"
+        aria-roledescription="circuit editor"
         tabIndex={0}
         aria-label={`Circuit: ${doc.nodes.length} parts, ${doc.edges.length} wires`}
+        aria-describedby="canvas-keys"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerCancel={(e) => {
+          drag.current = null;
+          touches.current.delete(e.pointerId);
+          if (touches.current.size === 0) pinch.current = null;
+        }}
         onDoubleClick={onDoubleClick}
       />
       {overlay && overlayBox && (
@@ -434,9 +596,14 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
           style={{
             left: overlayBox.x,
             top: overlayBox.y,
-            width: Math.max(60, overlay.at.w * view.current.k),
+            width: Math.max(60, overlay.at.w * overlay.screen.k),
           }}
           title={overlayProblem ?? ''}
+          aria-label={`${overlay.mode === 'label' ? 'Name' : 'Value'} of ${
+            byId.get(overlay.node)?.data.kind === 'OUT' ? 'output' : 'input'
+          } ${byId.get(overlay.node)?.data.label ?? overlay.node}`}
+          aria-invalid={overlayProblem ? true : undefined}
+          aria-describedby={overlayProblem ? 'canvas-input-problem' : undefined}
           autoFocus
           type={overlay.mode === 'value' ? 'number' : 'text'}
           value={overlay.draft}
@@ -454,25 +621,75 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
           }}
         />
       )}
+      {overlay && overlayProblem && overlayBox && (
+        <p
+          id="canvas-input-problem"
+          className="canvas-input-problem"
+          style={{ left: overlayBox.x, top: overlayBox.y + 30 }}
+        >
+          {overlayProblem}
+        </p>
+      )}
+      <p id="canvas-keys" className="sr-only">
+        Keys: bracket right and bracket left select the next and the previous part, Shift with
+        bracket right adds the next part to the selection. W wires two selected parts. Space or
+        Enter toggles a selected input. F2 renames it. Escape clears the selection. Tab leaves the
+        canvas. To delete one wire or wire a chosen pin, edit the circuit as text with Alt+Shift+E.
+      </p>
+      <SelectedPart doc={doc} values={live?.ok ? live.values : null} />
+      {pendingHint && (
+        <p className="canvas-hint" aria-hidden="true">
+          {pendingHint}
+        </p>
+      )}
+      {coarse() && (
+        <div className="edit-bar" role="toolbar" aria-label="Edit">
+          {/* Undo here too: on a phone the panel with Undo is below the canvas (N4). */}
+          <button disabled={!canUndo} onClick={() => s().undo()}>
+            Undo
+          </button>
+          <button aria-pressed={multi} onClick={() => setMulti(!multi)}>
+            Select many
+          </button>
+          {doc.nodes.filter((n) => n.selected).length === 2 && (
+            <button onClick={() => s().quickWireSelected()}>Wire</button>
+          )}
+          <button disabled={!doc.nodes.some((n) => n.selected)} onClick={() => s().duplicate()}>
+            Copy
+          </button>
+          <button
+            disabled={!doc.nodes.some((n) => n.selected) && !doc.edges.some((x) => x.selected)}
+            onClick={() => s().deleteSelected()}
+          >
+            Delete
+          </button>
+        </div>
+      )}
       <div className="zoom-controls">
         <button
+          aria-label="Zoom in"
           title="Zoom in"
           onClick={() =>
             setView(zoomAt(view.current, { x: size.current.w / 2, y: size.current.h / 2 }, 1.25))
           }
         >
-          +
+          <span aria-hidden="true">+</span>
         </button>
         <button
+          aria-label="Zoom out"
           title="Zoom out"
           onClick={() =>
             setView(zoomAt(view.current, { x: size.current.w / 2, y: size.current.h / 2 }, 0.8))
           }
         >
-          −
+          <span aria-hidden="true">−</span>
         </button>
-        <button title="Fit the circuit in view (F)" onClick={() => fit(1)}>
-          ⤢
+        <button
+          aria-label="Fit the circuit in view (F)"
+          title="Fit the circuit in view (F)"
+          onClick={() => fit(1)}
+        >
+          <span aria-hidden="true">⤢</span>
         </button>
       </div>
       {/* The circuit as text, for screen readers and UI tests. Positions are world units. */}
@@ -507,6 +724,9 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
               data-selected={e.selected ? 'true' : undefined}
             >
               {name(e.source, e.sourceHandle)} → {name(e.target, e.targetHandle)}
+              {live?.ok && byId.get(e.source)
+                ? `, ${valueText(live.values[endpointOf(byId.get(e.source)!, e.sourceHandle)])}`
+                : ''}
             </li>
           );
         })}
@@ -514,3 +734,58 @@ export const CircuitCanvas = forwardRef<CanvasApi>(function CircuitCanvas(_, ref
     </div>
   );
 });
+
+const valueText = (v: number | undefined) => (v === undefined ? 'no value' : String(v));
+
+/**
+ * The selected part, pin by pin: what each pin connects to and its value. For screen reader and
+ * keyboard users, and for sighted beginners who ask "what is this pin connected to?".
+ */
+function SelectedPart({ doc, values }: { doc: Doc; values: Record<string, number> | null }) {
+  const sel = doc.nodes.filter((n) => n.selected);
+  if (sel.length !== 1) return null;
+  const n = sel[0]!;
+  const byId = new Map(doc.nodes.map((x) => [x.id, x]));
+  const name = (id: string, pin: string) => {
+    const x = byId.get(id);
+    return x?.data.kind === 'IN' || x?.data.kind === 'OUT' ? (x.data.label ?? id) : `${id}.${pin}`;
+  };
+  const value = (pin: string) => (values ? valueText(values[endpointOf(n, pin)]) : 'no value');
+  const pins = pinsOf(n.data);
+  const title =
+    n.data.kind === 'CHIP'
+      ? `${n.data.label ?? n.id}, ${n.data.chip} chip`
+      : `${n.data.label ?? n.id}, ${n.data.kind}`;
+  return (
+    <section className="selected-part" aria-label="Selected part">
+      <h3>{title}</h3>
+      <ul>
+        {pins.inputs.map((p) => {
+          const from = doc.edges.find((e) => e.target === n.id && e.targetHandle === p.id);
+          return (
+            <li key={`in-${p.id}`}>
+              In {p.id}: {from ? `from ${name(from.source, from.sourceHandle)}` : 'not connected'},{' '}
+              {value(p.id)}
+            </li>
+          );
+        })}
+        {pins.outputs.map((p) => {
+          const to = doc.edges.filter((e) => e.source === n.id && e.sourceHandle === p.id);
+          return (
+            <li key={`out-${p.id}`}>
+              Out {p.id}: {value(p.id)},{' '}
+              {to.length
+                ? `to ${to.map((e) => name(e.target, e.targetHandle)).join(', ')}`
+                : 'not connected'}
+            </li>
+          );
+        })}
+      </ul>
+      {n.data.kind !== 'IN' && n.data.kind !== 'OUT' && (
+        <button onClick={() => useWorkbench.getState().repeatSelected()}>
+          Repeat for all bits
+        </button>
+      )}
+    </section>
+  );
+}

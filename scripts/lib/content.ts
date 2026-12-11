@@ -58,6 +58,7 @@ import {
   BUNDLE_FORMAT,
   BUNDLE_VERSION,
   type Behavior,
+  type Hint,
   type Bundle,
   type LockedSolution,
   type PublicPuzzle,
@@ -89,7 +90,7 @@ export interface Manifest {
   /** Mixed into each solution key. Not a secret: it ships in the build. */
   solution_salt: string;
   /** Points not tied to one puzzle: the start cushion and the rebuild reward. */
-  economy: { start_points: number; rebuild: number };
+  economy: { start_points: number; rebuild: number; hint_price_by_world?: Record<string, number> };
 }
 
 export interface Problem {
@@ -232,6 +233,19 @@ export function readManifest(root: string, problems: Problem[]): Manifest {
   }
   const eco = m.economy as Partial<Manifest['economy']> | undefined;
   const nat = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+  const scale = eco?.hint_price_by_world;
+  if (
+    scale !== undefined &&
+    (typeof scale !== 'object' ||
+      scale === null ||
+      Object.entries(scale).some(([w, f]) => !/^[0-9]+$/.test(w) || !nat(f) || f < 1))
+  ) {
+    problems.push({
+      file: 'manifest.yaml',
+      message: 'economy.hint_price_by_world maps a world number to a whole factor ≥ 1.',
+    });
+    return fallback;
+  }
   if (!eco || !nat(eco.start_points) || !nat(eco.rebuild)) {
     problems.push({
       file: 'manifest.yaml',
@@ -242,7 +256,11 @@ export function readManifest(root: string, problems: Problem[]): Manifest {
   return {
     content_version: m.content_version!,
     solution_salt: m.solution_salt,
-    economy: { start_points: eco.start_points!, rebuild: eco.rebuild! },
+    economy: {
+      start_points: eco.start_points!,
+      rebuild: eco.rebuild!,
+      ...(eco.hint_price_by_world ? { hint_price_by_world: eco.hint_price_by_world } : {}),
+    },
   };
 }
 
@@ -363,6 +381,40 @@ export interface LessonPage {
 }
 
 /** Diagram paths named in a lesson body, as ![alt](diagrams/name.svg) lines. */
+/** A lesson section marked to be read at a puzzle: "## Title" then "<!-- with: puzzle-id -->". */
+export interface LaterSection {
+  puzzle: string;
+  title: string;
+  /** The section with its heading, without the marker line. */
+  body: string;
+}
+
+const WITH_MARKER = /^<!-- with: ([a-zA-Z0-9-]+) -->$/;
+
+/**
+ * Splits a lesson body (learning review #1): sections whose first line is "<!-- with: id -->" move
+ * to that puzzle's "Before you start" page; the rest stays the level's overview.
+ */
+export function splitLesson(body: string): { main: string; later: LaterSection[] } {
+  const parts = body.split(/^(?=## )/m);
+  const main: string[] = [];
+  const later: LaterSection[] = [];
+  for (const part of parts) {
+    const lines = part.split('\n');
+    const m = lines[0]?.startsWith('## ') ? WITH_MARKER.exec(lines[1] ?? '') : null;
+    if (!m) {
+      main.push(part);
+      continue;
+    }
+    later.push({
+      puzzle: m[1]!,
+      title: lines[0]!.slice(3).trim(),
+      body: [lines[0], ...lines.slice(2)].join('\n').trimEnd() + '\n',
+    });
+  }
+  return { main: main.join('').trimEnd() + '\n', later };
+}
+
 export const lessonDiagrams = (body: string): string[] =>
   [...body.matchAll(/^!\[[^\]]+\]\((diagrams\/[a-z0-9-]+\.svg)\)\s*$/gm)].map((m) => m[1]!);
 
@@ -516,14 +568,30 @@ function checkWording(content: LoadedContent, problems: Problem[]): void {
   if (!content.codex) return;
   for (const { file, puzzle: p } of content.puzzles) {
     const units = [
-      { label: p.id, brief: p.brief, worksheet: p.worksheet },
+      { label: p.id, brief: p.brief, worksheet: p.worksheet, hints: p.hints, tests: p.tests },
       ...(p.sections ?? []).map((s) => ({
         label: `${p.id}#${s.id}`,
         brief: s.brief,
         worksheet: s.worksheet,
+        hints: s.hints,
+        tests: s.tests,
       })),
     ];
     for (const u of units) {
+      // A hint must not hand over the answer: no hint may state the expression the tests
+      // expect (learning review 2026-12-09, finding 5).
+      const flat = (t: string) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+      const spec = u.tests?.formula ?? u.tests?.expected;
+      const exprs = (typeof spec === 'string' ? spec.split(';') : [])
+        .map((x) => flat(x.slice(x.indexOf('=') + 1)))
+        .filter((x) => x.length >= 12);
+      for (const h of u.hints ?? [])
+        for (const x of exprs)
+          if (flat(h.text).includes(x))
+            problems.push({
+              file,
+              message: `${u.label}: a hint states the expected expression "${x}". Give a step, not the answer.`,
+            });
       if (!briefHasTask(u.brief))
         problems.push({
           file,
@@ -568,12 +636,41 @@ function checkLessons(content: LoadedContent, problems: Problem[]): void {
           message: `${p.id}: the lesson does not teach "${t}": write it as [[${t}]] or **${t}** where you explain it.`,
         });
   }
+  // Sections read later: the puzzle exists, is of the same level and comes after the lesson.
+  // A term shown only in such a section is taught at that puzzle, not at the lesson.
+  const order = puzzleOrder(content.puzzles.map((e) => e.puzzle));
+  const at = new Map(order.map((id, i) => [id, i]));
+  const termsAt = new Map<string, Set<string>>(); // puzzle id -> terms it teaches
+  const deferred = new Map<string, Set<string>>(); // lesson id -> terms taught later
+  const shownIn = (body: string) =>
+    new Set([...body.matchAll(/\[\[([^\]]+)\]\]|\*\*([^*]+)\*\*/g)].map((m) => key(m[1] ?? m[2]!)));
+  for (const { puzzle: p } of content.puzzles) {
+    if (p.type !== 'lesson' || !p.lesson || !content.lessons[p.lesson]) continue;
+    const { main, later } = splitLesson(content.lessons[p.lesson]!.body);
+    const inMain = shownIn(main);
+    for (const s of later) {
+      const target = byId.get(s.puzzle)?.puzzle;
+      if (!target || target.level !== p.level || at.get(s.puzzle)! < at.get(p.id)!) {
+        problems.push({
+          file: p.lesson,
+          message: `Section "${s.title}" goes with ${s.puzzle}, which is not a later puzzle of ${p.level}.`,
+        });
+        continue;
+      }
+      for (const t of p.terms)
+        if (!inMain.has(key(t)) && shownIn(s.body).has(key(t))) {
+          (deferred.get(p.id) ?? deferred.set(p.id, new Set()).get(p.id)!).add(key(t));
+          (termsAt.get(s.puzzle) ?? termsAt.set(s.puzzle, new Set()).get(s.puzzle)!).add(key(t));
+        }
+    }
+  }
   if (!content.codex) return;
   const taught = new Set<string>();
-  for (const id of puzzleOrder(content.puzzles.map((e) => e.puzzle))) {
+  for (const id of order) {
     const { file, puzzle: p } = byId.get(id)!;
+    for (const t of termsAt.get(id) ?? []) taught.add(t);
     if (p.type === 'lesson') {
-      for (const t of p.terms) taught.add(key(t));
+      for (const t of p.terms) if (!deferred.get(p.id)?.has(key(t))) taught.add(key(t));
       continue;
     }
     for (const t of p.terms)
@@ -761,6 +858,8 @@ function checkAchievements(content: LoadedContent, problems: Problem[]): void {
         add(a.id, `section "${r.section}" is not in "${r.puzzle}".`);
         continue;
       }
+      if (r.min_stars !== undefined && !unit.stars)
+        add(a.id, 'it asks for stars, but the unit has no star targets.');
       if (r.max_gates === undefined && r.max_depth === undefined) continue;
       const ref = unit.solution?.circuit ? content.netlists[unit.solution.circuit] : undefined;
       const c = ref ? compile(ref, { sequential: true }) : null;
@@ -775,6 +874,9 @@ function checkAchievements(content: LoadedContent, problems: Problem[]): void {
         );
       if (r.max_depth !== undefined && c.circuit.depth > r.max_depth)
         add(a.id, `the reference solution has depth ${c.circuit.depth} (limit ${r.max_depth}).`);
+    } else if (r.kind === 'world_clean') {
+      if (!content.puzzles.some((p) => p.puzzle.world === r.world && p.puzzle.sections))
+        add(a.id, `world ${r.world} has no boss.`);
     } else if (r.kind === 'level_clean' || r.kind === 'level_stars') {
       if (!levels.has(r.level)) add(a.id, `level "${r.level}" has no puzzles.`);
     } else if (r.kind === 'mistake') {
@@ -910,6 +1012,13 @@ function checkLinks(content: LoadedContent, problems: Problem[]): void {
   const puzzles = new Map(content.puzzles.map((e) => [e.puzzle.id, e]));
   const unlockedBy = new Map<string, string>();
   for (const { file, puzzle: p } of content.puzzles) {
+    // The map prints this tag on the puzzle's chip in full (see chipTag in src/ui/game/phases.ts).
+    const tag = p.chip_tag ?? p.unlocks_part ?? (p.id.split('-').pop() ?? p.id).toUpperCase();
+    if (!p.sections && tag.length > 8)
+      problems.push({
+        file,
+        message: `Chip tag "${tag}" is longer than 8 letters. Give the puzzle a shorter chip_tag.`,
+      });
     if (p.unlocks_part === undefined) continue;
     if (BUILT_IN_PARTS.includes(p.unlocks_part))
       problems.push({ file, message: `unlocks_part "${p.unlocks_part}" is a built-in part.` });
@@ -1056,6 +1165,12 @@ function checkProgramSpec(
   const add = (message: string) => problems.push({ file, message: `${label}: ${message}` });
   const ctx = { netlists: content.netlists, programs: content.programs };
   const fmt = spec.program_tests.format;
+  const after = spec.program_tests.asm_after;
+  if (after !== undefined) {
+    if (fmt !== 'hex') add('asm_after is for hex puzzles only.');
+    if (!content.puzzles.some((p) => p.puzzle.id === after))
+      add(`asm_after names "${after}", which is not a puzzle.`);
+  }
   try {
     if (solution.program === undefined) {
       add('A program puzzle needs solution.program.');
@@ -1119,8 +1234,17 @@ function checkWorksheet(
   solution: Solution | undefined,
   misconceptions: MisconceptionRule[] | undefined,
   problems: Problem[],
+  concepts: readonly string[] = [],
+  allConcepts: ReadonlySet<string> = new Set(),
 ): void {
   const add = (message: string) => problems.push({ file, message: `${label}: ${message}` });
+  for (const f of w.fields) {
+    // A warm-up asks about an earlier level, so its concept is one that some puzzle names.
+    if (f.warmup && f.concept !== undefined && !allConcepts.has(f.concept))
+      add(`field "${f.id}": no puzzle names concept "${f.concept}".`);
+    if (!f.warmup && f.concept !== undefined && !concepts.includes(f.concept))
+      add(`field "${f.id}": concept "${f.concept}" is not one of the puzzle's concepts.`);
+  }
   if (w.figure && TEXT_ART.test(w.figure))
     add(
       'the figure draws with box characters. Draw it as an SVG in content/diagrams/ (no text art).',
@@ -1180,6 +1304,7 @@ function checkWorksheet(
 
 /** Runs every content check. Returns the problems found (empty = content is good). */
 export function checkContent(content: LoadedContent): Problem[] {
+  const allConcepts = new Set(content.puzzles.flatMap((e) => e.puzzle.concepts));
   const problems = [...content.problems];
   const ctx: GradeContext = { netlists: content.netlists };
   const ids = new Map<string, string>();
@@ -1207,7 +1332,16 @@ export function checkContent(content: LoadedContent): Problem[] {
     }
 
     if (p.worksheet) {
-      checkWorksheet(p.id, file, p.worksheet, p.solution, p.misconceptions, problems);
+      checkWorksheet(
+        p.id,
+        file,
+        p.worksheet,
+        p.solution,
+        p.misconceptions,
+        problems,
+        p.concepts,
+        allConcepts,
+      );
     } else if (isProgramUnit(p)) {
       checkProgramSpec(
         p.id,
@@ -1259,6 +1393,15 @@ export function checkContent(content: LoadedContent): Problem[] {
         if (sectionIds.has(s.id)) add(`Section id "${s.id}" is used twice.`);
         if (s.start_from !== undefined && !sectionIds.has(s.start_from))
           add(`Section "${s.id}": start_from "${s.start_from}" must be an earlier section.`);
+        for (const l of s.lamps ?? [])
+          if (!s.pins?.outputs.some((o) => o.name === l.pin && o.width === 1))
+            add(`Section "${s.id}": lamp "${l.pin}" must be a 1-bit output.`);
+        if (s.replay) {
+          const outs = new Set((s.pins?.outputs ?? []).map((o) => o.name));
+          if (s.tests?.mode !== 'clocked') add(`Section "${s.id}": a replay needs clocked tests.`);
+          for (const pin of [...s.replay.pins, ...(s.replay.labels ?? []).map((l) => l.pin)])
+            if (!outs.has(pin)) add(`Section "${s.id}": replay pin "${pin}" is not an output.`);
+        }
         sectionIds.add(s.id);
         if (s.worksheet)
           checkWorksheet(
@@ -1268,6 +1411,8 @@ export function checkContent(content: LoadedContent): Problem[] {
             s.solution,
             s.misconceptions,
             problems,
+            p.concepts,
+            allConcepts,
           );
         else if (isProgramUnit(s))
           checkProgramSpec(
@@ -1289,6 +1434,15 @@ export function checkContent(content: LoadedContent): Problem[] {
       (p.mastery_check ?? []).forEach((q) => {
         if (q.answer >= q.choices.length)
           add(`Mastery question "${q.id}": answer ${q.answer} is not one of the choices.`);
+        for (const w of q.was ?? [])
+          if (w >= q.choices.length)
+            add(`Mastery question "${q.id}": was ${w} is not one of the choices.`);
+        (q.variants ?? []).forEach((v, i) => {
+          if (v.answer >= v.choices.length)
+            add(
+              `Mastery question "${q.id}" variant ${i + 1}: the answer is not one of the choices.`,
+            );
+        });
       });
     }
   }
@@ -1394,21 +1548,58 @@ export function buildContent(content: LoadedContent): BuildOutput {
       : {};
   };
 
+  /** Hint prices grow with the world; the old price stays as `was_cost` for hints opened before. */
+  const priced = (p: Puzzle): Puzzle => {
+    const f = manifest.economy.hint_price_by_world?.[String(p.world)] ?? 1;
+    if (f === 1) return p;
+    const scale = (hs: Hint[]) =>
+      hs.map((h) => (h.cost > 0 ? { ...h, cost: h.cost * f, was_cost: h.cost } : h));
+    return {
+      ...p,
+      hints: scale(p.hints),
+      ...(p.sections ? { sections: p.sections.map((s) => ({ ...s, hints: scale(s.hints) })) } : {}),
+    };
+  };
+  // Lesson sections that move to the puzzle that first uses them.
+  const laterFor = new Map<string, { titles: string[]; body: string }>();
+  for (const page of Object.values(content.lessons))
+    for (const s of splitLesson(page.body).later) {
+      const x = laterFor.get(s.puzzle) ?? { titles: [], body: '' };
+      x.titles.push(s.title);
+      x.body += (x.body ? '\n' : '') + s.body;
+      laterFor.set(s.puzzle, x);
+    }
   const byId = new Map(content.puzzles.map((e) => [e.puzzle.id, e.puzzle]));
   const puzzles = puzzleOrder(content.puzzles.map((e) => e.puzzle))
     .map((id) => byId.get(id)!)
     .map((p): PublicPuzzle => {
-      const { solution, sections, mastery_check, worksheet, lesson, ...rest } = structuredClone(p);
+      const { solution, sections, mastery_check, worksheet, lesson, ...rest } = priced(
+        structuredClone(p),
+      );
       const page = lesson ? content.lessons[lesson] : undefined;
+      const main = page ? splitLesson(page.body).main : '';
+      const before = laterFor.get(p.id);
       const out: PublicPuzzle = {
         ...rest,
         ...(page
           ? {
               lesson: {
-                body: page.body,
+                body: main,
                 sources: page.sources,
                 diagrams: Object.fromEntries(
-                  lessonDiagrams(page.body).map((d) => [d, content.diagrams[d] ?? '']),
+                  lessonDiagrams(main).map((d) => [d, content.diagrams[d] ?? '']),
+                ),
+              },
+            }
+          : {}),
+        ...(before
+          ? {
+              before: {
+                titles: before.titles,
+                body: before.body,
+                sources: [],
+                diagrams: Object.fromEntries(
+                  lessonDiagrams(before.body).map((d) => [d, content.diagrams[d] ?? '']),
                 ),
               },
             }

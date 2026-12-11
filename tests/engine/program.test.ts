@@ -4,7 +4,9 @@ import {
   assemble,
   compileCpu,
   Computer,
+  DataCache,
   disassembleAt,
+  formatOfText,
   gradeProgram,
   INSTRUCTIONS,
   readHex,
@@ -229,5 +231,105 @@ describe('program grading', () => {
     const b = gradeProgram(sum, text, ctx);
     expect(a.cycles).toBe(b.cycles);
     expect(a.cases.map((c) => c.cycles)).toEqual(b.cases.map((c) => c.cycles));
+  });
+});
+
+describe('the assembler after L13 (asm_after) and the MAC unit', () => {
+  it('a hex puzzle with asm_after grades bytes as hex and anything else as assembly', () => {
+    expect(formatOfText('; bytes\n@00\n9C 80 ; LDI\nF0', 'hex')).toBe('hex');
+    expect(formatOfText('LDI R0, 5\nHALT', 'hex')).toBe('asm');
+    expect(formatOfText('F0', 'asm')).toBe('asm');
+    const p = content.puzzles.find((x) => x.puzzle.id === 'L14-copy')!.puzzle as ProgramSpec & {
+      solution: { program: string };
+    };
+    const hex = content.programs[p.solution.program]!;
+    // The same program, as assembly: the disassembler gives it back.
+    const r = readHex(hex);
+    if (!r.ok) throw new Error('hex');
+    const lines: string[] = [];
+    for (let at = 0; at < 0x40;) {
+      if (!r.program.used.includes(at)) {
+        at++;
+        continue;
+      }
+      const d = disassembleAt(r.program.image, at);
+      lines.push(`.org 0x${at.toString(16)}`, d.text);
+      at += d.size;
+    }
+    const asm = lines.join('\n');
+    expect(gradeProgram(p, hex, ctx).status).toBe('pass');
+    const noAsm = { ...p, program_tests: { ...p.program_tests } };
+    delete noAsm.program_tests.asm_after;
+    expect(gradeProgram(noAsm, asm, ctx).status).toBe('invalid');
+    expect(gradeProgram(p, asm, ctx).status).toBe('pass');
+  });
+
+  it('the MAC ports multiply and add: ACC = ACC + A × B, wrapping at 256', () => {
+    const m = new Computer(
+      cpu,
+      image(`LDI R1, 0xF7
+ST [R1], R0
+LDI R0, 3
+LDI R1, 0xF4
+ST [R1], R0
+LDI R0, 5
+LDI R1, 0xF5
+ST [R1], R0
+LDI R0, 0xFF
+ST [R1], R0
+LDI R1, 0xF6
+LD R2, [R1]
+HALT`),
+    );
+    while (!m.halted && m.cycles < 1000) m.stepInstruction();
+    // 3 × 5 + 3 × 255 = 15 + 765 = 780 = 12 (mod 256): 3 × (−1) is −3.
+    expect(m.view().mac).toBe(12);
+    expect(m.view().macA).toBe(3);
+    expect(m.view().regs[2]).toBe(12);
+    // The bench names the port of the last MAC access: step back to the read of F6.
+    let sawRead = false;
+    for (let i = 0; i < 6 && !sawRead; i++) {
+      m.back();
+      sawRead = m.view().macPort === 0xf6;
+    }
+    expect(sawRead).toBe(true);
+  });
+});
+
+describe('the data cache model', () => {
+  it('counts hits and misses of data reads, not instruction fetches', () => {
+    const c = new DataCache({ lines: 2, block: 4 });
+    expect([0x80, 0x81, 0x84, 0x88, 0x81].map((a) => c.access(a, false).hit)).toEqual([
+      false,
+      true,
+      false,
+      false, // 88 uses line 0 too: it replaces 80–83
+      false,
+    ]);
+    const p = content.puzzles.find((x) => x.puzzle.id === 'L19-rows')!.puzzle as ProgramSpec;
+    const start = gradeProgram(p, content.programs['programs/L19-rows-start.asm']!, ctx);
+    expect(start.status).toBe('fail');
+    expect(start.misses).toBe(32);
+    const rows = gradeProgram(p, content.programs['programs/L19-rows.asm']!, ctx);
+    expect(rows.status).toBe('pass');
+    expect(rows.misses).toBe(8);
+    // Each miss waits 10 cycles (cache.penalty): fewer misses really run faster.
+    expect(start.cycles).toBe(540 + 32 * 10);
+    expect(rows.cycles).toBe(460 + 8 * 10);
+  });
+
+  it('counts a load whose address equals the PC as a data access', () => {
+    // LD R0, [R1] at 03 reads address 03, its own address: still a data read, not a fetch.
+    const m = new Computer(
+      cpu,
+      image(`LDI R1, 3
+LD R0, [R1]
+HALT`),
+      0,
+      [],
+      { lines: 2, block: 4 },
+    );
+    while (!m.halted && m.cycles < 100) m.stepInstruction();
+    expect(m.view().cache?.misses).toBe(1);
   });
 });

@@ -7,13 +7,12 @@ import { dueCards } from '../../core/review.ts';
 import { SaveFileError } from '../../storage/index.ts';
 import { download } from './download.ts';
 import { Balance } from './Balance.tsx';
-import { hasStars, starText } from './common.tsx';
+import { hasStars, Stars } from './common.tsx';
 import { useGame } from './store.ts';
 import { CpuDie } from './CpuDie.tsx';
 import { chipTag, levelLabel } from './phases.ts';
 import { ThemeSwitch } from '../theme/ThemeSwitch.tsx';
-import { currentStreak, streakOf } from '../../core/streak.ts';
-import { rankOf, xpOf } from '../../core/xp.ts';
+import { rankOf } from '../../core/xp.ts';
 import { Welcome } from './Welcome.tsx';
 import { lastCopy } from './profiles.ts';
 import { firstTryStreak, optimizeOffer } from '../../core/adapt.ts';
@@ -38,6 +37,7 @@ export function MapScreen() {
   };
 
   const levels = [...new Set(bundle.puzzles.map((p) => p.level))];
+
   const chips = Object.keys(progress.chips).sort();
   // The current time only picks which cards are due now.
   const due = dueCards(progress.cards, new Date().toISOString()).length;
@@ -58,7 +58,14 @@ export function MapScreen() {
     .practise.map((x) => ({ concept: x.concept, id: x.puzzles.find((id) => id !== now?.id) }))
     .find((x) => x.id !== undefined);
   const practisePuzzle = practise ? bundle.puzzles.find((p) => p.id === practise.id) : undefined;
-  const rank = rankOf(xpOf(progress));
+  const rank = rankOf(progress);
+  // A locked chip says what opens it (DESIGN.md section 6): the first puzzle it waits for.
+  const opensWhen = (p: (typeof bundle.puzzles)[number]) => {
+    const wait = (p.requires ?? [])
+      .map((id) => bundle.puzzles.find((x) => x.id === id))
+      .find((x) => x && !puzzleProgress(progress, x.id).passed);
+    return wait ? `Opens when you pass ${wait.title}.` : 'Pass the puzzles before it first.';
+  };
   // After 3 first-try passes in a row, offer stars to win on an earlier puzzle.
   const optimize = firstTryStreak(events) >= 3 ? optimizeOffer(bundle.puzzles, progress) : null;
   // A weekly reminder to keep a copy (display only: it decides no result).
@@ -67,9 +74,8 @@ export function MapScreen() {
     ? Math.floor((new Date().getTime() - Date.parse(copied)) / 86_400_000)
     : null;
   const remindCopy = built >= 3 && (copyAgeDays === null || copyAgeDays >= 7);
-  const streak = streakOf(events, bundle);
-  // Today's date only decides whether the streak still shows; it changes no result.
-  const streakNow = currentStreak(streak, new Date().toISOString().slice(0, 10));
+  // No review streak on the map: the game has no streak pressure (DESIGN.md section 12; game
+  // designer review #15). The Stats screen still shows review history.
   const dailyReady = dailyOpen(bundle.review.daily.requires, progress);
   // The local date only says whether today's daily puzzle is solved.
   const dailyDone =
@@ -160,13 +166,7 @@ export function MapScreen() {
           <p className="hero-title">Build a computer from one gate.</p>
           <p className="hero-facts">
             Rank: {rank.name} · {rank.xp} XP
-            {rank.next ? ` · ${rank.next.xp - rank.xp} XP to ${rank.next.name}` : ''}
-            {streakNow > 0 &&
-              ` · Review streak: ${streakNow} day${streakNow === 1 ? '' : 's'}${
-                streak.freezes > 0
-                  ? ` (${streak.freezes} freeze${streak.freezes === 1 ? '' : 's'})`
-                  : ''
-              }`}
+            {rank.next ? ` · pass the ${rank.next.level} boss to become ${rank.next.name}` : ''}
           </p>
           {built === 0 && (
             <p className="hero-sub">
@@ -239,11 +239,11 @@ export function MapScreen() {
                 </button>
               )}
               <p className="level-status">
-                {done} of {parts.length} built
+                {done} of {parts.length} solved
                 {nextHere
                   ? ` · next: ${nextHere.title}`
                   : done === parts.length
-                    ? ' · all built'
+                    ? ' · all solved'
                     : !anyOpen && li > 0
                       ? ` · opens when you finish ${levels[li - 1]}`
                       : ''}
@@ -264,9 +264,9 @@ export function MapScreen() {
                   <li key={p.id}>
                     <button
                       className={`puzzle-card ${state} ${p.sections ? 'boss' : ''}`}
-                      disabled={!openNow}
-                      onClick={() => open({ kind: 'puzzle', id: p.id })}
-                      title={openNow ? `Open ${p.title}` : 'Pass the puzzles before it first.'}
+                      aria-disabled={!openNow || undefined}
+                      onClick={() => openNow && open({ kind: 'puzzle', id: p.id })}
+                      title={openNow ? `Open ${p.title}` : opensWhen(p)}
                     >
                       <span className="pkg-slot" aria-hidden="true">
                         <span className="pkg">
@@ -287,11 +287,13 @@ export function MapScreen() {
                               <rect x="3" y="7" width="10" height="7" rx="1.5" />
                               <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
                             </svg>
-                            <span className="sr-only">Locked</span>
+                            <span className="sr-only">Locked. {opensWhen(p)}</span>
                           </>
                         ) : pp.passed ? (
-                          (hasStars(p) ? starText(pp.bestStars) : 'Passed') +
-                          (pp.assisted ? ' · assisted' : '')
+                          <>
+                            {hasStars(p) ? <Stars n={pp.bestStars} /> : 'Passed'}
+                            {pp.assisted ? ' · assisted' : ''}
+                          </>
                         ) : progress.skipped.includes(p.id) ? (
                           'Skipped · play for points'
                         ) : pp.loaned ? (
@@ -305,6 +307,8 @@ export function MapScreen() {
                           'Optimize'
                         ) : p.type === 'worked' ? (
                           'Worked example'
+                        ) : p.type === 'debug' ? (
+                          'Find the bug'
                         ) : p.start_circuit ? (
                           'Wire the parts'
                         ) : (

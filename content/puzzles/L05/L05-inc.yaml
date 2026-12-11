@@ -1,12 +1,12 @@
 id: L05-inc
-content_version: 5
+content_version: 35
 world: 2
 level: L05
 type: build
 title: Incrementer
 brief: >-
   An **incrementer** adds 1 to a number. Make OUT = A + 1 for the 8-bit A. 255 + 1 gives 0. Your
-  program counter will use this part to step to the next instruction.
+  program counter (Level 8) will use this part to step to the next instruction.
 concepts: [incrementer, addition]
 terms: [incrementer]
 requires: [L05-add8]

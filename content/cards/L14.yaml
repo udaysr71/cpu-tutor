@@ -6,9 +6,9 @@ cards:
     back: 'Memory used last in, first out: PUSH puts a value on top, and POP takes the top value back.'
     tags: [stack]
   - id: L14-sp-def
-    type: definition
-    front: 'What does the stack pointer (SP) hold?'
-    back: 'The address of the top of the stack. On your CPU it starts at F0.'
+    type: predict
+    front: 'SP = F0. PUSH, PUSH, PUSH, then POP. What is SP?'
+    back: 'EE. Three pushes move it down to ED; one pop moves it up by one.'
     tags: [stack]
   - id: L14-grow-down
     type: predict
@@ -16,9 +16,9 @@ cards:
     back: 'At address EF, and SP = EF. The stack grows down.'
     tags: [stack]
   - id: L14-pointer-def
-    type: definition
-    front: 'What is a pointer?'
-    back: 'A value that is an address. In a register, it lets one instruction reach any byte of memory.'
+    type: predict
+    front: 'R2 = 0x80 and memory[0x80] = 7. What does LD R1, [R2] put in R1?'
+    back: '7. R2 is a pointer: it holds the address, not the value.'
     tags: [memory]
   - id: L14-modes
     type: compare
@@ -46,9 +46,9 @@ cards:
     back: 'A stack that grows past its space into memory that something else uses.'
     tags: [stack]
   - id: L14-call-def
-    type: definition
-    front: 'What does CALL do?'
-    back: 'It pushes the return address (the address of the next instruction), then jumps to the subroutine.'
+    type: predict
+    front: 'CALL 0x40 is at address 0x10. Which return address does it push?'
+    back: '0x12. CALL takes 2 bytes, so the next instruction is at 0x12.'
     tags: [stack]
   - id: L14-ret-def
     type: definition

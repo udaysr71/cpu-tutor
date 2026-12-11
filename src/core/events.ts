@@ -73,6 +73,8 @@ export interface HintOpenedEvent {
   puzzle: string;
   section?: string;
   hint: number;
+  /** The price paid. Older events have none: they paid the hint's `was_cost` (or its cost). */
+  cost?: number;
 }
 
 /** The player buys the worked solution. */
@@ -90,6 +92,8 @@ export interface MasteryAnsweredEvent {
   type: 'mastery_answered';
   puzzle: string;
   answers: number[];
+  /** Which case of each question was shown (src/core/mastery.ts). Missing: the base cases. */
+  variants?: number[];
 }
 
 /** The player clears the canvas to rebuild an assisted puzzle without help. */
@@ -111,6 +115,8 @@ export interface CardReviewedEvent {
   confidence?: 1 | 2 | 3 | 4 | 5;
   /** A drill card: the index of the choice the player picked. A wrong pick counts as Again. */
   answer?: number;
+  /** 2: the review point follows evidence (src/core/review.ts). Missing: the first rule. */
+  points_rule?: 2;
 }
 
 /**
@@ -120,11 +126,14 @@ export interface CardReviewedEvent {
 export interface DailyAttemptEvent {
   type: 'daily_attempt';
   date: string;
+  /** A quiz day (src/core/daily.ts): its kind and the choices picked. Missing: a build day. */
+  kind?: string;
+  answers?: number[];
   status: 'pass' | 'fail' | 'invalid';
   gate_count: number | null;
   depth: number | null;
-  /** The circuit that was tested, with its chip library. */
-  netlist: Netlist;
+  /** The circuit that was tested, with its chip library. A quiz day has none. */
+  netlist?: Netlist;
   /** The editor layout, to restore the canvas. Plain JSON. */
   layout?: unknown;
 }

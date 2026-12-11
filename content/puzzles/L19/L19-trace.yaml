@@ -119,4 +119,4 @@ solution:
 why_it_works: 'A direct-mapped cache can miss while half its lines are empty: that is a conflict miss.'
 real_world: 'Programs hit in the L1 cache about 95% of the time, because of temporal and spatial locality.'
 points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
-cards: [L19-miss-kinds, L19-locality, L19-trace-predict]
+cards: [L19-miss-kinds, L19-locality, L19-trace-predict, L19-drill-miss]

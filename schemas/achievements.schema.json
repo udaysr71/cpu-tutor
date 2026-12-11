@@ -36,6 +36,7 @@
             "section": { "type": "string" },
             "max_gates": { "type": "integer", "minimum": 1 },
             "max_depth": { "type": "integer", "minimum": 1 },
+            "min_stars": { "type": "integer", "minimum": 2, "maximum": 3 },
             "no_help": { "type": "boolean" }
           }
         },
@@ -44,6 +45,15 @@
           "required": ["kind", "puzzle"],
           "additionalProperties": false,
           "properties": { "kind": { "const": "boss_clean" }, "puzzle": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "world"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "world_clean" },
+            "world": { "type": "integer", "minimum": 1 }
+          }
         },
         {
           "type": "object",

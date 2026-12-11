@@ -1,5 +1,5 @@
 id: L20-atomic
-content_version: 33
+content_version: 35
 world: 6
 level: L20
 type: trace
@@ -13,6 +13,7 @@ terms: [atomic operation, compare-and-swap]
 requires: [L20-boss]
 worksheet:
   figure: |-
+    LD R0 ← [0x80] means R0 takes the byte at address 0x80. ST [0x80] ← R0 writes R0 there.
     The counter at 0x80 holds 5. Both cores run the same three steps:
       LD  R0 ← [0x80]
       ADD R0 ← R0 + 1

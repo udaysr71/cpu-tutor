@@ -6,7 +6,7 @@ import { puzzleProgress, unitKey } from '../../core/progress.ts';
 import { levelLabel } from './phases.ts';
 import { ScreenHeader } from './ScreenHeader.tsx';
 import { LessonLink } from './LessonText.tsx';
-import { hasStars, starText } from './common.tsx';
+import { hasStars, Stars } from './common.tsx';
 import { useGame } from './store.ts';
 
 export function LevelScreen({ level }: { level: string }) {
@@ -40,14 +40,14 @@ export function LevelScreen({ level }: { level: string }) {
       <section aria-label="Level results">
         <p>
           {starred.length > 0 ? `${stars} of ${starred.length * 3} stars · ` : ''}
-          {xp} XP from this level
+          {xp} points from this level
           {chips.length > 0 && ` · chips: ${chips.join(', ')}`}
         </p>
         <table className="level-table">
           <thead>
             <tr>
               <th>Puzzle</th>
-              <th>Stars</th>
+              <th>Result</th>
               <th>Best</th>
             </tr>
           </thead>
@@ -61,7 +61,9 @@ export function LevelScreen({ level }: { level: string }) {
                       {u.title}
                     </button>
                   </td>
-                  <td>{u.starred ? starText(pp?.bestStars ?? 0) : pp?.passed ? 'Passed' : '–'}</td>
+                  <td>
+                    {u.starred ? <Stars n={pp?.bestStars ?? 0} /> : pp?.passed ? 'Passed' : '–'}
+                  </td>
                   <td>
                     {pp?.bestGates !== null && pp?.bestGates !== undefined
                       ? `${pp.bestGates} NAND`

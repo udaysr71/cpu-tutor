@@ -83,4 +83,4 @@ solution:
 why_it_works: 'The reorder buffer keeps the results in program order, so the program sees them as if they ran one by one.'
 real_world: 'A modern core has about 200 to 300 physical registers behind its 16 or 32 architectural ones.'
 points: { pass: 10, no_fail: 5, no_paid_hint: 5 }
-cards: [L20-ooo-def, L20-rename-def, L20-false-deps, L20-rob-def]
+cards: [L20-ooo-def, L20-rename-def, L20-false-deps, L20-rob-def, L20-drill-hazard]

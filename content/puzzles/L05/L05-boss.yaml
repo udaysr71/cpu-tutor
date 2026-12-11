@@ -1,5 +1,5 @@
 id: L05-boss
-content_version: 34
+content_version: 35
 world: 2
 level: L05
 type: boss
@@ -7,7 +7,7 @@ title: 'L05 boss: add, subtract, compare'
 brief: >-
   Build an add and subtract unit in three stages. Each stage starts from your circuit of the stage
   before it. Then answer five questions. Pass four of the five to finish L05.
-concepts: [subtraction, overflow, comparator]
+concepts: [subtraction, overflow, comparator, twos-complement]
 terms: [subtractor, carry flag, overflow flag, comparator]
 requires: [L05-inc]
 hints:
@@ -183,19 +183,40 @@ sections:
           }
 mastery_check:
   - id: q1
-    question: '8 bits: 100 + 100 = 200. Which flags are set?'
-    choices: ['C only', 'V only', 'C and V', 'Neither']
+    question: '8 bits: 100 + 100 = 200. Of C and V, which flags are set?'
+    choices:
+      - 'C only'
+      - 'V only'
+      - 'C and V'
+      - 'Neither'
     answer: 1
     concept: overflow
+    variants:
+      - question: '8 bits: 200 + 100 = 300. Of C and V, which flags are set?'
+        choices:
+          - 'C only'
+          - 'V only'
+          - 'C and V'
+          - 'Neither'
+        answer: 0
   - id: q2
-    question: 'Why does A + NOT B + 1 give A − B?'
+    question: 'A 2-input MUX picks A when S = 0 and B when S = 1. A = 0, B = 1 and S = 1. What is OUT?'
     choices:
-      - 'NOT B is −B.'
-      - 'The carry-in subtracts 1.'
-      - "NOT B + 1 is −B in two's complement."
-      - 'It is true only for unsigned numbers.'
+      - '0'
+      - 'A AND B'
+      - '1'
+      - 'No value: S picks a wire, not a bit'
     answer: 2
-    concept: subtraction
+    concept: mux
+    was: [2]
+    variants:
+      - question: 'A 2-input MUX picks A when S = 0 and B when S = 1. A = 1, B = 0 and S = 1. What is OUT?'
+        choices:
+          - '1'
+          - 'A OR B'
+          - 'No value: S picks a wire, not a bit'
+          - '0'
+        answer: 3
   - id: q3
     question: 'An 8-bit ripple-carry adder is slow. Why?'
     choices:
@@ -208,23 +229,30 @@ mastery_check:
   - id: q4
     question: 'As signed 8-bit numbers, is 0x80 < 0x01?'
     choices:
-      [
-        'Yes: 0x80 is −128.',
-        'No: 0x80 is 128.',
-        'They are equal.',
-        'There is no answer: it overflows.',
-      ]
+      - 'Yes: 0x80 is −128.'
+      - 'No: 0x80 is 128.'
+      - 'They are equal.'
+      - 'There is no answer: it overflows.'
     answer: 0
     concept: comparator
   - id: q5
-    question: 'What does a carry-lookahead adder change?'
+    question: '8 bits: your unit computes 5 − 7 as 5 + NOT 7 + 1. What is the result as a signed number, and what is C?'
     choices:
-      - 'It uses fewer gates.'
-      - 'It adds only signed numbers.'
-      - 'It removes the carry-out.'
-      - 'It computes all carries at the same time from generate and propagate signals.'
-    answer: 3
-    concept: carry-lookahead
+      - '−2, and C = 0 (a borrow)'
+      - '−2, and C = 1'
+      - '2, and C = 1'
+      - '254, and C = 1'
+    answer: 0
+    concept: subtraction
+    was: [3]
+    variants:
+      - question: '8 bits: your unit computes 9 − 4 as 9 + NOT 4 + 1. What is the result, and what is C?'
+        choices:
+          - '5, and C = 0'
+          - '5, and C = 1 (no borrow)'
+          - '13, and C = 0'
+          - '−5, and C = 1'
+        answer: 1
 why_it_works: 'One adder does it all: NOT B and a carry-in of 1 make subtraction, and the flags of a subtraction compare.'
 real_world: 'A CMP (compare) instruction subtracts, sets the flags and throws the result away. A branch then reads the flags.'
 points: { pass: 30, section: 15, star: 5 }

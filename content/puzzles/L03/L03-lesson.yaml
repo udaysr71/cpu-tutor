@@ -1,11 +1,12 @@
 id: L03-lesson
-content_version: 31
+content_version: 35
 world: 1
 level: L03
 type: lesson
 title: 'Lesson: choosing and routing bits'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
   - mux
   - decoder
@@ -29,24 +30,39 @@ requires: [L02-boss]
 worksheet:
   fields:
     - id: mux
+      concept: mux
       label: 'A 2:1 MUX has S = 1. Which data input reaches OUT: A or B?'
       kind: text
       answer: B
     - id: sel
+      concept: mux
       label: How many select lines does a MUX with 8 data inputs need?
       kind: number
       answer: 3
     - id: dec
+      concept: decoder
       label: 'A 2-to-4 decoder gets A1 A0 = 1 1. Which output is 1? (for example: Y0)'
       kind: text
       answer: Y3
+    - id: w-expr
+      label: 'What is NOT (1 AND 0)?'
+      kind: number
+      answer: 1
+      concept: boolean-algebra
+      warmup: true
+    - id: w-parity
+      label: 'What is the even parity bit of the data bits 0110?'
+      kind: number
+      answer: 0
+      concept: parity
+      warmup: true
 hints:
   - cost: 0
     text: S = 0 picks A.
   - cost: 0
     text: n select lines choose from 2ⁿ inputs.
   - cost: 0
-    text: 1 1 in binary is 3.
+    text: "See 'Naming one of many' in the lesson. Read A1 A0 as one binary number."
 solution:
   cost: 0
   unlock_after:

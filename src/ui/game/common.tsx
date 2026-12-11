@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import type { PublicPuzzle, StarTargets } from '../../engine/index.ts';
 import { useGame } from './store.ts';
+import { ChipTree } from './ChipTree.tsx';
 
 /** Words for the points line after a pass. */
 const EARN_TEXT: Record<string, string> = {
@@ -68,6 +69,16 @@ export function hasStars(p: PublicPuzzle, section?: string): boolean {
 /** "★★☆" for 2 of 3 stars. */
 export const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
+/** The stars as glyphs, read by a screen reader as "2 of 3 stars". */
+export function Stars({ n }: { n: number }) {
+  return (
+    <>
+      <span aria-hidden="true">{starText(n)}</span>
+      <span className="sr-only">{n} of 3 stars</span>
+    </>
+  );
+}
+
 const METRIC: Record<keyof StarTargets, string> = {
   gates: 'NAND gates',
   depth: 'depth',
@@ -80,4 +91,50 @@ export function starRule(t: StarTargets): string {
   const keys = (Object.keys(METRIC) as (keyof StarTargets)[]).filter((k) => t[k]);
   const at = (i: number) => keys.map((k) => `${METRIC[k]} ≤ ${t[k]![i]}`).join(' and ');
   return `1 star for a pass, 2 for ${at(1)}, 3 for ${at(2)}. Stars count size, not time.`;
+}
+
+/**
+ * One line that says what the next level lets the player make: the first sentence of its
+ * lesson (game designer review #16), without the term markup.
+ */
+export function nextHook(next: PublicPuzzle | null): string | null {
+  const body = next?.lesson?.body;
+  if (!body) return null;
+  const para = body
+    .split(/\n\s*\n/)
+    .map((x) => x.trim())
+    .find((x) => x !== '' && !x.startsWith('#') && !x.startsWith('---') && !x.startsWith('!'));
+  if (!para) return null;
+  const text = para
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/\{\{[^}]+\}\}/g, '')
+    .replace(/\*\*/g, '')
+    .replace(/\s+/g, ' ');
+  const first = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+  return first.length > 220 ? null : first;
+}
+
+/**
+ * The end of the course: what the player built, in place of a plain "last puzzle" line.
+ */
+export function CourseEnd() {
+  const progress = useGame((s) => s.progress);
+  const open = useGame((s) => s.open);
+  const chips = Object.values(progress.chips).filter((c) => !c.loaner).length;
+  return (
+    <div className="course-end">
+      <h3>You built a computer, from one NAND gate up.</h3>
+      <p>
+        {chips} chips of your own, each one made from the ones before it, and programs that run on
+        the CPU they make.
+      </p>
+      <ChipTree />
+      <div className="row">
+        <button className="primary" onClick={() => open({ kind: 'poster' })}>
+          See your poster
+        </button>
+        <button onClick={() => open({ kind: 'parts' })}>Your chips</button>
+      </div>
+    </div>
+  );
 }

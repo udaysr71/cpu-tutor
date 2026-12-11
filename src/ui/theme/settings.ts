@@ -22,6 +22,8 @@ export interface Settings {
   onboarded: boolean;
   background: string;
   goal: string;
+  /** Single-letter shortcuts in the circuit editor work outside the canvas too (WCAG 2.1.4). */
+  singleKeys: boolean;
 }
 
 const KEY = 'cpu-tutor.settings';
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   background: '',
   goal: '',
+  singleKeys: true,
 };
 
 function load(): Settings {
@@ -78,7 +81,8 @@ apply(useSettings.getState().settings);
 
 /**
  * Colour-blind-safe wire colours (Okabe–Ito blue for 1, a dark grey for 0, vermillion for
- * errors). Values also show as 0 and 1 text, so colour is never the only cue.
+ * errors). Colour is never the only cue: buses show their value as text, a 1-bit wire at 0
+ * is dashed and a wire with no value is dotted (draw.ts).
  */
 const CB: Record<ThemeName, Partial<CanvasColors>> = {
   dark: { on: '#56b4e9', onGlow: 'rgba(86, 180, 233, 0.35)', bad: '#e69f00', accent: '#e69f00' },

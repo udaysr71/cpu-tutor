@@ -1,5 +1,5 @@
 id: L21-power
-content_version: 27
+content_version: 35
 world: 6
 level: L21
 type: trace
@@ -55,7 +55,7 @@ solution:
   cost: 15
   unlock_after: { hint: 3, failed_runs: 3 }
   steps:
-    - 'Dynamic: 2 × 10⁻⁹ × 1 × 3 × 10⁹ = 6 W. Total: 6 + 2 = 8 W.'
+    - '2 nF is 2 billionths of a farad (2 ÷ 10⁹). Dynamic: 2 × 10⁻⁹ × 1 × 3 × 10⁹ = 6 W. Total: 6 + 2 = 8 W.'
     - 'Half V gives 1/4 of V², half f gives 1/2 more: 1/8 of the dynamic power.'
     - 'Clock gating stops switching, so α falls: it removes dynamic power. Leakage stays while the supply is on.'
   why: 'Voltage counts twice, so lowering the voltage is the strongest way to save power.'

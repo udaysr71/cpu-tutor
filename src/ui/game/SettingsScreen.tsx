@@ -116,6 +116,15 @@ export function SettingsScreen() {
           ]}
           onChange={set('session')}
         />
+        <Choice
+          label="Single-key shortcuts in the circuit editor"
+          value={settings.singleKeys ? 'on' : 'off'}
+          options={[
+            { value: 'on', text: 'Everywhere on the puzzle screen' },
+            { value: 'off', text: 'Only when the canvas has focus (for speech input)' },
+          ]}
+          onChange={(v) => update({ singleKeys: v === 'on' })}
+        />
       </section>
       <Profiles />
       <Backup />

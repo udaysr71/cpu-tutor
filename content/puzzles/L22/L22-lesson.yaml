@@ -1,12 +1,14 @@
 id: L22-lesson
-content_version: 33
+content_version: 35
 world: 7
 level: L22
 type: lesson
 title: 'Lesson: five modules beyond the course'
-brief: 'Read the lesson: it explains everything that the puzzles of this level use. Then answer the
-  three questions at the end.'
+brief: >-
+  Answer the warm-up from memory. Then read the lesson: it explains everything that the puzzles of
+  this level use. Then answer the questions at the end.
 concepts:
+  - os
   - numbers
   - hdl
   - review
@@ -32,22 +34,37 @@ requires: [L21-boss]
 worksheet:
   fields:
     - id: hex
+      concept: hdl
       label: What is the Verilog number 8'h0F in decimal?
       kind: number
       answer: 15
     - id: bias
+      concept: numbers
       label: A float has an exponent bias of 3 and a stored exponent of 5. What is the real exponent?
       kind: number
       answer: 2
     - id: mode
+      concept: os
       label: 'In which mode does the operating system kernel run: user or kernel?'
       kind: text
       answer: kernel
+    - id: w-dot
+      label: 'What is the dot product of 1, 2 and 3, 4?'
+      kind: number
+      answer: 11
+      concept: ai
+      warmup: true
+    - id: w-dep
+      label: 'SUB R1, R2, then ADD R2, R3. Which dependency is this: RAW, WAR or WAW?'
+      kind: text
+      answer: 'WAR'
+      concept: out-of-order
+      warmup: true
 hints:
   - cost: 0
     text: 'h means hex: 0F.'
   - cost: 0
-    text: Real exponent = stored exponent − bias.
+    text: "See 'Module B: floating point by hand' in the lesson. How do the stored exponent and the bias combine?"
   - cost: 0
     text: Programs ask it for help with system calls.
 solution:

@@ -1,5 +1,5 @@
 id: L11-alu
-content_version: 12
+content_version: 35
 world: 4
 level: L11
 type: worked
@@ -26,6 +26,12 @@ walkthrough:
   - text: 'Set OP = 6 (SHL). The SHL chip sl gives 0x18. OP is a control signal: it tells the ALU what to do.'
     inputs: { A: 12, B: 7, OP: 6 }
     parts: [sl]
+  - text: 'One level up: to run R2 ← R0 + R1, the control unit sets RA = 0 and RB = 1 (the registers to read), OP = 4 (ADD), WA = 2 (the register to write) and WE = 1.'
+    inputs: { A: 12, B: 7, OP: 4 }
+    parts: [ad]
+  - text: 'Those values together are one control word. The next puzzles build the datapath that obeys it.'
+    inputs: { A: 12, B: 7, OP: 4 }
+    parts: [ad]
 tests:
   mode: seeded_random
   formula: 'OUT = OP == 0 ? A & B : OP == 1 ? A | B : OP == 2 ? A ^ B : OP == 3 ? ~A : OP == 4 ? A + B : OP == 5 ? A - B : OP == 6 ? A << 1 : A >> 1'
@@ -51,7 +57,7 @@ solution:
         circuit: wrong/L11-alu-add-only.json,
         why_wrong: 'An adder alone ignores OP. The ALU must compute all eight operations and pick one.',
       }
-why_it_works: 'The ALU computes every operation at the same time; the op code only picks the result.'
+why_it_works: 'The ALU computes every operation at the same time; the opcode only picks the result.'
 real_world: 'A CPU datapath uses the ALU as one block with a few control signals, as you will now do.'
 points: { pass: 5, star: 0 }
 cards: [L11-datapath-def, L11-control-def]

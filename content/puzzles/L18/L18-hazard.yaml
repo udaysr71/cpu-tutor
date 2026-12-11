@@ -13,12 +13,12 @@ terms: [hazard, data hazard, RAW dependency, stall, bubble]
 requires: [L18-stages]
 worksheet:
   figure: |-
-    I1: ADD R1, R2
-    I2: SUB R3, R1
-    I3: AND R2, R3
-    I4: OR  R0, R1
+    I1: ADD R2, R1
+    I2: SUB R3, R2
+    I3: AND R1, R3
+    I4: OR  R0, R2
   fields:
-    - { id: reg, label: 'Which register makes I2 wait for I1?', kind: text, answer: 'R1' }
+    - { id: reg, label: 'Which register makes I2 wait for I1?', kind: text, answer: 'R2' }
     - {
         id: type,
         label: 'What kind of hazard is it?',
@@ -47,9 +47,9 @@ worksheet:
 hints:
   - {
       cost: 0,
-      text: 'I1 writes R1 in WB, cycle 5. I2 reads it in ID. In which cycle would I2 be in ID?',
+      text: 'I1 writes R2 in WB, cycle 5. I2 reads it in ID. In which cycle would I2 be in ID?',
     }
-  - { cost: 5, text: 'I2 is in ID in cycle 3 but must be there in cycle 5 to read the new R1.' }
+  - { cost: 5, text: 'I2 is in ID in cycle 3 but must be there in cycle 5 to read the new R2.' }
   - {
       cost: 10,
       text: "I4 is in ID in cycle 5, the same cycle as I1's WB: write first half, read second half.",
@@ -62,10 +62,10 @@ solution:
   cost: 20
   unlock_after: { hint: 3, failed_runs: 3 }
   steps:
-    - 'I2 reads R1, which I1 writes: a RAW data hazard.'
-    - 'I1 writes R1 in cycle 5. I2 must read in cycle 5 or later, not 3: 2 stall cycles.'
+    - 'I2 reads R2, which I1 writes: a RAW data hazard.'
+    - 'I1 writes R2 in cycle 5. I2 must read in cycle 5 or later, not 3: 2 stall cycles.'
     - 'Forwarding sends the ALU result of I1 straight into EX of I2: no stall.'
-    - 'I4 reads R1 in cycle 5, when I1 writes it in the first half: no wait.'
+    - 'I4 reads R2 in cycle 5, when I1 writes it in the first half: no wait.'
   why: 'A stall inserts a bubble: an empty slot that moves down the pipeline and does no work.'
   wrong_answers:
     - {

@@ -4,7 +4,7 @@
  */
 import { puzzleProgress } from '../../core/progress.ts';
 import { streakOf } from '../../core/streak.ts';
-import { rankOf, xpOf } from '../../core/xp.ts';
+import { rankOf } from '../../core/xp.ts';
 import { CpuDie } from './CpuDie.tsx';
 import { levelLabel } from './phases.ts';
 import { profileLabel } from './profiles.ts';
@@ -17,7 +17,7 @@ export function PosterScreen() {
   const events = useGame((s) => s.events);
   const achievements = useGame((s) => s.achievements);
   const profile = useGame((s) => s.profile);
-  const rank = rankOf(xpOf(progress));
+  const rank = rankOf(progress);
   const streak = streakOf(events, bundle);
   const levels = [...new Set(bundle.puzzles.map((p) => p.level))];
   const chips = Object.keys(progress.chips).sort();

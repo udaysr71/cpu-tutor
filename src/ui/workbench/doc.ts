@@ -499,3 +499,87 @@ export function freeSpot(doc: Doc, pos: { x: number; y: number }): { x: number; 
   while (taken(p)) p = { x: p.x, y: p.y + 20 };
   return p;
 }
+
+/**
+ * "Repeat for all bits" (game designer review #10): a part wired as bit k of a bus (an input
+ * from SPLIT output ok, or an output into MERGE input ik) is copied for the next bits. Each copy
+ * takes the next bit of every split and merge it touches; its other inputs come from the same
+ * source as the original (a shared CLK or LOAD). Other outputs are not copied, so no input gets
+ * two drivers. Returns the problem as text when the part has no bus bit to repeat.
+ */
+export function repeatForBits(
+  doc: Doc,
+  id: string,
+): { doc: Doc; ids: string[] } | { problem: string } {
+  const node = doc.nodes.find((n) => n.id === id);
+  if (!node || node.data.kind === 'IN' || node.data.kind === 'OUT')
+    return { problem: 'Select one part that is wired to a bit of a split or a merge.' };
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const bitOf = (h: string, prefix: 'o' | 'i') =>
+    h.startsWith(prefix) && /^\d+$/.test(h.slice(1)) ? Number(h.slice(1)) : null;
+  const ins = doc.edges.filter((e) => e.target === id);
+  const outs = doc.edges.filter((e) => e.source === id);
+  // How many more bits each bus connection has room for.
+  const room: number[] = [];
+  for (const e of ins) {
+    const s = byId.get(e.source)!;
+    const k = s.data.kind === 'SPLIT' ? bitOf(e.sourceHandle, 'o') : null;
+    if (k !== null) room.push(s.data.width - 1 - k);
+  }
+  for (const e of outs) {
+    const t = byId.get(e.target)!;
+    const k = t.data.kind === 'MERGE' ? bitOf(e.targetHandle, 'i') : null;
+    if (k !== null) room.push(t.data.width - 1 - k);
+  }
+  if (room.length === 0)
+    return { problem: 'Wire this part to one bit of a split or a merge first, then repeat it.' };
+  const copies = Math.min(...room);
+  if (copies <= 0) return { problem: 'This part already uses the last bit of its bus.' };
+  const height = node.measured?.height ?? 40 + 20 * Math.max(1, pinsOf(node.data).inputs.length);
+  let out: Doc = doc;
+  const ids: string[] = [];
+  for (let j = 1; j <= copies; j++) {
+    const cid = nextId(
+      out.nodes.map((n) => n.id),
+      PREFIX[node.data.kind],
+    );
+    const data: PartData = { ...node.data };
+    delete data.label;
+    delete data.locked;
+    out = {
+      ...out,
+      nodes: [
+        ...out.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+        {
+          id: cid,
+          type: 'part',
+          position: { x: node.position.x, y: node.position.y + j * (height + 20) },
+          data,
+        },
+      ],
+    };
+    ids.push(cid);
+    for (const e of ins) {
+      const s = byId.get(e.source)!;
+      const k = s.data.kind === 'SPLIT' ? bitOf(e.sourceHandle, 'o') : null;
+      out = connect(out, {
+        source: e.source,
+        sourceHandle: k === null ? e.sourceHandle : `o${k + j}`,
+        target: cid,
+        targetHandle: e.targetHandle,
+      });
+    }
+    for (const e of outs) {
+      const t = byId.get(e.target)!;
+      const k = t.data.kind === 'MERGE' ? bitOf(e.targetHandle, 'i') : null;
+      if (k === null) continue;
+      out = connect(out, {
+        source: cid,
+        sourceHandle: e.sourceHandle,
+        target: e.target,
+        targetHandle: `i${k + j}`,
+      });
+    }
+  }
+  return { doc: out, ids };
+}

@@ -1,5 +1,5 @@
 id: L12-boss
-content_version: 34
+content_version: 35
 world: 4
 level: L12
 type: boss
@@ -88,6 +88,15 @@ sections:
       Build the CPU: the PC, the program ROM, IR, your decoder (DECODE), your control unit (CTRL)
       and your datapath (DATAPATH). Fetch: IR ← ROM[PC] and PC ← PC + 1. Execute: the decoded
       instruction writes its register. RST sets PC = 0 and IR = 0. Y shows the ALU output.
+    replay:
+      title: 'Your CPU runs the program'
+      pins: [PC, IR, Y, H]
+      labels:
+        - { pin: IR, value: 0xC6, text: 'LOADI R0, 6' }
+        - { pin: IR, value: 0xCB, text: 'LOADI R1, 3' }
+        - { pin: IR, value: 0x82, text: 'ADD R0, R1' }
+        - { pin: IR, value: 0x80, text: 'ADD R0, R0' }
+        - { pin: IR, value: 0xE0, text: 'HALT' }
     allowed_parts:
       [
         NAND,
@@ -177,33 +186,56 @@ mastery_check:
   - id: q2
     question: 'What is a load-store architecture?'
     choices:
-      - 'Only LOAD and STORE use memory; all other instructions use registers.'
       - 'Every instruction can read memory.'
+      - 'Only LOAD and STORE use memory; all other instructions use registers.'
       - 'A CPU with no registers.'
       - 'A CPU that has only an accumulator.'
-    answer: 0
+    answer: 1
     concept: isa
+    was: [0]
   - id: q3
-    question: 'Which is true for RISC compared with CISC?'
+    question: 'In the one-byte ISA of this level, 0x8C is ADD R1, R2 (100 01 10 0). Which instruction is 0xD4?'
     choices:
-      - 'RISC has fewer, simpler instructions, often of one fixed length.'
-      - 'RISC has more instructions.'
-      - 'RISC instructions have variable length.'
-      - 'RISC CPUs have no registers.'
-    answer: 0
+      - 'ADD R2, R2'
+      - 'MOV R1, R2'
+      - 'LOADI R2, 4'
+      - 'HALT'
+    answer: 2
     concept: isa
+    was: [0]
+    variants:
+      - question: 'In the one-byte ISA of this level, 0x8C is ADD R1, R2 (100 01 10 0). Which instruction is 0xCB?'
+        choices:
+          - 'LOADI R1, 3'
+          - 'ADD R1, R1'
+          - 'LOADI R3, 1'
+          - 'MOV R1, R1'
+        answer: 0
   - id: q4
-    question: 'What is microcode?'
+    question: 'A 16-byte RAM is four 4-byte RAM4 blocks. Address bits 3–2 pick the block. Which block holds address 0xB?'
     choices:
-      - 'A table in a control store: each microinstruction is one control word for one step.'
-      - 'Very short machine code.'
-      - 'The gates of a hardwired control unit.'
-      - 'The program in the ROM.'
-    answer: 0
-    concept: control
+      - 'Block 0'
+      - 'Block 1'
+      - 'Block 2'
+      - 'Block 3'
+    answer: 2
+    concept: memory-map
+    was: [0]
+    variants:
+      - question: 'A 16-byte RAM is four 4-byte RAM4 blocks. Address bits 3–2 pick the block. Which block holds address 0x6?'
+        choices:
+          - 'Block 0'
+          - 'Block 1'
+          - 'Block 2'
+          - 'Block 3'
+        answer: 1
   - id: q5
     question: 'Your CPU runs a 5-instruction program. How many clock cycles until H = 1?'
-    choices: ['5', '10', '6', '2']
+    choices:
+      - '5'
+      - '10'
+      - '6'
+      - '2'
     answer: 1
     concept: control
 why_it_works: 'Machine code is only bytes. The decoder gives them meaning, the control unit gives them time, and the datapath does the work.'

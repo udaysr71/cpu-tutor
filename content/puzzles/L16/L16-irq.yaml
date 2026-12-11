@@ -1,16 +1,16 @@
 id: L16-irq
-content_version: 34
+content_version: 35
 world: 5
 level: L16
 type: trace
 side_quest: true
 title: An interrupt arrives
 brief: >-
-  Give your CPU an interrupt line. Follow the rules in the figure, and trace what the CPU does when
+  Your CPU has an interrupt line. Follow the rules in the figure, and trace what the CPU does when
   an IRQ arrives. The instruction that ends an ISR is **return from interrupt** (RETI).
 concepts: [interrupt, stack]
 terms: [return from interrupt]
-requires: [L16-boss]
+requires: [L16-wait]
 worksheet:
   figure: |-
     Rules of the interrupt line:
